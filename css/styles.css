@@ -2366,3 +2366,102 @@ img.avatar { display:inline-block; object-fit:cover; }
   :root[data-ui-style="glass"] .card,
   :root[data-ui-style="glass"] .btn { transition: none !important; }
 }
+
+
+/* ===== Account level progression: animated progress indicator ===== */
+.level-progress-panel {
+  width: min(360px, 100%);
+  min-width: 250px;
+  padding: .9rem 1rem;
+  border: 1px solid var(--card-b);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.level-progress-top,
+.level-progress-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+}
+.level-progress-top { margin-bottom: .7rem; }
+.level-progress-kicker {
+  display: block;
+  margin-bottom: .12rem;
+  color: var(--sub);
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.level-progress-level { display: block; font: 800 1.3rem/1.15 var(--font-head); }
+.level-progress-xp { color: var(--sub); font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.level-progress-track {
+  height: 12px;
+  overflow: hidden;
+  position: relative;
+  border-radius: 999px;
+  background: var(--card-b);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.2);
+}
+.level-progress-track > i {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--main), var(--accent));
+  transition: width 1050ms cubic-bezier(.22,1,.36,1);
+}
+.level-progress-bottom { margin-top: .55rem; align-items: baseline; }
+.level-progress-percent { color: var(--main); font: 800 .95rem var(--font-head); font-variant-numeric: tabular-nums; }
+.level-progress-bottom small { color: var(--sub); font-size: .68rem; text-align: right; }
+:root[data-ui-style="glass"] .level-progress-panel {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.035) 45%, rgba(255,255,255,.075)),
+    linear-gradient(115deg, rgba(255,55,164,.12), rgba(153,74,255,.14) 48%, rgba(0,211,255,.12));
+  border-color: rgba(238,240,255,.42);
+  box-shadow: 0 18px 42px rgba(0,0,0,.30), 0 0 28px rgba(179,70,255,.16), inset 0 1px 0 rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+}
+:root[data-ui-style="glass"] .level-progress-kicker { color: rgba(226,231,255,.72); }
+:root[data-ui-style="glass"] .level-progress-xp { color: #d9e6ff; text-shadow: 0 0 12px rgba(0,206,255,.18); }
+:root[data-ui-style="glass"] .level-progress-track {
+  height: 13px;
+  background: rgba(7,10,27,.58);
+  border-color: rgba(255,255,255,.26);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.48), 0 0 12px rgba(132,72,255,.12);
+}
+:root[data-ui-style="glass"] .level-progress-track > i {
+  background: linear-gradient(90deg, #ff4fae 0%, #bd5cff 48%, #27d8f2 100%);
+  box-shadow: 0 0 10px rgba(255,69,179,.52), 0 0 20px rgba(165,75,255,.46), 0 0 28px rgba(0,207,255,.28), inset 0 1px 0 rgba(255,255,255,.62);
+}
+:root[data-ui-style="glass"] .level-progress-track > i::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.82), transparent);
+  transform: skewX(-20deg);
+  animation: levelProgressShimmer 1.8s ease-in-out 1s infinite;
+}
+:root[data-ui-style="glass"] .level-progress-percent {
+  color: #ffc2ed;
+  text-shadow: 0 0 10px rgba(255,64,183,.58), 0 0 22px rgba(169,76,255,.32);
+}
+@keyframes levelProgressShimmer {
+  from { left: -45%; }
+  to { left: 112%; }
+}
+@media (max-width: 760px) {
+  .level-progress-panel { width: 100%; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-progress-track > i { transition: none !important; }
+  :root[data-ui-style="glass"] .level-progress-track > i::after { animation: none !important; }
+}
