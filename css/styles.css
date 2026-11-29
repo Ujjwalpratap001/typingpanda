@@ -2145,3 +2145,22 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
     transition: none;
   }
 }
+
+
+/* ===== Typing area and word counter vertical spacing ===== */
+.test-page .typing-box {
+  transform: translateY(-.45rem);
+}
+.test-page .live-row.words-only-live {
+  transform: translateY(-.65rem);
+  margin-bottom: .35rem;
+}
+@media (max-width: 600px) {
+  .test-page .typing-box {
+    transform: translateY(-.35rem);
+  }
+  .test-page .live-row.words-only-live {
+    transform: translateY(-.5rem);
+    margin-bottom: .3rem;
+  }
+}
