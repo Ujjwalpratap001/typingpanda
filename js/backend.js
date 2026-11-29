@@ -93,7 +93,13 @@ cloud.updateProfile = async ({ displayName, bio, social, keyboard, publicProfile
   const uid = needUser();
   const main = clean({ displayName, publicProfile, showActivity, leaderboardOptOut });
   await F.updateDoc(F.doc(db, 'users', uid), main);
-  await F.setDoc(F.doc(db, 'profileDetails', uid), clean({ bio: (bio || '').slice(0, 300), social: social || {}, keyboard: (keyboard || '').slice(0, 80) }));
+  await F.setDoc(F.doc(db, 'profileDetails', uid), clean({ bio: (bio || '').slice(0, 300), social: social || {}, keyboard: (keyboard || '').slice(0, 80) }), { merge: true });
+  await loadProfile(); cloud.emit();
+};
+cloud.updateAvatar = async avatar => {
+  const uid = needUser();
+  if (avatar != null && (typeof avatar !== 'string' || !avatar.startsWith('data:image/') || avatar.length > 100000)) throw new Error('Choose a smaller image (maximum 100 KB after compression).');
+  await F.setDoc(F.doc(db, 'profileDetails', uid), { avatar: avatar || null }, { merge: true });
   await loadProfile(); cloud.emit();
 };
 cloud.changeUsername = async newName => {

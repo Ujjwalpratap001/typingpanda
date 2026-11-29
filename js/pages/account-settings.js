@@ -2,6 +2,7 @@ import { h, toast, confirmModal, promptModal, download, store } from '../util.js
 import { cloud } from '../backend.js';
 import { notConfigured } from './login.js';
 import { navigate } from '../router.js';
+import { DEFAULT_AVATAR } from '../avatar.js';
 
 const TABS = [['account', 'Account'], ['auth', 'Authentication'], ['blocked', 'Blocked users'], ['danger', 'Danger zone']];
 const NAMES = { 'google.com': 'Google', 'github.com': 'GitHub', password: 'Email & password' };
@@ -26,10 +27,24 @@ export async function render(root) {
       let state = { publicProfile: p.publicProfile !== false, showActivity: p.showActivity !== false, leaderboardOptOut: !!p.leaderboardOptOut };
       const f = (label, val, max = 80, ph = '') => { const i = h('input', { type: 'text', value: val || '', maxlength: max, placeholder: ph, 'aria-label': label }); return [h('label', { class: 'f' }, label), i, i]; };
       const [l1, dn] = f('Display name', p.displayName, 40).slice(0, 2), [l2, kb] = f('Keyboard', d.keyboard, 80, 'e.g. Keychron K2, brown switches').slice(0, 2);
+      const avatarPreview = h('img', { class: 'avatar lg', src: d.avatar || DEFAULT_AVATAR, alt: 'Profile picture', style: 'width:88px;height:88px;object-fit:cover;border-radius:50%' });
+      const avatarInput = h('input', { id: 'profile-avatar-upload', type: 'file', accept: 'image/*', style: 'display:none', 'aria-label': 'Choose profile picture' });
+      avatarInput.addEventListener('change', async () => {
+        const file = avatarInput.files && avatarInput.files[0]; if (!file) return;
+        if (!file.type.startsWith('image/')) { toast('Please choose an image file.', 'err'); return; }
+        if (file.size > 8 * 1024 * 1024) { toast('Image must be smaller than 8 MB.', 'err'); avatarInput.value = ''; return; }
+        try {
+          const source = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+          const image = await new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = source; });
+          const scale = Math.min(1, 320 / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(image.width * scale)); canvas.height = Math.max(1, Math.round(image.height * scale));
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); const avatar = canvas.toDataURL('image/jpeg', .76);
+          await cloud.updateAvatar(avatar); avatarPreview.src = avatar; toast('Profile picture updated.');
+        } catch (e) { toast(cloud.errText(e), 'err'); } finally { avatarInput.value = ''; }
+      });
       const bio = h('textarea', { maxlength: 300, style: 'min-height:90px;font-family:var(--font-body)', 'aria-label': 'Biography' }, d.bio || '');
       const gh = h('input', { type: 'text', value: soc.github || '', placeholder: 'GitHub username', maxlength: 40 }), tw = h('input', { type: 'text', value: soc.twitter || '', placeholder: 'X / Twitter handle', maxlength: 40 }), web = h('input', { type: 'url', value: soc.website || '', placeholder: 'https://…', maxlength: 120 });
       const off = h('input', { type: 'number', min: 0, max: 12, value: store.get('streakOffset', 0), 'aria-label': 'Streak offset hours' });
-      body.append(h('h3', {}, 'Profile'), l1, dn, h('label', { class: 'f' }, 'Username'), h('div', { class: 'row' }, h('b', {}, '@' + p.username), h('button', { class: 'btn sm', onClick: async () => { const n = await promptModal('Change username', 'New username (3–20 letters, numbers, underscores)', p.username, { validate: v => (/^[a-zA-Z0-9_]{3,20}$/.test(v) ? null : 'Invalid username') }); if (n) { await guard(() => cloud.changeUsername(n), 'Username changed'); draw(); } } }, 'Change')),
+      body.append(h('h3', {}, 'Profile picture'), h('div', { class: 'row', style: 'align-items:center;gap:1rem;margin:.5rem 0 1.2rem' }, avatarPreview, h('div', {}, h('label', { class: 'btn sm primary', for: 'profile-avatar-upload', style: 'cursor:pointer' }, 'Change photo'), avatarInput, h('button', { class: 'btn sm', style: 'margin-left:.4rem', onClick: async () => { await guard(() => cloud.updateAvatar(null), 'Default picture restored'); avatarPreview.src = DEFAULT_AVATAR; } }, 'Use default'))), h('h3', {}, 'Profile details'), l1, dn, h('label', { class: 'f' }, 'Username'), h('div', { class: 'row' }, h('b', {}, '@' + p.username), h('button', { class: 'btn sm', onClick: async () => { const n = await promptModal('Change username', 'New username (3–20 letters, numbers, underscores)', p.username, { validate: v => (/^[a-zA-Z0-9_]{3,20}$/.test(v) ? null : 'Invalid username') }); if (n) { await guard(() => cloud.changeUsername(n), 'Username changed'); draw(); } } }, 'Change')),
         h('label', { class: 'f' }, 'Biography'), bio, l2, kb, h('label', { class: 'f' }, 'Social links'), h('div', { class: 'grid g3' }, gh, tw, web),
         h('h3', { style: 'margin-top:1.4rem' }, 'Privacy'),
         sw('Public profile', state.publicProfile, v => { state.publicProfile = v; }), sw('Show activity calendar on public profile', state.showActivity, v => { state.showActivity = v; }), sw('Take part in leaderboards (new results)', !state.leaderboardOptOut, v => { state.leaderboardOptOut = !v; }),

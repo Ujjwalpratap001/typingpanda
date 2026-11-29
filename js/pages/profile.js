@@ -6,6 +6,7 @@ import { computeStats } from '../results.js';
 import { formatSpeed, unitLabel } from '../settings.js';
 import { reportModal } from '../modals.js';
 import { confirmModal } from '../util.js';
+import { DEFAULT_AVATAR } from '../avatar.js';
 
 const safeLink = (kind, v) => !v ? null : kind === 'github' ? 'https://github.com/' + encodeURIComponent(v) : kind === 'twitter' ? 'https://x.com/' + encodeURIComponent(v) : /^https:\/\//i.test(v) ? v : null;
 
@@ -40,7 +41,7 @@ async function profile(wrap, name) {
   wrap.innerHTML = '';
   if (!u) return wrap.append(h('div', { class: 'card empty' }, h('h3', {}, 'User not found'), h('p', {}, `There is no @${name}.`), h('a', { class: 'btn primary', href: '#/profile' }, 'Search again')));
   const me = cloud.user && cloud.user.uid === u.uid;
-  if (!u.publicProfile && !me) return wrap.append(h('div', { class: 'card empty' }, h('span', { class: 'avatar lg' }, u.username[0].toUpperCase()), h('h3', {}, '@' + u.username), h('p', {}, 'This profile is private.')));
+  if (!u.publicProfile && !me) return wrap.append(h('div', { class: 'card empty' }, h('img', { class: 'avatar lg', src: DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('h3', {}, '@' + u.username), h('p', {}, 'This profile is private.')));
   const d = u.details || {}, soc = d.social || {};
   let rel = null;
   if (cloud.user && !me) { try { const f = await cloud.getFriends(); rel = [...f.friends, ...f.incoming, ...f.outgoing, ...f.blocked].find(x => x.uid === u.uid) || null; } catch { /* ignore */ } }

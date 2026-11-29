@@ -25,8 +25,9 @@ service cloud.firestore {
     match /profileDetails/{uid} {
       allow read: if owner(uid) || get(/databases/$(database)/documents/users/$(uid)).data.publicProfile == true;
       allow write: if owner(uid)
-        && request.resource.data.keys().hasOnly(['bio','social','keyboard'])
-        && request.resource.data.get('bio','').size() <= 300;
+        && request.resource.data.keys().hasOnly(['bio','social','keyboard','avatar'])
+        && request.resource.data.get('bio','').size() <= 300
+        && (!('avatar' in request.resource.data) || request.resource.data.avatar == null || (request.resource.data.avatar is string && request.resource.data.avatar.size() <= 100000));
     }
     // username -> uid, for uniqueness
     match /usernames/{name} {

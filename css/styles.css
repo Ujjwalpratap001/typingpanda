@@ -2164,3 +2164,8 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
     margin-bottom: .3rem;
   }
 }
+
+
+/* Profile photos */
+.avatar { overflow:hidden; }
+img.avatar { display:inline-block; object-fit:cover; }

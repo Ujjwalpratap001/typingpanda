@@ -9,6 +9,7 @@ import { pullAndMerge, stopSync } from './sync.js';
 import { openPalette } from './commands.js';
 import * as M from './modals.js';
 import { site } from './site-config.js';
+import { DEFAULT_AVATAR } from './avatar.js';
 
 applySettings();
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => settings.theme === 'auto' && applySettings());
@@ -24,7 +25,7 @@ function renderHeader() {
   const link = (href, text, id) => h('a', { href: '#' + href, class: currentId === id ? 'active' : '', 'aria-current': currentId === id ? 'page' : null, onClick: () => hd.classList.remove('nav-open') }, text);
   const menu = h('div', { style: 'position:relative' });
   if (cloud.user) {
-    const btn = h('button', { class: 'icon-btn', 'aria-label': 'Account menu', 'aria-haspopup': 'true', style: 'width:auto;padding:0 .2rem', onClick: e => { e.stopPropagation(); toggle(); } }, h('span', { class: 'avatar' }, initials()));
+    const btn = h('button', { class: 'icon-btn', 'aria-label': 'Account menu', 'aria-haspopup': 'true', style: 'width:auto;padding:0 .2rem', onClick: e => { e.stopPropagation(); toggle(); } }, h('img', { class: 'avatar', src: (cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }));
     menu.append(btn);
     const toggle = () => {
       const ex = menu.querySelector('.popover'); if (ex) return ex.remove();
@@ -34,7 +35,7 @@ function renderHeader() {
       menu.append(p);
       setTimeout(() => document.addEventListener('click', function f(ev) { if (!menu.contains(ev.target) || ev.target.closest('a,button')) { p.remove(); document.removeEventListener('click', f); } }), 0);
     };
-  } else menu.append(h('a', { href: '#/login', class: 'btn primary sm' }, 'Login'));
+  } else menu.append(h('a', { href: '#/login', class: 'btn primary sm', style: 'display:flex;align-items:center;gap:.55rem' }, h('img', { class: 'avatar', src: DEFAULT_AVATAR, alt: 'Guest profile', style: 'width:28px;height:28px;object-fit:cover' }), 'Login'));
   hd.append(h('div', { class: 'wrap nav' },
     h('a', { href: '#/', class: 'brand', 'aria-label': 'Typing Panda home' }, h('span', { class: 'brand-icon-ring' }, h('img', { src: 'assets/logo.svg', alt: '' })), h('span', { class: 'brand-wordmark' }, 'Typing ', h('b', {}, 'Panda'))),
     h('nav', { class: 'nav-links', 'aria-label': 'Main' }, link('/', 'Practice', 'practice'), link('/learn', 'Learn', 'learn'), link('/leaderboards', 'Leaderboards', 'leaderboards'), link('/about', 'About', 'about')),

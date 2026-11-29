@@ -7,6 +7,7 @@ import { ACHIEVEMENTS } from '../data.js';
 import { settings, formatSpeed, unitLabel } from '../settings.js';
 import { renderResult } from '../result-view.js';
 import { openModal } from '../util.js';
+import { DEFAULT_AVATAR } from '../avatar.js';
 
 const MODES = { time: 'time', words: 'words', quote: 'quote', zen: 'zen', custom: 'custom' };
 const tile = (v, l) => h('div', { class: 'card' }, h('div', { class: 'stat-big' }, v), h('div', { class: 'stat-label' }, l));
@@ -20,7 +21,7 @@ export async function render(root) {
   const name = signed ? cloud.profile.displayName || cloud.profile.username : 'Guest';
   const lo = xpForLevel(st.level), hi = xpForLevel(st.level + 1), pct = Math.round(((st.xp - lo) / (hi - lo)) * 100);
   root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap row spread' },
-    h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('span', { class: 'avatar lg' }, name[0].toUpperCase()), h('div', {}, h('h1', { style: 'margin:0;font-size:2.2rem' }, name), h('p', { style: 'margin:.2rem 0' }, signed ? `@${cloud.profile.username} · joined ${cloud.profile.createdAt && cloud.profile.createdAt.toMillis ? new Date(cloud.profile.createdAt.toMillis()).toLocaleDateString() : '—'}` : 'Statistics from this device. Sign in to sync them to your account.'))),
+    h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', {}, h('h1', { style: 'margin:0;font-size:2.2rem' }, name), h('p', { style: 'margin:.2rem 0' }, signed ? `@${cloud.profile.username} · joined ${cloud.profile.createdAt && cloud.profile.createdAt.toMillis ? new Date(cloud.profile.createdAt.toMillis()).toLocaleDateString() : '—'}` : 'Statistics from this device. Sign in to sync them to your account.'))),
     h('div', { style: 'min-width:240px' }, h('div', { class: 'row spread' }, h('b', {}, 'Level ' + st.level), h('span', {}, `${st.xp} XP`)), h('div', { class: 'progress' }, h('i', { style: `width:${pct}%` })), h('small', {}, `${hi - st.xp} XP to level ${st.level + 1}`)),
     h('div', { class: 'row' }, signed ? h('a', { class: 'btn', style: 'color:#fff;border-color:#fff55', href: '#/account-settings' }, 'Account settings') : h('a', { class: 'btn primary', href: '#/login' }, 'Sign in / Register')))));
   const wrap = h('div', { class: 'wrap pad' }); root.append(wrap);
