@@ -40,13 +40,18 @@ export function render(root) {
     const s = settings, els = {};
     const row = h('div', { class: 'live-row' + (s.hideLive ? ' hidden' : ''), 'aria-hidden': 'true' });
     const add = (k, label) => { els[k] = h('span'); row.append(h('div', { class: 'lv' }, els[k], h('small', {}, label))); };
-    if (s.timerStyle === 'text' || s.timerStyle === 'both') add('time', test.limitMs ? 'time left' : test.zen || !test.words.length ? 'elapsed' : 'words');
-    if (s.showWpm) add('wpm', unitLabel());
-    if (s.showAcc) add('acc', 'accuracy');
-    if (s.showBurst) add('burst', 'burst');
-    if (s.showErrors) add('err', 'errors');
-    if (s.showProgress) add('words', 'words');
-    const bar = h('div', { class: 'timebar' + (s.timerStyle === 'bar' || s.timerStyle === 'both' ? '' : ' hidden') }, h('i'));
+    const wordsOnly = s.mode === 'words';
+    if (wordsOnly) {
+      add('time', 'words');
+    } else {
+      if (s.timerStyle === 'text' || s.timerStyle === 'both') add('time', test.limitMs ? 'time left' : test.zen || !test.words.length ? 'elapsed' : 'words');
+      if (s.showWpm) add('wpm', unitLabel());
+      if (s.showAcc) add('acc', 'accuracy');
+      if (s.showBurst) add('burst', 'burst');
+      if (s.showErrors) add('err', 'errors');
+      if (s.showProgress) add('words', 'words');
+    }
+    const bar = h('div', { class: 'timebar' + (!wordsOnly && (s.timerStyle === 'bar' || s.timerStyle === 'both') ? '' : ' hidden') }, h('i'));
     const total = test.words.length, lim = test.limitMs;
     const init = () => { els.time && (els.time.textContent = lim ? Math.ceil(lim / 1000) : test.zen ? '0' : `0/${total}`); els.wpm && (els.wpm.textContent = '0'); els.acc && (els.acc.textContent = '100%'); els.burst && (els.burst.textContent = '0'); els.err && (els.err.textContent = '0'); els.words && (els.words.textContent = '0'); };
     init();
