@@ -28,11 +28,15 @@ export async function render(root) {
   }, levelFill);
   const levelPanel = h('div', { class: 'level-progress-panel' },
     h('div', { class: 'level-progress-top' },
-      h('div', {}, h('span', { class: 'level-progress-kicker' }, 'YOUR JOURNEY'), h('strong', { class: 'level-progress-level' }, 'Level ' + st.level)),
+      h('div', { class: 'level-progress-heading' },
+        h('span', { class: 'level-progress-icon', 'aria-hidden': 'true' }, '✦'),
+        h('div', {}, h('span', { class: 'level-progress-kicker' }, 'YOUR JOURNEY'), h('strong', { class: 'level-progress-level' }, 'Level ' + st.level))),
       h('span', { class: 'level-progress-xp' }, st.xp.toLocaleString() + ' XP')),
     levelTrack,
-    h('div', { class: 'level-progress-bottom' }, levelCounter,
-      h('small', {}, `${(st.xp - lo).toLocaleString()} / ${(hi - lo).toLocaleString()} XP · ${(hi - st.xp).toLocaleString()} XP to Level ${st.level + 1}`)));
+    h('div', { class: 'level-progress-bottom' },
+      h('div', { class: 'level-progress-footnote' }, levelCounter,
+        h('small', {}, `${(st.xp - lo).toLocaleString()} / ${(hi - lo).toLocaleString()} XP · ${(hi - st.xp).toLocaleString()} XP to go`)),
+      h('span', { class: 'level-progress-tag' }, 'NEXT · LV ' + (st.level + 1))));
   root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap row spread' },
     h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', {}, h('h1', { style: 'margin:0;font-size:2.2rem' }, name), h('p', { style: 'margin:.2rem 0' }, signed ? `@${cloud.profile.username} · joined ${cloud.profile.createdAt && cloud.profile.createdAt.toMillis ? new Date(cloud.profile.createdAt.toMillis()).toLocaleDateString() : '—'}` : 'Statistics from this device. Sign in to sync them to your account.'))),
     levelPanel,
