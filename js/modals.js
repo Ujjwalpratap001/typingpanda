@@ -26,7 +26,21 @@ export function contactModal() {
   const body = site.supportEmail
     ? (() => {
       const msg = h('textarea', { placeholder: 'How can we help?' });
-      return { content: h('div', {}, h('label', { class: 'f' }, 'Message'), msg), actions: [{ label: 'Cancel' }, { label: 'Open email', kind: 'primary', onClick: () => { if (!msg.value.trim()) return false; location.href = `mailto:${site.supportEmail}?subject=${encodeURIComponent('Typing Panda support')}&body=${encodeURIComponent(msg.value)}`; } }] };
+      return {
+        content: h('div', {},
+          h('p', {}, "Have a question, found a bug, or need help using our typing tools? We'd love to hear from you."),
+          h('h3', {}, 'General Support'),
+          h('p', {}, 'For questions, technical issues, or help with the website.'),
+          h('h3', {}, 'Report a Bug'),
+          h('p', {}, "Let us know if something isn't working as expected."),
+          h('h3', {}, 'Feedback & Suggestions'),
+          h('p', {}, 'Share your ideas to help us improve the experience.'),
+          h('p', {}, h('strong', {}, 'Email: '), h('a', { href: `mailto:${site.supportEmail}` }, site.supportEmail)),
+          h('label', { class: 'f' }, 'Message'),
+          msg
+        ),
+        actions: [{ label: 'Cancel' }, { label: 'Open email', kind: 'primary', onClick: () => { if (!msg.value.trim()) return false; location.href = `mailto:${site.supportEmail}?subject=${encodeURIComponent('Typing Panda support')}&body=${encodeURIComponent(msg.value)}`; } }]
+      };
     })()
     : { content: h('p', {}, 'No support email has been configured for this site yet. The site owner can set one in js/site-config.js.'), actions: [] };
   openModal({ title: 'Contact & support', ...body });
