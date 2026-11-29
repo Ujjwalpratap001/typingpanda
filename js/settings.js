@@ -60,13 +60,13 @@ export const SCHEMA = [
   { key: 'bgBlur', cat: 'appearance', label: 'Background blur', desc: '', type: 'range', def: 0, min: 0, max: 20, step: 1 },
   { key: 'reduceMotion', cat: 'appearance', label: 'Reduce motion', desc: 'Turn off animations (also follows your system setting).', type: 'toggle', def: false },
 
-  { key: 'visualStyle', cat: 'theme', label: 'Interface style', desc: 'Choose your interface style: Classic, vibrant Colorful Glassmorphism, or deeper rose-pink Pastel Dream with soft floral accents.', type: 'select', def: 'glass', options: sel(['glass', 'Colorful Glassmorphism'], ['pastel', 'Pastel Dream (Pink & Lavender)'], ['classic', 'Classic Typing Panda']) },
+  { key: 'visualStyle', cat: 'theme', label: 'Interface style', desc: 'Choose your interface style: Classic, vibrant Colorful Glassmorphism, or deeper rose-pink Pastel Dream with soft floral accents.', type: 'select', def: 'classic', options: sel(['glass', 'Colorful Glassmorphism'], ['pastel', 'Pastel Dream (Pink & Lavender)'], ['classic', 'Classic Typing Panda']) },
   { key: 'theme', cat: 'theme', label: 'Theme', desc: 'Panda Night (Deep Navy), Panda Light (Off White), Electric (Electric Blue), Auto follows your system, Random picks one per visit.', type: 'select', def: 'dark', options: sel(['dark', 'Panda Night'], ['light', 'Panda Light'], ['electric', 'Electric'], ['auto', 'Auto (system)'], ['random', 'Random'], ['custom', 'Custom colours']) },
-  { key: 'cBg', cat: 'theme', label: 'Custom: background', desc: '', type: 'color', def: '#050D2E' },
-  { key: 'cText', cat: 'theme', label: 'Custom: text', desc: '', type: 'color', def: '#FFFFFF' },
-  { key: 'cSub', cat: 'theme', label: 'Custom: untyped text', desc: '', type: 'color', def: '#8F9CD6' },
-  { key: 'cMain', cat: 'theme', label: 'Custom: accent & caret', desc: '', type: 'color', def: '#C6FF00' },
-  { key: 'cErr', cat: 'theme', label: 'Custom: errors', desc: '', type: 'color', def: '#FF5C7A' },
+  { key: 'cBg', cat: 'theme', label: 'Custom: background', desc: '', type: 'color', def: '#03195B' },
+  { key: 'cText', cat: 'theme', label: 'Custom: text', desc: '', type: 'color', def: '#EAF3FF' },
+  { key: 'cSub', cat: 'theme', label: 'Custom: untyped text', desc: '', type: 'color', def: '#A8C5E8' },
+  { key: 'cMain', cat: 'theme', label: 'Custom: accent & caret', desc: '', type: 'color', def: '#77B1FC' },
+  { key: 'cErr', cat: 'theme', label: 'Custom: errors', desc: '', type: 'color', def: '#F08091' },
   { key: '_resetTheme', cat: 'theme', label: 'Reset theme', desc: 'Restore the default Panda Night colours.', type: 'button' },
 
   { key: 'hideTips', cat: 'hide', label: 'Hide tips', desc: '', type: 'toggle', def: false },
@@ -105,7 +105,7 @@ export function resetSettings() {
   for (const k of Object.keys(DEFAULTS)) settings[k] = DEFAULTS[k];
   persist(); applySettings(); listeners.forEach(fn => fn('*'));
 }
-export function resetTheme() { setMany({ theme: 'dark', cBg: '#050D2E', cText: '#FFFFFF', cSub: '#8F9CD6', cMain: '#C6FF00', cErr: '#FF5C7A' }); }
+export function resetTheme() { setMany({ theme: 'dark', cBg: '#03195B', cText: '#EAF3FF', cSub: '#A8C5E8', cMain: '#77B1FC', cErr: '#F08091' }); }
 export const exportSettings = () => JSON.stringify({ app: 'typing-panda', version: 1, settings }, null, 2);
 export function importSettings(text) {
   const data = JSON.parse(text);
