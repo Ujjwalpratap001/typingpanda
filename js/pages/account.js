@@ -19,11 +19,45 @@ export async function render(root) {
   root.innerHTML = '';
   const st = computeStats(results), signed = !!(cloud.user && cloud.profile);
   const name = signed ? cloud.profile.displayName || cloud.profile.username : 'Guest';
-  const lo = xpForLevel(st.level), hi = xpForLevel(st.level + 1), pct = Math.round(((st.xp - lo) / (hi - lo)) * 100);
+  const lo = xpForLevel(st.level), hi = xpForLevel(st.level + 1), pct = Math.max(0, Math.min(100, Math.round(((st.xp - lo) / (hi - lo)) * 100)));
+  const levelFill = h('i', { style: 'width:0%' });
+  const levelCounter = h('strong', { class: 'level-progress-percent' }, '0%');
+  const levelTrack = h('div', {
+    class: 'level-progress-track', role: 'progressbar', 'aria-label': 'Progress to next level',
+    'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct)
+  }, levelFill);
+  const levelPanel = h('div', { class: 'level-progress-panel' },
+    h('div', { class: 'level-progress-top' },
+      h('div', {}, h('span', { class: 'level-progress-kicker' }, 'YOUR JOURNEY'), h('strong', { class: 'level-progress-level' }, 'Level ' + st.level)),
+      h('span', { class: 'level-progress-xp' }, st.xp.toLocaleString() + ' XP')),
+    levelTrack,
+    h('div', { class: 'level-progress-bottom' }, levelCounter,
+      h('small', {}, `${(st.xp - lo).toLocaleString()} / ${(hi - lo).toLocaleString()} XP · ${(hi - st.xp).toLocaleString()} XP to Level ${st.level + 1}`)));
   root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap row spread' },
     h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', {}, h('h1', { style: 'margin:0;font-size:2.2rem' }, name), h('p', { style: 'margin:.2rem 0' }, signed ? `@${cloud.profile.username} · joined ${cloud.profile.createdAt && cloud.profile.createdAt.toMillis ? new Date(cloud.profile.createdAt.toMillis()).toLocaleDateString() : '—'}` : 'Statistics from this device. Sign in to sync them to your account.'))),
-    h('div', { style: 'min-width:240px' }, h('div', { class: 'row spread' }, h('b', {}, 'Level ' + st.level), h('span', {}, `${st.xp} XP`)), h('div', { class: 'progress' }, h('i', { style: `width:${pct}%` })), h('small', {}, `${hi - st.xp} XP to level ${st.level + 1}`)),
+    levelPanel,
     h('div', { class: 'row' }, signed ? h('a', { class: 'btn', style: 'color:#fff;border-color:#fff55', href: '#/account-settings' }, 'Account settings') : h('a', { class: 'btn primary', href: '#/login' }, 'Sign in / Register')))));
+
+  const animateLevelProgress = () => {
+    const reduced = settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      levelFill.style.width = pct + '%';
+      levelCounter.textContent = pct + '%';
+      return;
+    }
+    requestAnimationFrame(() => {
+      levelFill.style.width = pct + '%';
+      const start = performance.now(), duration = 1050;
+      const step = now => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        levelCounter.textContent = Math.round(pct * eased) + '%';
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  };
+  animateLevelProgress();
   const wrap = h('div', { class: 'wrap pad' }); root.append(wrap);
   if (cloud.enabled && cloud.user && !cloud.user.emailVerified) wrap.append(h('div', { class: 'card flat', style: 'margin-bottom:1rem' }, 'Your email is not verified yet. ', h('button', { class: 'btn sm', onClick: () => cloud.resendVerification().then(() => toast('Verification email sent')).catch(e => toast(cloud.errText(e), 'err')) }, 'Resend email')));
   if (!results.length) { wrap.append(h('div', { class: 'card empty' }, h('h3', {}, 'No tests yet'), h('p', {}, 'Finish a test and your statistics will appear here.'), h('a', { class: 'btn primary', href: '#/' }, 'Take a test'))); }
