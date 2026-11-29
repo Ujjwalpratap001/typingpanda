@@ -2084,3 +2084,64 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   :root[data-ui-style="classic"] .card,
   :root[data-ui-style="classic"] .config-bar {backdrop-filter:none;-webkit-backdrop-filter:none;}
 }
+
+
+/* ===== Smooth rolling word counter (Words Mode only) ===== */
+.test-page .live-row.words-only-live {
+  align-items: center;
+}
+.test-page .word-count-lv {
+  display: flex;
+  align-items: baseline;
+  gap: .18em;
+}
+.test-page .words-odometer {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.test-page .words-odometer-digits {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+.test-page .words-odometer-digit {
+  display: inline-block;
+  width: .62em;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1em;
+  vertical-align: top;
+}
+.test-page .words-odometer-digit.is-hidden {
+  display: none;
+}
+.test-page .words-odometer-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.test-page .words-odometer-number {
+  display: block;
+  width: 100%;
+  height: 1em;
+  line-height: 1em;
+  text-align: center;
+}
+.test-page .words-odometer-divider {
+  margin: 0 .06em;
+  font-size: .78em;
+  opacity: .48;
+}
+.test-page .words-odometer-total {
+  font-size: .78em;
+  font-weight: 700;
+  opacity: .64;
+}
+@media (prefers-reduced-motion: reduce) {
+  .test-page .words-odometer-strip {
+    transition: none;
+  }
+}
