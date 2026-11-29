@@ -2,7 +2,7 @@
 import { $ } from './util.js';
 
 const routes = [
-  [/^\/$/, () => import('./pages/test.js?v=words-only-20261129'), 'practice'],
+  [/^\/$/, () => import('./pages/test.js?v=words-odometer-20261129'), 'practice'],
   [/^\/learn$/, () => import('./pages/learn.js'), 'learn'],
   [/^\/leaderboards$/, () => import('./pages/leaderboards.js'), 'leaderboards'],
   [/^\/about$/, () => import('./pages/about.js'), 'about'],
