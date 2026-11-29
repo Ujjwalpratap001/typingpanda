@@ -1,6 +1,6 @@
 # 🐼 Typing Panda
 
-🌐 **[Open Typing Panda — Live Website](https://ujjwalpratap001.github.io/typing-panda-/)**
+🌐 **[Open Typing Panda — Live Website](https://ujjwalpratap001.github.io/typingpanda/)**
 
 A free typing-practice website with the **Electric Blue `#1A4DFF` · Neon Lime `#C6FF00` · Deep Navy `#050D2E`** visual identity.
 Plain HTML + CSS + JavaScript (ES modules) — **no build step**. Optional Firebase for accounts, cloud sync, leaderboards and friends.
@@ -14,7 +14,7 @@ The project files are already in the repository root. No ZIP extraction, npm ins
 3. Select branch **main** and folder **/(root)**, then click **Save**.
 4. Wait for GitHub Pages to publish the site.
 
-Expected URL: https://ujjwalpratap001.github.io/typing-panda-/
+Expected URL: https://ujjwalpratap001.github.io/typingpanda/
 
 The site runs immediately in **guest mode** (settings, results, presets and lesson progress are saved in the visitor's browser). Routes use hash URLs (for example, `/#/settings`) so refreshing app pages works on GitHub Pages. The `.nojekyll` file is included.
 
