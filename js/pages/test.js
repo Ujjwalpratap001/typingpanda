@@ -37,97 +37,85 @@ export function render(root) {
   }
 
   function liveRow() {
-    const s = settings, els = {};
-    const wordsOnly = s.mode === 'words';
-    const row = h('div', { class: 'live-row' + (wordsOnly ? ' words-only-live' : '') + (s.hideLive ? ' hidden' : ''), 'aria-hidden': 'true' });
-    const add = (k, label) => { els[k] = h('span'); row.append(h('div', { class: 'lv' }, els[k], h('small', {}, label))); };
-    const total = test.words.length, lim = test.limitMs;
-    let wordOdometer = null;
-
-    if (wordsOnly) {
-      const counter = h('span', { class: 'words-odometer', 'aria-label': `0/${total} words` });
-      const digitsEl = h('span', { class: 'words-odometer-digits' });
-      const divider = h('span', { class: 'words-odometer-divider' }, '/');
-      const totalEl = h('span', { class: 'words-odometer-total' }, String(total));
-      counter.append(digitsEl, divider, totalEl);
-      const columns = [];
-      let lastValue = 0;
-
-      const addColumn = () => {
-        const viewport = h('span', { class: 'words-odometer-digit', 'aria-hidden': 'true' });
-        const strip = h('span', { class: 'words-odometer-strip' });
-        for (let i = 0; i < 20; i++) strip.append(h('span', { class: 'words-odometer-number' }, String(i % 10)));
-        viewport.append(strip);
-        digitsEl.append(viewport);
-        strip.style.transform = 'translate3d(0, -10em, 0)';
-        strip.getBoundingClientRect();
-        const column = { viewport, strip, position: 10 };
-        columns.push(column);
-        return column;
-      };
-
-      wordOdometer = {
-        el: counter,
-        update(nextValue) {
-          const value = Math.max(0, Math.floor(Number(nextValue) || 0));
-          const digits = String(value).split('').reverse();
-          while (columns.length < digits.length) addColumn();
-          const movingUp = value >= lastValue;
-
-          columns.forEach((column, index) => {
-            if (index >= digits.length) {
-              column.viewport.classList.add('is-hidden');
-              return;
-            }
-            column.viewport.classList.remove('is-hidden');
-            const digit = Number(digits[index]);
-            const currentDigit = ((column.position % 10) + 10) % 10;
-            const step = movingUp
-              ? (digit - currentDigit + 10) % 10
-              : -((currentDigit - digit + 10) % 10);
-            const target = column.position + step;
-
-            while (target >= column.strip.children.length - 10) {
-              for (let i = 0; i < 10; i++) {
-                column.strip.append(h('span', { class: 'words-odometer-number' }, String(i)));
-              }
-            }
-            column.strip.style.transform = `translate3d(0, -${target}em, 0)`;
-            column.position = target;
-          });
-
-          lastValue = value;
-          counter.setAttribute('aria-label', `${value}/${total} words`);
-        }
-      };
-
-      row.append(h('div', { class: 'lv word-count-lv' }, counter, h('small', {}, 'words')));
-      wordOdometer.update(0);
-    } else {
-      if (s.timerStyle === 'text' || s.timerStyle === 'both') add('time', test.limitMs ? 'time left' : test.zen || !test.words.length ? 'elapsed' : 'words');
-      if (s.showWpm) add('wpm', unitLabel());
-      if (s.showAcc) add('acc', 'accuracy');
-      if (s.showBurst) add('burst', 'burst');
-      if (s.showErrors) add('err', 'errors');
-      if (s.showProgress) add('words', 'words');
+    const row = h('div', {
+      class: 'live-row words-only-live word-count-live' + (settings.hideLive ? ' hidden' : ''),
+      'aria-hidden': 'true'
+    });
+    const initialTotal = test.zen ? null : test.words.length;
+    const counter = h('span', {
+      class: 'words-odometer',
+      'aria-label': initialTotal == null ? '0 words completed' : `0/${initialTotal} words completed`
+    });
+    const digitsEl = h('span', { class: 'words-odometer-digits' });
+    const divider = h('span', { class: 'words-odometer-divider', 'aria-hidden': 'true' }, '/');
+    const totalEl = h('span', { class: 'words-odometer-total', 'aria-hidden': 'true' }, initialTotal == null ? '' : String(initialTotal));
+    if (initialTotal == null) {
+      divider.hidden = true;
+      totalEl.hidden = true;
     }
+    counter.append(digitsEl, divider, totalEl);
+    const columns = [];
+    let lastValue = 0;
 
-    const bar = h('div', { class: 'timebar' + (!wordsOnly && (s.timerStyle === 'bar' || s.timerStyle === 'both') ? '' : ' hidden') }, h('i'));
-    const init = () => { els.time && (els.time.textContent = lim ? Math.ceil(lim / 1000) : test.zen ? '0' : `0/${total}`); els.wpm && (els.wpm.textContent = '0'); els.acc && (els.acc.textContent = '100%'); els.burst && (els.burst.textContent = '0'); els.err && (els.err.textContent = '0'); els.words && (els.words.textContent = '0'); };
-    init();
-    const tick = (live, t, eng) => {
-      if (wordOdometer) wordOdometer.update(live.words);
-      else if (els.time) els.time.textContent = lim ? Math.max(0, Math.ceil((lim - t) / 1000)) : test.zen ? Math.floor(t / 1000) : `${live.words}/${total}`;
-      if (els.wpm) els.wpm.textContent = formatSpeed(live.wpm, 0);
-      if (els.acc) els.acc.textContent = Math.round(live.acc) + '%';
-      if (els.err) els.err.textContent = live.errors;
-      if (els.words) els.words.textContent = live.words + (lim || test.zen ? '' : '/' + total);
-      if (els.burst && eng && eng.wordMs.length) { const i = eng.wordMs.length - 1, ms = eng.wordMs[i]; els.burst.textContent = ms > 0 ? formatSpeed(((eng.typed[i].length + 1) / 5) / (ms / 60000), 0) : '0'; }
-      bar.firstChild.style.width = (lim ? Math.min(100, (t / lim) * 100) : total ? (live.words / total) * 100 : 0) + '%';
+    const addColumn = () => {
+      const viewport = h('span', { class: 'words-odometer-digit', 'aria-hidden': 'true' });
+      const strip = h('span', { class: 'words-odometer-strip' });
+      for (let i = 0; i < 20; i++) strip.append(h('span', { class: 'words-odometer-number' }, String(i % 10)));
+      viewport.append(strip);
+      digitsEl.append(viewport);
+      strip.style.transform = 'translate3d(0, -10em, 0)';
+      strip.getBoundingClientRect();
+      const column = { viewport, strip, position: 10 };
+      columns.push(column);
+      return column;
     };
-    return { row, bar, tick };
-  }
 
+    const wordCounter = {
+      update(nextValue) {
+        const value = Math.max(0, Math.floor(Number(nextValue) || 0));
+        const digits = String(value).split('').reverse();
+        while (columns.length < digits.length) addColumn();
+        const movingUp = value >= lastValue;
+
+        columns.forEach((column, index) => {
+          if (index >= digits.length) {
+            column.viewport.classList.add('is-hidden');
+            return;
+          }
+          column.viewport.classList.remove('is-hidden');
+          const digit = Number(digits[index]);
+          const currentDigit = ((column.position % 10) + 10) % 10;
+          const step = movingUp
+            ? (digit - currentDigit + 10) % 10
+            : -((currentDigit - digit + 10) % 10);
+          const target = column.position + step;
+
+          while (target >= column.strip.children.length - 10) {
+            for (let i = 0; i < 10; i++) {
+              column.strip.append(h('span', { class: 'words-odometer-number' }, String(i)));
+            }
+          }
+          column.strip.style.transform = `translate3d(0, -${target}em, 0)`;
+          column.position = target;
+        });
+
+        lastValue = value;
+        const currentTotal = test.zen ? null : test.words.length;
+        divider.hidden = currentTotal == null;
+        totalEl.hidden = currentTotal == null;
+        if (currentTotal != null) totalEl.textContent = String(currentTotal);
+        counter.setAttribute('aria-label', currentTotal == null
+          ? `${value} words completed`
+          : `${value}/${currentTotal} words completed`);
+      }
+    };
+
+    row.append(h('div', { class: 'lv word-count-lv' }, counter, h('small', {}, 'words completed')));
+    wordCounter.update(0);
+
+    const tick = live => wordCounter.update(live.words);
+    return { row, tick };
+  }
   function newTest(repeat) {
     if (typing) { typing.destroy(); typing = null; }
     showingResult = false; wrap.classList.remove('focus-mode-active'); cfg.style.display = '';
@@ -143,12 +131,12 @@ export function render(root) {
     const mount = h('div', { class: 'typing-wrap' });
     const km = settings.keymap ? makeKeymap(settings.layout) : null;
     capsEl = h('div', { class: 'caps-warn', 'aria-live': 'polite' });
-    stage.append(h('div', { class: 'typing-wrap' }, live.bar, live.row), mount, capsEl, test.quote && h('div', { class: 'quote-info' }, `${test.quote.author} — ${test.quote.source}`), km && km.el);
+    stage.append(h('div', { class: 'typing-wrap' }, live.row), mount, capsEl, test.quote && h('div', { class: 'quote-info' }, `${test.quote.author} — ${test.quote.source}`), km && km.el);
     typing = createTyping({
       mount, test, moreWords: test.limitMs ? (settings.mode === 'custom' ? () => test.base : moreWords) : null,
       onTarget: km ? km.highlight : null,
       onStart: () => { if (settings.focusMode) wrap.classList.add('focus-mode-active'); },
-      onTick: (l, t) => live.tick(l, t, typing && typing.engine),
+      onTick: l => live.tick(l),
       onFinish: (eng, info) => finish(eng, info)
     });
     soundBtn = h('button', { class: 'opt', type: 'button', 'aria-pressed': settings.soundOn, 'aria-label': settings.soundOn ? 'Turn sound off' : 'Turn sound on', onClick: () => setSetting('soundOn', !settings.soundOn) }, settings.soundOn ? '🔊 sound on' : '🔇 sound off');

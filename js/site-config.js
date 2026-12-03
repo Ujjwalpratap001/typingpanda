@@ -2,5 +2,5 @@
 export const site = {
   supportEmail: 'typingpanda1@gmail.com',
   repoUrl: 'https://github.com/UjjwalPratap001/typingpanda',
-  version: '1.0.1'
+  version: '1.0.2'
 };

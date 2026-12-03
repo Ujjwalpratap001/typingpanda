@@ -2650,3 +2650,30 @@ img.avatar { display:inline-block; object-fit:cover; }
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui-style="glass"] .level-progress-panel { transition: none; }
 }
+
+
+/* ===== Single live word-completion counter across every theme ===== */
+.test-page .live-row.word-count-live {
+  align-items: center;
+  height: auto;
+  min-height: 3rem;
+  gap: 0;
+  margin: 0 0 1.15rem;
+  transform: none;
+}
+.test-page .live-row.word-count-live .word-count-lv {
+  align-items: baseline;
+  gap: .28em;
+}
+.test-page .typing-box {
+  transform: none;
+}
+@media (max-width: 600px) {
+  .test-page .live-row.word-count-live {
+    margin-bottom: 1rem;
+    transform: none;
+  }
+  .test-page .typing-box {
+    transform: none;
+  }
+}
