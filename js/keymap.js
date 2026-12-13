@@ -5,7 +5,7 @@ import { h } from './util.js';
 export const LAYOUTS = {
   qwerty: ['1234567890-=', 'qwertyuiop[]', "asdfghjkl;'", 'zxcvbnm,./'],
   dvorak: ['1234567890[]', "',.pyfgcrl/=", 'aoeuidhtns-', ';qjkxbmwvz'],
-  colemak: ['1234567890-=', 'qwfpgjluy;[]', "arstdhneio'", 'zxcvbnm,./']
+  colemak: ['1234567890-=', 'qwfpgjluy;[]', "arstdhneio'", 'zxcvbkm,./']
 };
 const COL_FINGER = [0, 1, 2, 3, 3, 6, 6, 7, 8, 9, 9, 9];
 export const FINGER_NAMES = { 0: 'left pinky', 1: 'left ring', 2: 'left middle', 3: 'left index', 6: 'right index', 7: 'right middle', 8: 'right ring', 9: 'right pinky', 10: 'thumb' };
