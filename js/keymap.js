@@ -27,17 +27,17 @@ let wobbleListenerInstalled = false;
 
 function wobbleKey(keyEl) {
   if (!keyEl || typeof keyEl.animate !== 'function') return;
+  // A soft scale-pop feels responsive without shaking the keyboard.
+  // Animate the individual scale property so the existing target translateY
+  // highlight remains intact.
   keyEl.animate(
     [
-      { rotate: '0deg' },
-      { rotate: '-9deg', offset: 0.18 },
-      { rotate: '8deg', offset: 0.36 },
-      { rotate: '-6deg', offset: 0.54 },
-      { rotate: '4deg', offset: 0.72 },
-      { rotate: '-2deg', offset: 0.88 },
-      { rotate: '0deg' }
+      { scale: '1', boxShadow: '0 0 0 rgba(119,177,252,0)' },
+      { scale: '1.09', boxShadow: '0 4px 16px rgba(119,177,252,.20)', offset: 0.55 },
+      { scale: '1.03', boxShadow: '0 2px 9px rgba(119,177,252,.10)', offset: 0.82 },
+      { scale: '1', boxShadow: '0 0 0 rgba(119,177,252,0)' }
     ],
-    { duration: 420, easing: 'cubic-bezier(.22,.8,.3,1)' }
+    { duration: 220, easing: 'cubic-bezier(.2,.75,.25,1)' }
   );
 }
 
