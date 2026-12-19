@@ -129,9 +129,9 @@ async function createProfile(username, displayName) {
 
   cloud.profileLoaded = false;
   cloud.profileError = null;
-  await loadProfile();
-  cloud.profileLoaded = true;
-  cloud.emit();
+  try { await loadProfile(); }
+  catch (e) { cloud.profileError = e; throw e; }
+  finally { cloud.profileLoaded = true; cloud.emit(); }
   return cloud.profile;
 }
 cloud.createProfile = createProfile;
