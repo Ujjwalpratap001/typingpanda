@@ -84,6 +84,7 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.username == me().username
         && request.resource.data.createdAt == request.time
+        && request.resource.data.modeValueKey is string
         && request.resource.data.dayKey is string && request.resource.data.dayKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
         && request.resource.data.weekKey is string && request.resource.data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
         && request.resource.data.public is bool && request.resource.data.public == !me().leaderboardOptOut
@@ -103,7 +104,7 @@ service cloud.firestore {
         && (request.resource.data.validationStatus != 'valid' || (request.resource.data.duration >= 5 && request.resource.data.flags.size() == 0 && request.resource.data.funbox == 'none' && request.resource.data.mode in ['time','words','quote']))
         && (request.resource.data.validationStatus != 'valid' || request.resource.data.publicProfile == me().publicProfile);
       allow update: if owner(resource.data.userId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags','personalBest','publicProfile','dayKey','weekKey'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags','personalBest','publicProfile','dayKey','weekKey','modeValueKey'])
         && (!('publicProfile' in request.resource.data) || request.resource.data.publicProfile is bool)
         && (!('dayKey' in request.resource.data) || (request.resource.data.dayKey is string && request.resource.data.dayKey.matches('^\\d{4}-\\d{2}-\\d{2}$')))
         && (!('weekKey' in request.resource.data) || (request.resource.data.weekKey is string && request.resource.data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}$')));
@@ -117,10 +118,10 @@ service cloud.firestore {
     }
 
     // ---- per-user best-result leaderboard index ----
-    function leaderboardEntryMatchesResult() {
+    function leaderboardEntryMatchesResult(entryId) {
       let resultPath = /databases/$(database)/documents/results/$(request.resource.data.resultId);
       return request.resource.data.keys().hasOnly([
-          'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','language',
+          'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
           'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
         ])
         && request.resource.data.userId == request.auth.uid
@@ -132,6 +133,8 @@ service cloud.firestore {
         && getAfter(resultPath).data.accuracy == request.resource.data.accuracy
         && getAfter(resultPath).data.mode == request.resource.data.mode
         && getAfter(resultPath).data.modeValue == request.resource.data.modeValue
+        && getAfter(resultPath).data.modeValueKey == request.resource.data.modeValueKey
+        && request.resource.data.modeValueKey is string
         && getAfter(resultPath).data.language == request.resource.data.language
         && getAfter(resultPath).data.difficulty == request.resource.data.difficulty
         && getAfter(resultPath).data.public == request.resource.data.public
@@ -147,18 +150,20 @@ service cloud.firestore {
         && request.resource.data.publicProfile is bool
         && request.resource.data.period in ['alltime','daily','weekly']
         && request.resource.data.periodKey is string
+        && entryId == request.resource.data.period + '~' + request.resource.data.periodKey + '~' + request.resource.data.mode + '~' + request.resource.data.modeValueKey + '~' + request.resource.data.language + '~' + request.resource.data.difficulty + '~' + request.auth.uid
         && ((request.resource.data.period == 'alltime' && request.resource.data.periodKey == 'all')
-          || (request.resource.data.period != 'alltime' && request.resource.data.periodKey.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+          || (request.resource.data.period == 'daily' && getAfter(resultPath).data.dayKey == request.resource.data.periodKey)
+          || (request.resource.data.period == 'weekly' && getAfter(resultPath).data.weekKey == request.resource.data.periodKey));
     }
     match /leaderboardEntries/{entryId} {
       allow read: if owner(resource.data.userId) || (resource.data.validationStatus == 'valid' && resource.data.public == true && resource.data.publicProfile == true);
-      allow create: if signedIn() && leaderboardEntryMatchesResult();
+      allow create: if signedIn() && leaderboardEntryMatchesResult(entryId);
       allow update: if owner(resource.data.userId)
         && request.resource.data.userId == resource.data.userId
         && (
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicProfile']) && request.resource.data.publicProfile is bool)
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','language',
+            'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
             'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
           ]) && leaderboardEntryMatchesResult())
         );
