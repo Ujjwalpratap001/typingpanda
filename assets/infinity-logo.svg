@@ -9,7 +9,39 @@
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <image x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet" href="infinity-eyes.png?v=20261219-fix"/>
+  <g id="panda-eyes" aria-hidden="true">
+    <defs>
+      <linearGradient id="eye-white" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <radialGradient id="eye-iris" cx="38%" cy="32%" r="72%">
+        <stop offset="0" stop-color="#e8b56c"/>
+        <stop offset=".52" stop-color="#a9672e"/>
+        <stop offset="1" stop-color="#442315"/>
+      </radialGradient>
+    </defs>
+    <g>
+      <path d="M7.8 32 C8.8 25.6 13.3 21.8 19.1 22.5 C24.6 23.1 27.2 27.2 27.6 32 C27.2 36.8 24.6 40.9 19.1 41.5 C13.3 42.2 8.8 38.4 7.8 32Z" style="fill:#05070d;stroke:#111827;stroke-width:.7"/>
+      <path d="M10 32 C13.2 27.4 21.6 27 25.2 32 C21.6 37 13.2 36.6 10 32Z" style="fill:url(#eye-white);stroke:#05070d;stroke-width:.55"/>
+      <ellipse cx="19.1" cy="32" rx="4.05" ry="4.55" style="fill:url(#eye-iris)"/>
+      <ellipse cx="19.5" cy="32" rx="2.12" ry="3.15" style="fill:#090a0e"/>
+      <circle cx="18.05" cy="29.9" r="1.05" style="fill:#fff;opacity:.96"/>
+      <circle cx="20.9" cy="34.1" r=".48" style="fill:#e8c08a;opacity:.82"/>
+      <path d="M9.3 28.6 C13 24.3 21.4 23.7 25.8 28.4" style="fill:none;stroke:#202633;stroke-width:1.15;stroke-linecap:round"/>
+      <path d="M10.2 35.7 C13.7 39 21.5 39.4 24.9 35.5" style="fill:none;stroke:#070a11;stroke-width:.85;stroke-linecap:round;opacity:.9"/>
+    </g>
+    <g transform="translate(64 0) scale(-1 1)">
+      <path d="M7.8 32 C8.8 25.6 13.3 21.8 19.1 22.5 C24.6 23.1 27.2 27.2 27.6 32 C27.2 36.8 24.6 40.9 19.1 41.5 C13.3 42.2 8.8 38.4 7.8 32Z" style="fill:#05070d;stroke:#111827;stroke-width:.7"/>
+      <path d="M10 32 C13.2 27.4 21.6 27 25.2 32 C21.6 37 13.2 36.6 10 32Z" style="fill:url(#eye-white);stroke:#05070d;stroke-width:.55"/>
+      <ellipse cx="19.1" cy="32" rx="4.05" ry="4.55" style="fill:url(#eye-iris)"/>
+      <ellipse cx="19.5" cy="32" rx="2.12" ry="3.15" style="fill:#090a0e"/>
+      <circle cx="18.05" cy="29.9" r="1.05" style="fill:#fff;opacity:.96"/>
+      <circle cx="20.9" cy="34.1" r=".48" style="fill:#e8c08a;opacity:.82"/>
+      <path d="M9.3 28.6 C13 24.3 21.4 23.7 25.8 28.4" style="fill:none;stroke:#202633;stroke-width:1.15;stroke-linecap:round"/>
+      <path d="M10.2 35.7 C13.7 39 21.5 39.4 24.9 35.5" style="fill:none;stroke:#070a11;stroke-width:.85;stroke-linecap:round;opacity:.9"/>
+    </g>
+  </g>
   <path class="track" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
   <path class="glow" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
   <path class="trail" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
