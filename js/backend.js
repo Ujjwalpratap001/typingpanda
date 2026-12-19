@@ -294,6 +294,7 @@ cloud.saveResult = async r => {
     dayKey: r.dayKey || periods.dayKey,
     weekKey: r.weekKey || periods.weekKey,
     modeValueKey: String(r.modeValue),
+    validationStatus: r.validationStatus === 'valid' && r.duration < 5 ? 'unranked' : r.validationStatus,
     publicProfile: profileIsPublic,
     charStats: JSON.stringify(charStats || {}),
     userId: uid,
@@ -305,7 +306,7 @@ cloud.saveResult = async r => {
 
   const resultRef = F.doc(db, 'results', r.id);
   const eventRef = F.doc(db, 'resultEvents', r.id);
-  const ranked = r.validationStatus === 'valid' && r.duration >= 5 && !(r.flags || []).length && r.funbox === 'none';
+  const ranked = doc.validationStatus === 'valid' && r.duration >= 5 && !(r.flags || []).length && r.funbox === 'none';
   const scopes = [
     { period: 'alltime', periodKey: 'all' },
     { period: 'daily', periodKey: doc.dayKey },
