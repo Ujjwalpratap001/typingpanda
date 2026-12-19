@@ -141,7 +141,7 @@ export async function render(root, p, query = {}) {
           navigate('/account');
         }
       } catch (e) {
-        if (cloud.user && !cloud.profile && cloud.profileLoaded && !cloud.profileError && mode !== 'complete') {
+        if (cloud.user && !cloud.profile && mode !== 'complete') {
           notice = cloud.errText(e) + ' Your account exists; choose an available username to finish setup.';
           pendingUsername = cleanUsername(usernameInput?.value || pendingUsername);
           draw('complete');
@@ -201,6 +201,7 @@ export async function render(root, p, query = {}) {
       };
       usernameInput.addEventListener('input', updateAvailability);
       usernameInput.addEventListener('blur', updateAvailability);
+      updateAvailability();
       form.append(h('label', { class: 'f auth-label', for: 'auth-username' }, 'Username'),
         usernameWrap, usernameState);
     }
