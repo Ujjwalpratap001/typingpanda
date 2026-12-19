@@ -1,7 +1,7 @@
 // Keeps settings, presets, saved texts and lesson progress in sync with Firestore for signed-in users.
 import { store, debounce } from './util.js';
 import { settings, setMany, setSyncHook, DEFAULTS } from './settings.js';
-import { cloud } from './backend.js';
+import { cloud } from './backend.js?auth-ux-20261219';
 
 let ready = false;
 export const buildBlob = () => ({ settings, presets: store.get('presets', []), savedTexts: store.get('savedTexts', []), learn: store.get('learn', {}), favQuotes: store.get('favQuotes', []) });
