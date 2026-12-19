@@ -99,6 +99,22 @@ export async function render(root, p, query = {}) {
           if (cloud.user && !cloud.profile && cloud.profileLoaded && !cloud.profileError) {
             notice = 'Your account is signed in. Complete your username setup to continue.';
             draw('complete');
+          } else if (cloud.user && cloud.profileError) {
+            const retry = h('button', { type: 'button', class: 'btn auth-submit', onClick: async () => {
+              retry.disabled = true;
+              retry.textContent = 'Retrying…';
+              try {
+                await cloud.reloadProfile();
+                if (cloud.profile) navigate('/account');
+                else draw('complete');
+              } catch (retryError) {
+                const alert = content.querySelector('.auth-error');
+                if (alert) alert.textContent = cloud.errText(retryError);
+                retry.disabled = false;
+                retry.textContent = 'Retry profile loading';
+              }
+            } }, 'Retry profile loading');
+            content.append(retry);
           }
         }
       } }, 'Continue with Google');
