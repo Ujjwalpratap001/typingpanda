@@ -10,7 +10,7 @@
     </filter>
   </defs>
   <rect width="100" height="100" rx="18" fill="#000"/>
-  <image x="3" y="36" width="94" height="28" preserveAspectRatio="xMidYMid meet" href="assets/typingpanda-real-eyes.jpg?v=20261219-brand"/>
+  <image x="3" y="36" width="94" height="28" preserveAspectRatio="xMidYMid meet" href="assets/typingpanda-real-eyes-v2.jpg?v=20261219-brand-v2"/>
   <path class="track" pathLength="1000" d="M50 50 C42 24 18 24 7 50 C18 76 42 76 50 50 C58 24 82 24 93 50 C82 76 58 76 50 50"/>
   <path class="glow" pathLength="1000" d="M50 50 C42 24 18 24 7 50 C18 76 42 76 50 50 C58 24 82 24 93 50 C82 76 58 76 50 50"/>
   <path class="trail" pathLength="1000" d="M50 50 C42 24 18 24 7 50 C18 76 42 76 50 50 C58 24 82 24 93 50 C82 76 58 76 50 50"/>
