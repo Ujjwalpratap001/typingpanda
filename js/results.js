@@ -4,38 +4,21 @@ import { settings } from './settings.js';
 import { getWordset } from './textgen.js';
 import { addNotif } from './notify.js';
 import { ACHIEVEMENTS } from './data.js';
-import { cloud } from './backend.js?auth-ux-20261219';
+import { cloud } from './backend.js?leaderboard-fixes-20261219';
+import { validateResult, isPermissionDenied } from './result-validation.js';
+import { leaderboardPeriodKeys } from './leaderboard.js';
 
 const r1 = n => Math.round(n * 10) / 10;
 
-// Client-side sanity checks. The server (Firestore rules) repeats the important ones.
-export function validate(r) {
-  const flags = [];
-  if (!(r.duration >= 1)) flags.push('too-short');
-  if (r.wpm > 350 || r.rawWpm > 400) flags.push('impossible-speed');
-  if (r.accuracy < 0 || r.accuracy > 100) flags.push('bad-accuracy');
-  if (r.typedChars / Math.max(r.duration, 1) > 40) flags.push('too-many-chars');
-  if (r.focusLoss > 0) flags.push('focus-lost');
-  const ev = r.events || [];
-  if (ev.length < r.correctKeys) flags.push('missing-events');
-  if (ev.length > 25) {
-    const gaps = []; for (let i = 1; i < ev.length; i++) gaps.push(ev[i][0] - ev[i - 1][0]);
-    const m = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-    const sd = Math.sqrt(gaps.reduce((a, b) => a + (b - m) ** 2, 0) / gaps.length);
-    if (sd < 2) flags.push('robotic-timing');
-  }
-  let status = 'valid';
-  if (r.funbox !== 'none') status = 'experimental';
-  else if (r.mode === 'zen' || r.mode === 'custom') status = 'unranked';
-  else if (flags.length) status = 'flagged';
-  return { status, flags };
-}
+// Client-side validation mirrors the ranked-result requirements in Firestore rules.
+export const validate = validateResult;
 
 export function buildResult(engine, test, startedAt, focusLoss) {
   const s = engine.summary(), tl = s.timeline, st = settings;
   const ws = getWordset(st.wordset);
+  const createdAt = Date.now(), periods = leaderboardPeriodKeys(createdAt);
   const r = {
-    id: uid(), createdAt: Date.now(), startedAt, endedAt: startedAt + Math.round(engine.endT),
+    id: uid(), createdAt, dayKey: periods.dayKey, weekKey: periods.weekKey, startedAt, endedAt: startedAt + Math.round(engine.endT),
     mode: st.mode, modeValue: test.modeValue, language: ws.lang === 'Code' ? ws.id : 'english', wordset: ws.id,
     difficulty: st.difficulty, punctuation: !!st.punctuation, numbers: !!st.numbers, funbox: st.funbox,
     wpm: r1(s.wpm), rawWpm: r1(s.rawWpm), accuracy: r1(s.accuracy), consistency: r1(s.consistency), burst: r1(s.burst),
@@ -109,16 +92,33 @@ export async function saveFinishedResult(r) {
 export async function uploadResult(r) {
   try { await cloud.saveResult(r); removePending(r.id); }
   catch (e) {
-    addPending(r);
-    if (e && e.code !== 'permission-denied') toast('Offline — result saved on this device and will upload later', 'err');
-    else toast('Cloud save refused: ' + (e.message || e.code), 'err');
+    if (isPermissionDenied(e)) {
+      removePending(r.id);
+      toast('Cloud rejected this result. It remains on this device and will not be retried.', 'err');
+    } else {
+      addPending(r);
+      toast('Offline — result saved on this device and will upload later', 'err');
+    }
   }
 }
 const addPending = r => { const p = store.get('pending', []); if (!p.find(x => x.id === r.id)) { p.push(r); store.set('pending', p.slice(-20)); } };
 const removePending = id => store.set('pending', store.get('pending', []).filter(x => x.id !== id));
 export async function flushPending() {
   if (!cloud.user) return;
-  for (const r of store.get('pending', [])) { try { await cloud.saveResult(r); removePending(r.id); } catch { break; } }
+  for (const r of [...store.get('pending', [])]) {
+    try {
+      await cloud.saveResult(r);
+      removePending(r.id);
+    } catch (e) {
+      if (isPermissionDenied(e)) {
+        // A permanently rejected record must not block newer queued results.
+        removePending(r.id);
+        continue;
+      }
+      // Network / transient errors should preserve order and stop this pass.
+      break;
+    }
+  }
 }
 
 export async function loadAllResults() {

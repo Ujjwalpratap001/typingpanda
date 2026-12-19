@@ -1,5 +1,5 @@
 import { h, debounce } from '../util.js';
-import { cloud } from '../backend.js?auth-ux-20261219';
+import { cloud } from '../backend.js?leaderboard-fixes-20261219';
 import { notConfigured } from './login.js';
 import { setQuery } from '../router.js';
 import { formatSpeed, unitLabel } from '../settings.js';
@@ -33,7 +33,7 @@ export async function render(root, params, query) {
   }
   async function load() {
     out.innerHTML = ''; out.append(h('div', { class: 'spinner', role: 'status' }));
-    try { rows = await cloud.getLeaderboard({ period: f.period, mode: f.mode, value: f.value, language: f.language, friendsOnly: f.friends, limit: 100 }); if (f.difficulty !== 'any') rows = rows.filter(r => r.difficulty === f.difficulty); draw(); }
+    try { rows = await cloud.getLeaderboard({ period: f.period, mode: f.mode, value: f.value, language: f.language, difficulty: f.difficulty, friendsOnly: f.friends, limit: 100 }); draw(); }
     catch (e) { out.innerHTML = ''; out.append(h('div', { class: 'card empty' }, h('h3', {}, 'Could not load the leaderboard'), h('p', {}, /index/i.test(e.message) ? 'Firestore needs an index for this query. Open the browser console, click the link Firestore prints, and create it (see README).' : cloud.errText(e)), h('button', { class: 'btn primary', onClick: load }, 'Try again'))); }
   }
   function draw(highlight) {

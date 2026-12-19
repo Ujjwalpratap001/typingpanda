@@ -1,5 +1,5 @@
 import { h, toast, openModal } from '../util.js';
-import { cloud, validUsername } from '../backend.js?auth-ux-20261219';
+import { cloud, validUsername } from '../backend.js?leaderboard-fixes-20261219';
 import { cleanUsername } from '../username.js';
 import { navigate } from '../router.js';
 
