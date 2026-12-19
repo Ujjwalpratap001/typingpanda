@@ -100,7 +100,7 @@ service cloud.firestore {
         && request.resource.data.correctChars is int && request.resource.data.typedChars is int
         && request.resource.data.typedChars <= request.resource.data.duration * 40 + 5
         && request.resource.data.validationStatus in ['valid','flagged','experimental','unranked']
-        // ranked results must come from a 15s+ real test with no flags
+        // ranked results must come from a 5s+ real test with no flags
         && (request.resource.data.validationStatus != 'valid' || (request.resource.data.duration >= 5 && request.resource.data.flags.size() == 0 && request.resource.data.funbox == 'none' && request.resource.data.mode in ['time','words','quote']))
         && (request.resource.data.validationStatus != 'valid' || request.resource.data.publicProfile == me().publicProfile);
       allow update: if owner(resource.data.userId)
@@ -138,6 +138,7 @@ service cloud.firestore {
         && getAfter(resultPath).data.language == request.resource.data.language
         && getAfter(resultPath).data.difficulty == request.resource.data.difficulty
         && getAfter(resultPath).data.public == request.resource.data.public
+        && getAfter(resultPath).data.publicProfile == request.resource.data.publicProfile
         && request.resource.data.publicProfile == me().publicProfile
         && request.resource.data.wpm is number && request.resource.data.wpm >= 0 && request.resource.data.wpm <= 350
         && request.resource.data.accuracy is number && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 100
