@@ -1,7 +1,7 @@
 // The typing surface: renders words, moves the caret, reads the hidden input and feeds the engine.
 import { h, esc } from './util.js';
 import { settings } from './settings.js';
-import { TypingEngine } from './engine.js';
+import { TypingEngine } from './engine.js?progress-sync-6f01a102';
 import { playClick, playError, playTick } from './sound.js';
 
 export function engineOptsFrom(test) {
