@@ -293,6 +293,7 @@ cloud.saveResult = async r => {
     ...rest,
     dayKey: r.dayKey || periods.dayKey,
     weekKey: r.weekKey || periods.weekKey,
+    modeValueKey: String(r.modeValue),
     publicProfile: profileIsPublic,
     charStats: JSON.stringify(charStats || {}),
     userId: uid,
@@ -318,7 +319,7 @@ cloud.saveResult = async r => {
     data: {
       userId: uid, username: cloud.profile.username, resultId: r.id,
       wpm: Number(r.wpm) || 0, accuracy: Number(r.accuracy) || 0,
-      createdAt, mode: r.mode, modeValue: r.modeValue, language: r.language,
+      createdAt, mode: r.mode, modeValue: r.modeValue, modeValueKey: String(r.modeValue), language: r.language,
       difficulty: r.difficulty || 'normal', punctuation: !!r.punctuation, numbers: !!r.numbers,
       validationStatus: 'valid', public: isPublic, publicProfile: profileIsPublic,
       period: scope.period, periodKey: scope.periodKey
@@ -360,6 +361,7 @@ cloud.refreshLeaderboardEntries = async () => {
     const r = fromDoc(snap);
     const keys = leaderboardPeriodKeys(r.createdAt || r.clientCreatedAt);
     const patch = {};
+    if (raw.modeValueKey !== String(raw.modeValue)) patch.modeValueKey = String(raw.modeValue);
     if (raw.publicProfile !== profileIsPublic) patch.publicProfile = profileIsPublic;
     if (raw.dayKey !== keys.dayKey) patch.dayKey = keys.dayKey;
     if (raw.weekKey !== keys.weekKey) patch.weekKey = keys.weekKey;
@@ -373,7 +375,7 @@ cloud.refreshLeaderboardEntries = async () => {
       const data = {
         userId: uid, username: cloud.profile?.username || r.username || 'user',
         resultId: r.id, wpm: Number(r.wpm) || 0, accuracy: Number(r.accuracy) || 0,
-        createdAt: r.createdAt, mode: r.mode, modeValue: r.modeValue,
+        createdAt: r.createdAt, mode: r.mode, modeValue: r.modeValue, modeValueKey: String(r.modeValue),
         language: r.language, difficulty: r.difficulty || 'normal',
         punctuation: !!r.punctuation, numbers: !!r.numbers,
         validationStatus: 'valid', public: r.public === true,
