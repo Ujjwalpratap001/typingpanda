@@ -23,6 +23,7 @@ export class TypingEngine {
     this.events = [];
     this.correctKeys = 0; this.wrongKeys = 0;
     this.committedCorrect = 0; this.committedLen = 0;
+    this.matchedCommitted = 0; this.matchedByWord = []; this.committedSpaces = 0;
     this.commitTs = []; this.wordMs = [];
     this.snaps = []; this.nextSec = 1; this.endT = 0;
     this._cs = {}; this.prevKeyT = null;
@@ -42,6 +43,17 @@ export class TypingEngine {
     return c;
   }
   liveTyped() { return this.committedLen + this.cur.length; }
+  liveMatched() {
+    let matched = this.matchedCommitted + this.committedSpaces;
+    if (this.o.zen) return matched + this.cur.length;
+    const word = this.words[this.wi];
+    if (word !== undefined) {
+      for (let i = 0, n = Math.min(this.cur.length, word.length); i < n; i++) {
+        if (this.eq(this.cur[i], word[i])) matched++;
+      }
+    }
+    return matched;
+  }
   live(t) {
     const min = Math.max(t, 1) / 60000, k = this.correctKeys + this.wrongKeys;
     return { wpm: this.liveCorrect() / 5 / min, raw: this.liveTyped() / 5 / min, acc: k ? (this.correctKeys / k) * 100 : 100, errors: this.wrongKeys, words: this.wi, chars: this.liveTyped() };
@@ -117,6 +129,16 @@ export class TypingEngine {
     const zen = this.o.zen, w = zen ? this.cur : this.words[this.wi];
     const ok = zen || this.same(this.cur, w);
     this.typed[this.wi] = this.cur;
+    let matched = 0;
+    if (zen) matched = this.cur.length;
+    else {
+      for (let i = 0, n = Math.min(this.cur.length, w.length); i < n; i++) {
+        if (this.eq(this.cur[i], w[i])) matched++;
+      }
+    }
+    this.matchedByWord[this.wi] = matched;
+    this.matchedCommitted += matched;
+    if (!noSpace) this.committedSpaces++;
     this.committedLen += this.cur.length + (noSpace ? 0 : 1);
     if (ok) this.committedCorrect += w.length + (noSpace ? 0 : 1);
     const prev = this.wi > 0 ? this.commitTs[this.wi - 1] : 0;
@@ -131,6 +153,9 @@ export class TypingEngine {
     if (this.wi === 0 || c === 'on' || this.o.zen) return false;
     const pt = this.typed[this.wi - 1], pw = this.words[this.wi - 1];
     if (!this.o.freedom && this.same(pt, pw)) return false;   // may only return to a wrong word
+    this.matchedCommitted -= this.matchedByWord[this.wi - 1] || 0;
+    this.matchedByWord.length = this.wi - 1;
+    this.committedSpaces = Math.max(0, this.committedSpaces - 1);
     this.wi--; this.cur = pt; this.typed.length = this.wi;
     this.committedLen -= pt.length + 1;
     if (this.same(pt, pw)) this.committedCorrect -= pw.length + 1;
