@@ -51,7 +51,7 @@ export function createTyping(opts) {
   if (S.funbox && S.funbox !== 'none') box.classList.add('fb-' + S.funbox);
 
   const progress = h('div', { class: 'typing-progress', 'aria-hidden': 'true', 'data-mode': zen ? 'zen' : 'target' });
-  const progressMeta = h('span', { class: 'typing-progress__meta', 'aria-hidden': 'true' }, zen ? 'FREE FLOW' : 'PROGRESS');
+  const progressMeta = h('span', { class: 'typing-progress__meta', 'aria-hidden': 'true' }, zen ? 'FREE FLOW' : engine.o.limitMs != null ? 'TIME' : 'TEXT');
   const progressTrack = h('div', {
     class: 'typing-progress__track', role: 'progressbar', 'aria-label': 'Typing progress',
     'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0, 'aria-valuetext': '0 percent'
@@ -70,6 +70,9 @@ export function createTyping(opts) {
     if (zen) {
       const cycle = matched % 100;
       percent = matched > 0 && cycle === 0 ? 100 : cycle;
+    } else if (engine.o.limitMs != null) {
+      const elapsed = engine.started ? Math.max(0, performance.now() - startPerf) : 0;
+      percent = Math.min(100, Math.max(0, (elapsed / engine.o.limitMs) * 100));
     } else {
       const total = engine.words.reduce((sum, word) => sum + String(word).length, Math.max(0, engine.words.length - 1));
       percent = total > 0 ? Math.min(100, Math.max(0, (matched / total) * 100)) : 0;
@@ -80,7 +83,9 @@ export function createTyping(opts) {
     progressTrack.setAttribute('aria-valuenow', String(rounded));
     progressTrack.setAttribute('aria-valuetext', zen
       ? rounded + ' percent of the repeating 100-character free-typing cycle'
-      : rounded + ' percent of the target text correctly typed');
+      : engine.o.limitMs != null
+        ? rounded + ' percent of the timed test elapsed'
+        : rounded + ' percent of the target text correctly typed');
     progress.classList.toggle('is-complete', percent >= 99.999);
   }
 
