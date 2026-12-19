@@ -4,7 +4,7 @@ import { settings } from './settings.js';
 import { getWordset } from './textgen.js';
 import { addNotif } from './notify.js';
 import { ACHIEVEMENTS } from './data.js';
-import { cloud } from './backend.js';
+import { cloud } from './backend.js?auth-ux-20261219';
 
 const r1 = n => Math.round(n * 10) / 10;
 
