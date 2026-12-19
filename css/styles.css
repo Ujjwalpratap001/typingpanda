@@ -97,6 +97,17 @@ a { color: var(--main); text-underline-offset: 3px; }
   object-fit: contain;
 }
 .brand b { color: var(--lime); font-weight: 800; }
+.brand .brand-wordmark {
+  color: #526DFF;
+  font-family: 'Archivo Black', 'Manrope', sans-serif;
+  font-size: 1.18rem;
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand .brand-wordmark b { color: inherit; font-weight: 400; }
+.brand:hover .brand-wordmark { color: #6D82FF; }
 .nav-links { display: flex; gap: .2rem; margin-left: 1rem; }
 .nav-links a {
   color: #c9d2ff; text-decoration: none; padding: .45rem .9rem; border-radius: 999px;
@@ -409,6 +420,7 @@ tr.me td { background: rgba(198, 255, 0, .12); }
   .live-row { font-size: 1.4rem; gap: 1rem; }
   .lvl { display: none; }
   .brand { gap: .4rem; font-size: 1.08rem; }
+  .brand .brand-wordmark { font-size: .98rem; }
   .brand .brand-icon-ring { display: inline-grid; }
   .brand .brand-wordmark { display: inline; }
 }
