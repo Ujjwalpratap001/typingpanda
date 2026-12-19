@@ -149,7 +149,12 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
         && name.matches('^[a-z0-9_]{3,20}$');
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      // A reservation can only be released while its owner atomically changes
+      // their profile username or deletes their profile.
+      allow delete: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && (!existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+          || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower != name);
       allow update: if false;
     }
 
@@ -239,7 +244,9 @@ service cloud.firestore {
         && request.resource.data.publicProfile is bool
         && request.resource.data.showActivity is bool
         && request.resource.data.leaderboardOptOut is bool
-        && ownsUsernameAfter(request.resource.data.usernameLower);
+        && ownsUsernameAfter(request.resource.data.usernameLower)
+        && (request.resource.data.usernameLower == resource.data.usernameLower
+          || !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.usernameLower)));
       allow delete: if owner(uid);
     }
     // bio / social links are readable only when the profile is public (or by the owner)
