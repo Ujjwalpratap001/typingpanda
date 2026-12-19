@@ -36,8 +36,14 @@ export async function render(root, p, query = {}) {
       h('p', { class: 'field-err', role: 'alert' }, cloud.errText(cloud.profileError)),
       h('button', { class: 'btn primary auth-submit', onClick: async e => {
         e.currentTarget.disabled = true;
-        try { await cloud.reloadProfile(); if (cloud.profile) navigate('/account'); else draw('complete'); }
-        catch (err) { toast(cloud.errText(err), 'err'); e.currentTarget.disabled = false; }
+        try {
+          await cloud.reloadProfile();
+          if (cloud.profile) navigate('/account');
+          else navigate('/login?mode=complete');
+        } catch (err) {
+          toast(cloud.errText(err), 'err');
+          e.currentTarget.disabled = false;
+        }
       } }, 'Retry'),
       h('a', { class: 'auth-back', href: '#/' }, 'Back to Practice'));
     return;
