@@ -49,7 +49,40 @@ export function createTyping(opts) {
   const input = h('input', { class: 'hidden-input', type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Typing input. Type the words shown.' });
   const box = h('div', { class: 'typing-box unfocused', tabindex: '-1' }, view, input, h('div', { class: 'focus-msg' }, 'Click here or start typing to focus'));
   if (S.funbox && S.funbox !== 'none') box.classList.add('fb-' + S.funbox);
-  opts.mount.append(box);
+
+  const progress = h('div', { class: 'typing-progress', 'aria-hidden': 'true', 'data-mode': zen ? 'zen' : 'target' });
+  const progressMeta = h('span', { class: 'typing-progress__meta', 'aria-hidden': 'true' }, zen ? 'FREE FLOW' : 'PROGRESS');
+  const progressTrack = h('div', {
+    class: 'typing-progress__track', role: 'progressbar', 'aria-label': 'Typing progress',
+    'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0, 'aria-valuetext': '0 percent'
+  });
+  const progressFill = h('div', { class: 'typing-progress__fill' });
+  const progressLoop = h('span', { class: 'typing-progress__loop', 'aria-hidden': 'true' });
+  progressFill.append(progressLoop);
+  progressTrack.append(progressFill);
+  const progressValue = h('span', { class: 'typing-progress__value', 'aria-hidden': 'true' }, '0%');
+  progress.append(progressMeta, progressTrack, progressValue);
+  opts.mount.append(box, progress);
+
+  function updateProgress() {
+    let percent = 0;
+    const matched = engine.liveMatched();
+    if (zen) {
+      const cycle = matched % 100;
+      percent = matched > 0 && cycle === 0 ? 100 : cycle;
+    } else {
+      const total = engine.words.reduce((sum, word) => sum + String(word).length, Math.max(0, engine.words.length - 1));
+      percent = total > 0 ? Math.min(100, Math.max(0, (matched / total) * 100)) : 0;
+    }
+    const rounded = Math.round(percent);
+    progressFill.style.setProperty('--tp-progress-width', percent.toFixed(2) + '%');
+    progressValue.textContent = rounded + '%';
+    progressTrack.setAttribute('aria-valuenow', String(rounded));
+    progressTrack.setAttribute('aria-valuetext', zen
+      ? rounded + ' percent of the repeating 100-character free-typing cycle'
+      : rounded + ' percent of the target text correctly typed');
+    progress.classList.toggle('is-complete', percent >= 99.999);
+  }
 
   const makeWordEl = i => { const el = h('div', { class: 'word' }); wordEls[i] = el; paintWord(el, engine, i, S, i === engine.wi); return el; };
   function build() {
@@ -86,6 +119,8 @@ export function createTyping(opts) {
       if (k !== 'c') return;
       startPerf = now; startedAt = Date.now();
       box.classList.add('started');
+      progress.classList.add('is-active');
+      progress.setAttribute('aria-hidden', 'false');
       document.body.classList.add('typing-active');
       timer = setInterval(tick, 50);
       opts.onStart && opts.onStart();
@@ -106,6 +141,7 @@ export function createTyping(opts) {
       wordsEl.insertBefore(frag, caret);
     }
     place();
+    updateProgress();
     if (engine.ended) end();
   }
 
@@ -128,11 +164,16 @@ export function createTyping(opts) {
       if (rem <= 5 && rem !== lastWarn) { lastWarn = rem; playTick(); }
     }
     const now = performance.now();
-    if (now - lastTick >= 100) { lastTick = now; opts.onTick && opts.onTick(engine.live(t), t); }
+    if (now - lastTick >= 100) {
+      lastTick = now;
+      opts.onTick && opts.onTick(engine.live(t), t);
+      updateProgress();
+    }
   }
 
   function end() {
     clearInterval(timer);
+    updateProgress();
     document.body.classList.remove('typing-active');
     if (opts.onTick) opts.onTick(engine.live(engine.endT), engine.endT);
     opts.onFinish && opts.onFinish(engine, { startedAt, focusLoss });
@@ -162,9 +203,9 @@ export function createTyping(opts) {
   document.fonts && document.fonts.ready.then(() => !destroyed && place());
 
   return {
-    engine, box, input,
+    engine, box, input, progress,
     focus() { input.focus({ preventScroll: true }); },
     finishNow, place,
-    destroy() { destroyed = true; clearInterval(timer); window.removeEventListener('resize', onResize); document.body.classList.remove('typing-active'); box.remove(); }
+    destroy() { destroyed = true; clearInterval(timer); window.removeEventListener('resize', onResize); document.body.classList.remove('typing-active'); box.remove(); progress.remove(); }
   };
 }
