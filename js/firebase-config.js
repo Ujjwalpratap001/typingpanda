@@ -12,10 +12,11 @@
 //    Firestore shows in the browser console the first time a query needs one).
 // ─────────────────────────────────────────────────────────────────────────────
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: "AIzaSyCvnhrKdlTZTmm_M48Fuh2dfCqLbYyDFp8",
+  authDomain: "typing-panda.firebaseapp.com",
+  projectId: "typing-panda",
+  storageBucket: "typing-panda.firebasestorage.app",
+  messagingSenderId: "595522991417",
+  appId: "1:595522991417:web:76711ce5b54532a21fa4e8",
+  measurementId: "G-V0C3LBPFKX"
 };
