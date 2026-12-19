@@ -1,6 +1,6 @@
 // Account / statistics dashboard. Uses cloud results when signed in, otherwise this device's results.
 import { h, fmt, fmtDate, download, confirmModal, toast, dayKey, store, esc } from '../util.js';
-import { cloud } from '../backend.js';
+import { cloud } from '../backend.js?auth-ux-20261219';
 import { loadAllResults, computeStats, xpFor, xpForLevel, deleteLocalResult } from '../results.js';
 import { chart } from '../charts.js';
 import { ACHIEVEMENTS } from '../data.js';
