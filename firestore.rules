@@ -20,10 +20,13 @@ service cloud.firestore {
     // bio / social links are readable only when the profile is public (or by the owner)
     match /profileDetails/{uid} {
       allow read: if owner(uid) || get(/databases/$(database)/documents/users/$(uid)).data.publicProfile == true;
-      allow write: if owner(uid)
+      allow create, update: if owner(uid)
         && request.resource.data.keys().hasOnly(['bio','social','keyboard','avatar'])
+        && request.resource.data.get('bio','') is string
         && request.resource.data.get('bio','').size() <= 300
+        && (!('keyboard' in request.resource.data) || (request.resource.data.keyboard is string && request.resource.data.keyboard.size() <= 80))
         && (!('avatar' in request.resource.data) || request.resource.data.avatar == null || (request.resource.data.avatar is string && request.resource.data.avatar.size() <= 100000));
+      allow delete: if owner(uid);
     }
     // username -> uid, for uniqueness
     match /usernames/{name} {
@@ -67,7 +70,12 @@ service cloud.firestore {
 
     // ---- private per-user data ----
     match /userSettings/{uid} {
-      allow read, write: if owner(uid) && request.resource.data.keys().hasOnly(['blob','updatedAt']) && request.resource.data.blob.size() < 400000;
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['blob','updatedAt'])
+        && request.resource.data.blob is string
+        && request.resource.data.blob.size() < 400000;
+      allow delete: if owner(uid);
     }
 
     // ---- friends: one document per pair, id = sortedUid1_sortedUid2 ----
