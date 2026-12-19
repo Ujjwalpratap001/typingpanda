@@ -26,7 +26,7 @@ service cloud.firestore {
         && request.resource.data.get('bio','').size() <= 300
         && (!('keyboard' in request.resource.data) || (request.resource.data.keyboard is string && request.resource.data.keyboard.size() <= 80))
         && (!('avatar' in request.resource.data) || request.resource.data.avatar == null || (request.resource.data.avatar is string && request.resource.data.avatar.size() <= 100000));
-      allow delete: if owner(uid);
+      allow delete: if owner(uid) && (!('usernameLower' in resource.data) || !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.usernameLower)));
     }
     // username -> uid, for uniqueness
     match /usernames/{name} {
