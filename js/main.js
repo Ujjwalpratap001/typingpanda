@@ -21,7 +21,9 @@ const initials = () => ((cloud.profile && cloud.profile.username) || (cloud.user
 function renderHeader() {
   const hd = $('#header'), open = hd.classList.contains('nav-open');
   hd.innerHTML = '';
-  const lv = levelInfo(), unread = getLocalNotifs().filter(n => !n.isRead).length + cloudUnread;
+  const lv = levelInfo();
+  // Local welcome notifications are not meaningful as unread account activity for guests.
+  const unread = cloud.user ? getLocalNotifs().filter(n => !n.isRead).length + cloudUnread : 0;
   const link = (href, text, id) => h('a', { href: '#' + href, class: currentId === id ? 'active' : '', 'aria-current': currentId === id ? 'page' : null, onClick: () => hd.classList.remove('nav-open') }, text);
   const menu = h('div', { style: 'position:relative' });
   if (cloud.user) {
@@ -40,7 +42,7 @@ function renderHeader() {
     h('a', { href: '#/', class: 'brand', 'aria-label': 'Typing Panda home' }, h('span', { class: 'brand-icon-ring' }, h('img', { src: 'assets/infinity-logo.svg?v=20261219-real-eyes', alt: '', class: 'brand-infinity' })), h('span', { class: 'brand-wordmark' }, 'Typing ', h('b', {}, 'Panda'))),
     h('nav', { class: 'nav-links', 'aria-label': 'Main' }, link('/', 'Practice', 'practice'), link('/learn', 'Learn', 'learn'), link('/leaderboards', 'Leaderboards', 'leaderboards'), link('/about', 'About', 'about')),
     h('div', { class: 'nav-end' },
-      h('a', { href: '#/account', class: 'lvl', style: 'text-decoration:none', title: `${lv.xp} XP — ${lv.pct}% to next level` }, 'Lv ' + lv.level),
+      cloud.user && cloud.profile && h('a', { href: '#/account', class: 'lvl', style: 'text-decoration:none', title: `${lv.xp} XP — ${lv.pct}% to next level` }, 'Lv ' + lv.level),
       h('button', { class: 'icon-btn', 'aria-label': 'Command palette (Ctrl+K)', title: 'Commands (Ctrl+K)', onClick: openPalette }, '⌘'),
       h('a', { href: '#/settings', class: 'icon-btn', 'aria-label': 'Settings', title: 'Settings' }, '⚙'),
       !settings.hideNotif && h('button', { class: 'icon-btn', 'aria-label': `Notifications, ${unread} unread`, onClick: () => M.notificationsModal(refreshUnread) }, '🔔', unread > 0 && h('span', { class: 'badge' }, unread > 9 ? '9+' : unread)),
@@ -70,7 +72,16 @@ const refreshUnread = async () => {
 };
 notifBus.addEventListener('change', renderHeader);
 onSettings(k => { if (k === 'hideNotif' || k === '*') renderHeader(); });
-document.addEventListener('route', e => { currentId = e.detail.id; renderHeader(); $('#header').classList.remove('nav-open'); });
+document.addEventListener('route', e => {
+  currentId = e.detail.id;
+  renderHeader();
+  $('#header').classList.remove('nav-open');
+  // Route changes can happen just after OAuth completes. Never leave a signed-in
+  // user without a profile on a protected account page.
+  if (cloud.user && cloud.profileLoaded && !cloud.profile && !cloud.profileError && !location.hash.startsWith('#/login')) {
+    navigate('/login?mode=complete');
+  }
+});
 
 // Global shortcuts. They never run while a test is actively being typed.
 document.addEventListener('keydown', e => {
@@ -90,10 +101,26 @@ cloud.onChange(async () => {
   renderHeader();
   if (cloud.user && cloud.user.uid !== lastUid) {
     lastUid = cloud.user.uid;
-    if (cloud.profile) { await pullAndMerge(); flushPending(); try { await cloud.loadApprovedQuotes(); } catch { /* optional */ } refreshUnread(); }
-    else if (!location.hash.startsWith('#/login')) M.profileSetupModal();
-  } else if (!cloud.user) { lastUid = null; cloudUnread = 0; renderHeader(); }
-  else if (cloud.profile && !store.get('profileDone:' + cloud.user.uid)) { store.set('profileDone:' + cloud.user.uid, true); await pullAndMerge(); flushPending(); }
+    if (cloud.profile) {
+      store.set('profileDone:' + cloud.user.uid, true);
+      await pullAndMerge();
+      flushPending();
+      try { await cloud.loadApprovedQuotes(); } catch { /* optional */ }
+      refreshUnread();
+    } else if (cloud.profileLoaded && cloud.profileError) {
+      toast('Your profile could not be loaded. Please retry from the login page.', 'err');
+    } else if (cloud.profileLoaded && !location.hash.startsWith('#/login')) {
+      navigate('/login?mode=complete');
+    }
+  } else if (!cloud.user) {
+    lastUid = null;
+    cloudUnread = 0;
+    renderHeader();
+  } else if (cloud.profile && !store.get('profileDone:' + cloud.user.uid)) {
+    store.set('profileDone:' + cloud.user.uid, true);
+    await pullAndMerge();
+    flushPending();
+  }
 });
 window.addEventListener('online', () => flushPending());
 setInterval(() => { if (cloud.user) refreshUnread(); }, 120000);

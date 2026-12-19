@@ -5,36 +5,70 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function owner(uid) { return signedIn() && request.auth.uid == uid; }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function ownsUsernameAfter(name) {
+      return existsAfter(/databases/$(database)/documents/usernames/$(name))
+        && getAfter(/databases/$(database)/documents/usernames/$(name)).data.uid == request.auth.uid;
+    }
 
     // ---- public profile basics (no email, no private details) ----
     match /users/{uid} {
       allow read: if true;
       allow create: if owner(uid)
         && request.resource.data.keys().hasOnly(['username','usernameLower','displayName','createdAt','publicProfile','showActivity','leaderboardOptOut'])
-        && request.resource.data.username is string && request.resource.data.username.matches('^[a-zA-Z0-9_]{3,20}$')
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-zA-Z0-9_]{3,20}$')
         && request.resource.data.usernameLower == request.resource.data.username.lower()
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 40
         && request.resource.data.createdAt == request.time
-        && existsAfter(/databases/$(database)/documents/usernames/$(request.resource.data.usernameLower));
+        && request.resource.data.publicProfile is bool
+        && request.resource.data.showActivity is bool
+        && request.resource.data.leaderboardOptOut is bool
+        && ownsUsernameAfter(request.resource.data.usernameLower);
       allow update: if owner(uid)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.keys().hasOnly(['username','usernameLower','displayName','createdAt','publicProfile','showActivity','leaderboardOptOut'])
-        && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 40;
-      allow delete: if owner(uid);
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-zA-Z0-9_]{3,20}$')
+        && request.resource.data.usernameLower == request.resource.data.username.lower()
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.publicProfile is bool
+        && request.resource.data.showActivity is bool
+        && request.resource.data.leaderboardOptOut is bool
+        && ownsUsernameAfter(request.resource.data.usernameLower)
+        && (request.resource.data.usernameLower == resource.data.usernameLower
+          || !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.usernameLower)));
+      allow delete: if owner(uid)
+        && (!('usernameLower' in resource.data)
+          || !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.usernameLower)));
     }
     // bio / social links are readable only when the profile is public (or by the owner)
     match /profileDetails/{uid} {
       allow read: if owner(uid) || get(/databases/$(database)/documents/users/$(uid)).data.publicProfile == true;
-      allow write: if owner(uid)
+      allow create, update: if owner(uid)
         && request.resource.data.keys().hasOnly(['bio','social','keyboard','avatar'])
+        && request.resource.data.get('bio','') is string
         && request.resource.data.get('bio','').size() <= 300
+        && (!('keyboard' in request.resource.data) || (request.resource.data.keyboard is string && request.resource.data.keyboard.size() <= 80))
         && (!('avatar' in request.resource.data) || request.resource.data.avatar == null || (request.resource.data.avatar is string && request.resource.data.avatar.size() <= 100000));
+      allow delete: if owner(uid);
     }
     // username -> uid, for uniqueness
     match /usernames/{name} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
-        && name.matches('^[a-z0-9_]{3,20}$');
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      // A reservation can only be created alongside a user profile that claims it.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower == name;
+      // The owner can release a reservation only while renaming or deleting their profile.
+      allow delete: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && (!existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+          || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower != name);
       allow update: if false;
     }
 
@@ -70,7 +104,12 @@ service cloud.firestore {
 
     // ---- private per-user data ----
     match /userSettings/{uid} {
-      allow read, write: if owner(uid) && request.resource.data.keys().hasOnly(['blob','updatedAt']) && request.resource.data.blob.size() < 400000;
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['blob','updatedAt'])
+        && request.resource.data.blob is string
+        && request.resource.data.blob.size() < 400000;
+      allow delete: if owner(uid);
     }
 
     // ---- friends: one document per pair, id = sortedUid1_sortedUid2 ----

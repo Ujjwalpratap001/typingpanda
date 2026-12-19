@@ -50,9 +50,13 @@ export const dayKey = (d = new Date()) => { const x = new Date(d); return x.getF
 export const fmtDate = d => new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export const modalState = { open: 0 };
+let activeModalClose = null;
 
 // Accessible modal: Esc closes, click outside closes, focus is trapped and restored.
 export function openModal({ title, content, actions = [], wide = false, onClose }) {
+  // Keep dialogs mutually exclusive so auth, notifications and reset-password
+  // dialogs cannot stack on top of each other.
+  if (activeModalClose) activeModalClose();
   const prev = document.activeElement;
   const overlay = h('div', { class: 'overlay' });
   const body = h('div', { class: 'modal-body' });
@@ -74,6 +78,7 @@ export function openModal({ title, content, actions = [], wide = false, onClose 
     if (closed) return; closed = true;
     document.removeEventListener('keydown', onKey, true);
     overlay.remove(); modalState.open--;
+    if (activeModalClose === close) activeModalClose = null;
     if (prev && prev.focus) try { prev.focus(); } catch { /* ignore */ }
     onClose && onClose();
   }
@@ -87,6 +92,7 @@ export function openModal({ title, content, actions = [], wide = false, onClose 
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   }
+  activeModalClose = close;
   document.addEventListener('keydown', onKey, true);
   overlay.addEventListener('mousedown', e => { if (e.target === overlay) close(); });
   setTimeout(() => { const f = box.querySelector('input, textarea, select') || box; f.focus(); }, 30);
