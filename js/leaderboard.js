@@ -21,9 +21,7 @@ export function leaderboardScope(period, now = Date.now()) {
 }
 
 export function leaderboardEntryId({ period, periodKey, mode, modeValue, language, difficulty, userId }) {
-  return [period, periodKey, mode, modeValue, language, difficulty, userId]
-    .map(value => encodeURIComponent(String(value)))
-    .join('~');
+  return [period, periodKey, mode, String(modeValue), language, difficulty, userId].join('~');
 }
 
 export function isBetterLeaderboardResult(candidate, previous) {
