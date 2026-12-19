@@ -1,7 +1,7 @@
 // App shell: header, footer, global shortcuts, cloud wiring.
 import { $, h, store, toast, debounce, modalState } from './util.js';
 import { settings, setSetting, applySettings, onSettings } from './settings.js';
-import { resolve, navigate } from './router.js?words-only-live-20261203';
+import { resolve, navigate } from './router.js?progress-sync-6f01a102';
 import { cloud } from './backend.js';
 import { levelInfo, flushPending } from './results.js';
 import { getLocalNotifs, notifBus, seedWelcome } from './notify.js';
