@@ -1,5 +1,5 @@
 import { h, toast, confirmModal, promptModal, download, store } from '../util.js';
-import { cloud } from '../backend.js';
+import { cloud } from '../backend.js?auth-ux-20261219';
 import { notConfigured } from './login.js';
 import { navigate } from '../router.js';
 import { DEFAULT_AVATAR } from '../avatar.js';
