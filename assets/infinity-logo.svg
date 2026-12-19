@@ -9,40 +9,7 @@
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <g id="panda-eyes" aria-hidden="true">
-    <defs>
-      <linearGradient id="eye-white" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffffff"/>
-        <stop offset="1" stop-color="#cbd5e1"/>
-      </linearGradient>
-      <radialGradient id="eye-iris" cx="38%" cy="32%" r="72%">
-        <stop offset="0" stop-color="#e8b56c"/>
-        <stop offset=".52" stop-color="#a9672e"/>
-        <stop offset="1" stop-color="#442315"/>
-      </radialGradient>
-    </defs>
-    <g>
-      <path d="M7.8 32 C8.8 25.6 13.3 21.8 19.1 22.5 C24.6 23.1 27.2 27.2 27.6 32 C27.2 36.8 24.6 40.9 19.1 41.5 C13.3 42.2 8.8 38.4 7.8 32Z" style="fill:#05070d;stroke:#111827;stroke-width:.7"/>
-      <path d="M10 32 C13.2 27.4 21.6 27 25.2 32 C21.6 37 13.2 36.6 10 32Z" style="fill:url(#eye-white);stroke:#05070d;stroke-width:.55"/>
-      <ellipse cx="19.1" cy="32" rx="4.05" ry="4.55" style="fill:url(#eye-iris)"/>
-      <ellipse cx="19.5" cy="32" rx="2.12" ry="3.15" style="fill:#090a0e"/>
-      <circle cx="18.05" cy="29.9" r="1.05" style="fill:#fff;opacity:.96"/>
-      <circle cx="20.9" cy="34.1" r=".48" style="fill:#e8c08a;opacity:.82"/>
-      <path d="M9.3 28.6 C13 24.3 21.4 23.7 25.8 28.4" style="fill:none;stroke:#202633;stroke-width:1.15;stroke-linecap:round"/>
-      <path d="M10.2 35.7 C13.7 39 21.5 39.4 24.9 35.5" style="fill:none;stroke:#070a11;stroke-width:.85;stroke-linecap:round;opacity:.9"/>
-    </g>
-    <g transform="translate(64 0) scale(-1 1)">
-      <path d="M7.8 32 C8.8 25.6 13.3 21.8 19.1 22.5 C24.6 23.1 27.2 27.2 27.6 32 C27.2 36.8 24.6 40.9 19.1 41.5 C13.3 42.2 8.8 38.4 7.8 32Z" style="fill:#05070d;stroke:#111827;stroke-width:.7"/>
-      <path d="M10 32 C13.2 27.4 21.6 27 25.2 32 C21.6 37 13.2 36.6 10 32Z" style="fill:url(#eye-white);stroke:#05070d;stroke-width:.55"/>
-      <ellipse cx="19.1" cy="32" rx="4.05" ry="4.55" style="fill:url(#eye-iris)"/>
-      <ellipse cx="19.5" cy="32" rx="2.12" ry="3.15" style="fill:#090a0e"/>
-      <circle cx="18.05" cy="29.9" r="1.05" style="fill:#fff;opacity:.96"/>
-      <circle cx="20.9" cy="34.1" r=".48" style="fill:#e8c08a;opacity:.82"/>
-      <path d="M9.3 28.6 C13 24.3 21.4 23.7 25.8 28.4" style="fill:none;stroke:#202633;stroke-width:1.15;stroke-linecap:round"/>
-      <path d="M10.2 35.7 C13.7 39 21.5 39.4 24.9 35.5" style="fill:none;stroke:#070a11;stroke-width:.85;stroke-linecap:round;opacity:.9"/>
-    </g>
-  </g>
-  <path class="track" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
+  <image x="0" y="0" width="64" height="64" href="data:image/png;base64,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"/>\n  <path class="track" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
   <path class="glow" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
   <path class="trail" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
   <path class="taper" pathLength="1000" d="M32 32 C24 15 7 15 7 32 C7 49 24 49 32 32 C40 15 57 15 57 32 C57 49 40 49 32 32"/>
