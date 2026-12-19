@@ -1,9 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" role="img" aria-label="Typing Panda logo">
-  <rect width="100" height="120" rx="18" fill="#050D2E"/>
-  <g fill="none" stroke="#FFF9EA" stroke-width="3.2" stroke-linecap="round">
-    <path d="M28 31a12 12 0 1 1 18-10"/>
-    <path d="M72 31a12 12 0 1 0-18-10"/>
-  </g>
-  <path fill="#FFF9EA" d="M32 23h36q6 0 6 6v10h9q6 0 6 6v13q0 6-6 6H70q-4 0-4 5v18c0 12 10 12 17 15 7 3 9 8 5 12-5 5-18 5-28 1-16-6-24-19-24-37V64H17q-6 0-6-6V45q0-6 6-6h9V29q0-6 6-6z"/>
-  <text x="50" y="56" text-anchor="middle" fill="#050505" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" letter-spacing="-.7">Panda</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 130" role="img" aria-label="Typing Panda eyes inside an animated infinity ring">
+  <defs>
+    <filter id="blue-glow" x="-15%" y="-40%" width="130%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="white-core" x="-15%" y="-40%" width="130%" height="180%">
+      <feGaussianBlur stdDeviation="1.4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="130" rx="10" fill="#000"/>
+  <image x="0" y="0" width="512" height="130" preserveAspectRatio="none" href="typingpanda-real-eyes.jpg?v=20261219-brand"/>
+  <path class="track" pathLength="1000" d="M256 65 C208 4 84 4 40 65 C84 126 208 126 256 65 C304 4 428 4 472 65 C428 126 304 126 256 65"/>
+  <path class="glow" pathLength="1000" d="M256 65 C208 4 84 4 40 65 C84 126 208 126 256 65 C304 4 428 4 472 65 C428 126 304 126 256 65"/>
+  <path class="trail" pathLength="1000" d="M256 65 C208 4 84 4 40 65 C84 126 208 126 256 65 C304 4 428 4 472 65 C428 126 304 126 256 65"/>
+  <path class="taper" pathLength="1000" d="M256 65 C208 4 84 4 40 65 C84 126 208 126 256 65 C304 4 428 4 472 65 C428 126 304 126 256 65"/>
+  <path class="core" pathLength="1000" d="M256 65 C208 4 84 4 40 65 C84 126 208 126 256 65 C304 4 428 4 472 65 C428 126 304 126 256 65"/>
+  <style>
+    path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    .track { stroke:#24324a; stroke-width:3.2; opacity:.95; }
+    .glow { stroke:#0878ff; stroke-width:16; opacity:.34; filter:url(#blue-glow); stroke-dasharray:155 845; animation:flow 2.8s linear infinite; }
+    .trail { stroke:#167dff; stroke-width:7.5; opacity:.82; filter:url(#blue-glow); stroke-dasharray:105 895; animation:flow 2.8s linear infinite; }
+    .taper { stroke:#80c3ff; stroke-width:4; opacity:.92; stroke-dasharray:58 942; animation:flow 2.8s linear infinite; }
+    .core { stroke:#fff; stroke-width:2.4; filter:url(#white-core); stroke-dasharray:17 983; animation:flow 2.8s linear infinite; }
+    @keyframes flow { from { stroke-dashoffset:0; } to { stroke-dashoffset:-1000; } }
+    @media (prefers-reduced-motion: reduce) {
+      .glow,.trail,.taper,.core { animation:none; stroke-dasharray:1000 0; filter:none; }
+    }
+  </style>
 </svg>
