@@ -2,7 +2,7 @@
 import { h, modalState, toast } from '../util.js';
 import { settings, setSetting, setMany, onSettings, formatSpeed, unitLabel } from '../settings.js';
 import { buildTest, moreWords, getWordset, getFavs } from '../textgen.js';
-import { createTyping } from '../typing-ui.js';
+import { createTyping } from '../typing-ui.js?progress-sync-6f01a102';
 import { makeKeymap } from '../keymap.js';
 import { buildResult, saveFinishedResult } from '../results.js';
 import { renderResult } from '../result-view.js';
