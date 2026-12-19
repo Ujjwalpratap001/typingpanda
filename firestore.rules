@@ -165,7 +165,7 @@ service cloud.firestore {
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
             'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
-          ]) && leaderboardEntryMatchesResult())
+          ]) && leaderboardEntryMatchesResult(entryId))
         );
       allow delete: if owner(resource.data.userId);
     }
