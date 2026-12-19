@@ -4,7 +4,7 @@ import { SCHEMA, settings, setSetting, resetTheme } from '../settings.js';
 import { wordsetModal, configIOModal, resetSettingsModal, cookieModal, themeModal } from '../modals.js';
 import { getWordset } from '../textgen.js';
 import { playPreview } from '../sound.js';
-import { cloud } from '../backend.js';
+import { cloud } from '../backend.js?auth-ux-20261219';
 
 const CATS = [['behavior', 'Behavior'], ['input', 'Input'], ['sound', 'Sound'], ['caret', 'Caret'], ['appearance', 'Appearance'], ['theme', 'Theme'], ['hide', 'Hide elements'], ['danger', 'Danger zone']];
 
