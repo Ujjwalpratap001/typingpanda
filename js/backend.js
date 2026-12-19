@@ -329,9 +329,19 @@ cloud.saveResult = async r => {
   // Save result, events and the per-user best entries atomically. A retry with
   // the same result ID cannot create duplicate history or overwrite a better PB.
   await F.runTransaction(db, async tx => {
-    const previous = await Promise.all(entries.map(entry => tx.get(entry.ref)));
-    tx.set(resultRef, doc);
-    tx.set(eventRef, { userId: uid, data: JSON.stringify({ events, words, opts, endT: r.endT }) });
+    const [storedResult, storedEvents, previous] = await Promise.all([
+      tx.get(resultRef),
+      tx.get(eventRef),
+      Promise.all(entries.map(entry => tx.get(entry.ref)))
+    ]);
+    if (storedResult.exists() && storedResult.data().userId !== uid) throw new Error('This result ID belongs to another account.');
+    if (storedResult.exists() && (storedResult.data().wpm !== doc.wpm || storedResult.data().modeValueKey !== doc.modeValueKey)) {
+      throw new Error('This result ID is already in use.');
+    }
+    // Do not rewrite existing documents on retry; Firestore rules restrict
+    // result updates to privacy metadata and personal tags.
+    if (!storedResult.exists()) tx.set(resultRef, doc);
+    if (!storedEvents.exists()) tx.set(eventRef, { userId: uid, data: JSON.stringify({ events, words, opts, endT: r.endT }) });
     entries.forEach((entry, i) => {
       if (!previous[i].exists() || isBetterLeaderboardResult(entry.data, previous[i].data())) {
         tx.set(entry.ref, entry.data);
