@@ -1,5 +1,5 @@
 import { h, toast, debounce, confirmModal } from '../util.js';
-import { cloud } from '../backend.js';
+import { cloud } from '../backend.js?auth-ux-20261219';
 import { notConfigured } from './login.js';
 import { formatSpeed, unitLabel } from '../settings.js';
 
