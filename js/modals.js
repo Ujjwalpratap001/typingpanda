@@ -3,7 +3,7 @@ import { h, openModal, confirmModal, promptModal, store, toast, uid, copyText, d
 import { settings, setSetting, setMany, resetSettings, exportSettings, importSettings, resetTheme, DEFAULTS } from './settings.js';
 import { WORDSETS, FUNBOX, quoteLen } from './data.js';
 import { allQuotes, getFavs, toggleFav } from './textgen.js';
-import { cloud } from './backend.js?auth-ux-20261219';
+import { cloud } from './backend.js?leaderboard-fixes-20261219';
 import { site } from './site-config.js';
 import { requestSync } from './sync.js';
 import { getLocalNotifs, markLocalRead } from './notify.js';

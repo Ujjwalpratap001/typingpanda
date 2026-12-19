@@ -3,6 +3,7 @@
 import { firebaseConfig } from './firebase-config.js';
 import { store } from './util.js';
 import { cleanUsername, normalizeUsername, validUsername } from './username.js';
+import { leaderboardPeriodKeys, leaderboardScope, leaderboardEntryId, isBetterLeaderboardResult } from './leaderboard.js';
 export { validUsername } from './username.js';
 
 const V = '10.14.1';
@@ -195,10 +196,34 @@ cloud.errText = e => {
 };
 
 // ---------------- profile ----------------
+async function setPublicProfileVisibility(uid, visible) {
+  for (const collectionName of ['results', 'leaderboardEntries']) {
+    const q = await F.getDocs(F.query(F.collection(db, collectionName), F.where('userId', '==', uid)));
+    for (let i = 0; i < q.docs.length; i += 400) {
+      const batch = F.writeBatch(db);
+      q.docs.slice(i, i + 400).forEach(d => batch.update(d.ref, { publicProfile: visible }));
+      await batch.commit();
+    }
+  }
+}
 cloud.updateProfile = async ({ displayName, bio, social, keyboard, publicProfile, showActivity, leaderboardOptOut }) => {
   const uid = needUser();
   const main = clean({ displayName, publicProfile, showActivity, leaderboardOptOut });
-  await F.updateDoc(F.doc(db, 'users', uid), main);
+  const wasPublic = cloud.profile?.publicProfile !== false;
+  const willBePublic = publicProfile !== false;
+
+  // Hide data first, then switch the profile flag. When enabling visibility,
+  // switch the profile first and reveal the records afterwards.
+  if (wasPublic && !willBePublic) {
+    await setPublicProfileVisibility(uid, false);
+    await F.updateDoc(F.doc(db, 'users', uid), main);
+  } else if (!wasPublic && willBePublic) {
+    await F.updateDoc(F.doc(db, 'users', uid), main);
+    await setPublicProfileVisibility(uid, true);
+  } else {
+    await F.updateDoc(F.doc(db, 'users', uid), main);
+  }
+
   await F.setDoc(F.doc(db, 'profileDetails', uid), clean({ bio: (bio || '').slice(0, 300), social: social || {}, keyboard: (keyboard || '').slice(0, 80) }), { merge: true });
   await loadProfile(); cloud.emit();
 };
@@ -260,48 +285,206 @@ cloud.saveResult = async r => {
   const uid = needUser();
   if (!cloud.profile) throw new Error('Finish creating your profile before saving results.');
   const { events, words, opts, charStats, ...rest } = r;
-  const doc = clean({ ...rest, charStats: JSON.stringify(charStats || {}), userId: uid, username: cloud.profile.username, public: !cloud.profile.leaderboardOptOut, clientCreatedAt: r.createdAt });
+  const createdAt = Number(r.createdAt) || Date.now();
+  const periods = leaderboardPeriodKeys(createdAt);
+  const isPublic = !cloud.profile.leaderboardOptOut;
+  const profileIsPublic = cloud.profile.publicProfile !== false;
+  const doc = clean({
+    ...rest,
+    dayKey: r.dayKey || periods.dayKey,
+    weekKey: r.weekKey || periods.weekKey,
+    publicProfile: profileIsPublic,
+    charStats: JSON.stringify(charStats || {}),
+    userId: uid,
+    username: cloud.profile.username,
+    public: isPublic,
+    clientCreatedAt: createdAt
+  });
   doc.createdAt = F.serverTimestamp();
-  await F.setDoc(F.doc(db, 'results', r.id), doc);                       // same id => retrying never duplicates
-  await F.setDoc(F.doc(db, 'resultEvents', r.id), { userId: uid, data: JSON.stringify({ events, words, opts, endT: r.endT }) });
+
+  const resultRef = F.doc(db, 'results', r.id);
+  const eventRef = F.doc(db, 'resultEvents', r.id);
+  const ranked = r.validationStatus === 'valid' && r.duration >= 5 && !(r.flags || []).length && r.funbox === 'none';
+  const scopes = [
+    { period: 'alltime', periodKey: 'all' },
+    { period: 'daily', periodKey: doc.dayKey },
+    { period: 'weekly', periodKey: doc.weekKey }
+  ];
+  const entries = ranked ? scopes.map(scope => ({
+    ref: F.doc(db, 'leaderboardEntries', leaderboardEntryId({
+      ...scope, mode: r.mode, modeValue: r.modeValue, language: r.language,
+      difficulty: r.difficulty || 'normal', userId: uid
+    })),
+    data: {
+      userId: uid, username: cloud.profile.username, resultId: r.id,
+      wpm: Number(r.wpm) || 0, accuracy: Number(r.accuracy) || 0,
+      createdAt, mode: r.mode, modeValue: r.modeValue, language: r.language,
+      difficulty: r.difficulty || 'normal', punctuation: !!r.punctuation, numbers: !!r.numbers,
+      validationStatus: 'valid', public: isPublic, publicProfile: profileIsPublic,
+      period: scope.period, periodKey: scope.periodKey
+    }
+  })) : [];
+
+  // Save result, events and the per-user best entries atomically. A retry with
+  // the same result ID cannot create duplicate history or overwrite a better PB.
+  await F.runTransaction(db, async tx => {
+    const previous = await Promise.all(entries.map(entry => tx.get(entry.ref)));
+    tx.set(resultRef, doc);
+    tx.set(eventRef, { userId: uid, data: JSON.stringify({ events, words, opts, endT: r.endT }) });
+    entries.forEach((entry, i) => {
+      if (!previous[i].exists() || isBetterLeaderboardResult(entry.data, previous[i].data())) {
+        tx.set(entry.ref, entry.data);
+      }
+    });
+  });
 };
 const fromDoc = d => { const x = { ...d.data(), id: d.id }; x.createdAt = ms(x.createdAt) || x.clientCreatedAt; try { x.charStats = JSON.parse(x.charStats || '{}'); } catch { x.charStats = {}; } return x; };
+
+cloud.refreshLeaderboardEntries = async () => {
+  const uid = needUser();
+  const profileIsPublic = cloud.profile?.publicProfile !== false;
+  const resultsRef = F.collection(db, 'results');
+  const resultDocs = [];
+  let page = await F.getDocs(F.query(resultsRef, F.where('userId', '==', uid), F.orderBy('createdAt', 'desc'), F.limit(500)));
+  while (page.docs.length) {
+    resultDocs.push(...page.docs);
+    if (page.docs.length < 500) break;
+    page = await F.getDocs(F.query(resultsRef, F.where('userId', '==', uid), F.orderBy('createdAt', 'desc'), F.startAfter(page.docs[page.docs.length - 1]), F.limit(500)));
+  }
+
+  const nowKeys = leaderboardPeriodKeys(Date.now());
+  const desired = new Map();
+  const resultPatches = [];
+  for (const snap of resultDocs) {
+    const raw = snap.data();
+    const r = fromDoc(snap);
+    const keys = leaderboardPeriodKeys(r.createdAt || r.clientCreatedAt);
+    const patch = {};
+    if (raw.publicProfile !== profileIsPublic) patch.publicProfile = profileIsPublic;
+    if (raw.dayKey !== keys.dayKey) patch.dayKey = keys.dayKey;
+    if (raw.weekKey !== keys.weekKey) patch.weekKey = keys.weekKey;
+    if (Object.keys(patch).length) resultPatches.push({ ref: snap.ref, patch });
+
+    if (r.validationStatus !== 'valid' || r.duration < 5 || r.failed) continue;
+    const scopes = [{ period: 'alltime', periodKey: 'all' }];
+    if (keys.dayKey === nowKeys.dayKey) scopes.push({ period: 'daily', periodKey: keys.dayKey });
+    if (keys.weekKey === nowKeys.weekKey) scopes.push({ period: 'weekly', periodKey: keys.weekKey });
+    for (const scope of scopes) {
+      const data = {
+        userId: uid, username: cloud.profile?.username || r.username || 'user',
+        resultId: r.id, wpm: Number(r.wpm) || 0, accuracy: Number(r.accuracy) || 0,
+        createdAt: r.createdAt, mode: r.mode, modeValue: r.modeValue,
+        language: r.language, difficulty: r.difficulty || 'normal',
+        punctuation: !!r.punctuation, numbers: !!r.numbers,
+        validationStatus: 'valid', public: r.public === true,
+        publicProfile: profileIsPublic, period: scope.period, periodKey: scope.periodKey
+      };
+      const id = leaderboardEntryId({
+        ...scope, mode: r.mode, modeValue: r.modeValue,
+        language: r.language, difficulty: data.difficulty, userId: uid
+      });
+      const previous = desired.get(id);
+      if (!previous || isBetterLeaderboardResult(data, previous.data)) desired.set(id, { id, data });
+    }
+  }
+
+  for (let i = 0; i < resultPatches.length; i += 400) {
+    const batch = F.writeBatch(db);
+    resultPatches.slice(i, i + 400).forEach(x => batch.update(x.ref, x.patch));
+    await batch.commit();
+  }
+
+  const currentSnap = await F.getDocs(F.query(F.collection(db, 'leaderboardEntries'), F.where('userId', '==', uid)));
+  const existing = new Map(currentSnap.docs.map(d => [d.id, d]));
+  const operations = [];
+  for (const [id, entry] of desired) {
+    const old = existing.get(id);
+    const same = old && ['resultId','wpm','accuracy','username','public','publicProfile','period','periodKey'].every(k => old.data()[k] === entry.data[k]);
+    if (!same) operations.push({ type: 'set', ref: F.doc(db, 'leaderboardEntries', id), data: entry.data });
+    existing.delete(id);
+  }
+  for (const d of existing.values()) operations.push({ type: 'delete', ref: d.ref });
+  for (let i = 0; i < operations.length; i += 400) {
+    const batch = F.writeBatch(db);
+    operations.slice(i, i + 400).forEach(op => op.type === 'delete' ? batch.delete(op.ref) : batch.set(op.ref, op.data));
+    await batch.commit();
+  }
+  return { resultsScanned: resultDocs.length, entriesSynced: desired.size };
+};
 cloud.getResults = async (n = 500) => {
   const uid = needUser();
   const q = await F.getDocs(F.query(F.collection(db, 'results'), F.where('userId', '==', uid), F.orderBy('createdAt', 'desc'), F.limit(n)));
   return q.docs.map(fromDoc);
 };
 cloud.getResultEvents = async id => { need(); const d = await F.getDoc(F.doc(db, 'resultEvents', id)); return d.exists() ? JSON.parse(d.data().data) : null; };
-cloud.deleteResult = async id => { needUser(); await F.deleteDoc(F.doc(db, 'results', id)); try { await F.deleteDoc(F.doc(db, 'resultEvents', id)); } catch { /* ignore */ } };
+cloud.deleteResult = async id => {
+  needUser();
+  const ref = F.doc(db, 'results', id);
+  const snap = await F.getDoc(ref);
+  await F.deleteDoc(ref);
+  try { await F.deleteDoc(F.doc(db, 'resultEvents', id)); } catch { /* optional event payload */ }
+  if (snap.exists() && snap.data().validationStatus === 'valid') await cloud.refreshLeaderboardEntries();
+};
 cloud.setTags = async (id, tags) => { needUser(); await F.updateDoc(F.doc(db, 'results', id), { tags: tags.slice(0, 8) }); };
 cloud.getUserPublicResults = async uid => {
   need();
-  const q = await F.getDocs(F.query(F.collection(db, 'results'), F.where('userId', '==', uid), F.where('public', '==', true), F.limit(500)));
-  return q.docs.map(fromDoc).sort((a, b) => b.createdAt - a.createdAt);
+  const q = await F.getDocs(F.query(
+    F.collection(db, 'results'),
+    F.where('userId', '==', uid),
+    F.where('public', '==', true),
+    F.where('publicProfile', '==', true),
+    F.orderBy('createdAt', 'desc'),
+    F.limit(500)
+  ));
+  return q.docs.map(fromDoc);
 };
 
 // ---------------- leaderboards (server-side filtering; best result per user) ----------------
-cloud.getLeaderboard = async ({ period, mode, value, language, friendsOnly, limit = 100 }) => {
+cloud.getLeaderboard = async ({ period, mode, value, language, difficulty = 'any', friendsOnly = false, limit = 100 }) => {
   need();
-  const C = F.collection(db, 'results');
-  let docs;
+  const C = F.collection(db, 'leaderboardEntries');
+  const scope = leaderboardScope(period);
+  const modeValue = isNaN(value) ? value : Number(value);
+  const difficulties = difficulty && difficulty !== 'any' ? [difficulty] : ['normal', 'expert', 'master'];
+  let friendChunks = [null];
   if (friendsOnly) {
-    const uid = needUser(), ids = (await cloud.getFriends()).friends.map(f => f.uid); ids.push(uid);
-    const q = await F.getDocs(F.query(C, F.where('userId', 'in', ids.slice(0, 30)), F.where('validationStatus', '==', 'valid'), F.where('public', '==', true), F.limit(500)));
-    docs = q.docs.map(fromDoc).filter(r => r.mode === mode && String(r.modeValue) === String(value) && r.language === language);
-  } else {
-    const eq = [F.where('validationStatus', '==', 'valid'), F.where('public', '==', true), F.where('mode', '==', mode), F.where('modeValue', '==', isNaN(value) ? value : Number(value)), F.where('language', '==', language)];
-    if (period === 'alltime') docs = (await F.getDocs(F.query(C, ...eq, F.orderBy('wpm', 'desc'), F.limit(500)))).docs.map(fromDoc);
-    else {
-      const since = new Date(); since.setHours(0, 0, 0, 0);
-      if (period === 'weekly') since.setDate(since.getDate() - ((since.getDay() + 6) % 7));
-      docs = (await F.getDocs(F.query(C, ...eq, F.where('createdAt', '>=', since), F.limit(500)))).docs.map(fromDoc);
-    }
+    const uid = needUser();
+    const ids = [...new Set([...(await cloud.getFriends()).friends.map(f => f.uid), uid])];
+    friendChunks = [];
+    for (let i = 0; i < ids.length; i += 30) friendChunks.push(ids.slice(i, i + 30));
+    if (!friendChunks.length) return [];
   }
-  docs.sort((a, b) => b.wpm - a.wpm || b.accuracy - a.accuracy);
-  const seen = new Set(), best = [];
-  for (const r of docs) if (!seen.has(r.userId)) { seen.add(r.userId); best.push(r); }
-  return best.slice(0, limit);
+
+  // Each difficulty has one best entry per user. Fetching the top N from each
+  // difficulty is sufficient to calculate the global top N for "Any" without
+  // one user's repeat results crowding out other users.
+  const tasks = [];
+  for (const diff of difficulties) for (const users of friendChunks) {
+    const filters = [
+      F.where('validationStatus', '==', 'valid'),
+      F.where('public', '==', true),
+      F.where('publicProfile', '==', true),
+      F.where('period', '==', scope.period),
+      F.where('periodKey', '==', scope.periodKey),
+      F.where('mode', '==', mode),
+      F.where('modeValue', '==', modeValue),
+      F.where('language', '==', language),
+      F.where('difficulty', '==', diff)
+    ];
+    if (users) filters.unshift(F.where('userId', 'in', users));
+    tasks.push(F.getDocs(F.query(C, ...filters, F.orderBy('wpm', 'desc'), F.limit(users ? 30 : limit))));
+  }
+  const snapshots = await Promise.all(tasks);
+  const bestByUser = new Map();
+  for (const snap of snapshots) for (const d of snap.docs) {
+    const entry = { ...d.data(), id: d.data().resultId };
+    entry.createdAt = ms(entry.createdAt);
+    const old = bestByUser.get(entry.userId);
+    if (!old || isBetterLeaderboardResult(entry, old)) bestByUser.set(entry.userId, entry);
+  }
+  return [...bestByUser.values()]
+    .sort((a, b) => b.wpm - a.wpm || b.accuracy - a.accuracy || b.createdAt - a.createdAt)
+    .slice(0, limit);
 };
 
 // ---------------- friends ----------------
@@ -384,19 +567,14 @@ cloud.exportAll = async () => {
 };
 cloud.deleteAccount = async () => {
   const uid = needUser();
-  const del = async col => { const q = await F.getDocs(F.query(F.collection(db, col), F.where('userId', '==', uid))); await Promise.all(q.docs.map(d => F.deleteDoc(d.ref))); };
-  await del('results'); await del('resultEvents'); await del('notifications');
-  const fr = await F.getDocs(F.query(F.collection(db, 'friends'), F.where('users', 'array-contains', uid)));
-  await Promise.all(fr.docs.map(d => F.deleteDoc(d.ref)));
-  for (const [c, id] of [['userSettings', uid], ['profileDetails', uid]]) { try { await F.deleteDoc(F.doc(db, c, id)); } catch { /* ignore */ } }
-  // Release the username reservation and delete the public user document in
-  // one transaction so a partially deleted account cannot free a live username.
+
+  // Remove the public identity and release its username first. Firebase Auth
+  // is deliberately last so a failed cleanup never leaves a public profile.
   await F.runTransaction(db, async tx => {
     const userRef = F.doc(db, 'users', uid);
     const userSnap = await tx.get(userRef);
     const usernameLower = userSnap.exists() ? userSnap.data().usernameLower : '';
-    let usernameRef = null;
-    let usernameSnap = null;
+    let usernameRef = null, usernameSnap = null;
     if (usernameLower) {
       usernameRef = F.doc(db, 'usernames', usernameLower);
       usernameSnap = await tx.get(usernameRef);
@@ -404,6 +582,22 @@ cloud.deleteAccount = async () => {
     if (usernameSnap?.exists() && usernameSnap.data().uid === uid) tx.delete(usernameRef);
     if (userSnap.exists()) tx.delete(userRef);
   });
+
+  const del = async col => {
+    const q = await F.getDocs(F.query(F.collection(db, col), F.where('userId', '==', uid)));
+    await Promise.all(q.docs.map(async d => {
+      try { await F.deleteDoc(d.ref); } catch (e) { console.warn('Account cleanup skipped', col, d.id, e); }
+    }));
+  };
+  await Promise.all(['results', 'resultEvents', 'notifications', 'leaderboardEntries'].map(del));
+
+  const fr = await F.getDocs(F.query(F.collection(db, 'friends'), F.where('users', 'array-contains', uid)));
+  await Promise.all(fr.docs.map(async d => {
+    try { await F.deleteDoc(d.ref); } catch (e) { console.warn('Friend cleanup skipped', d.id, e); }
+  }));
+  for (const [c, id] of [['userSettings', uid], ['profileDetails', uid]]) {
+    try { await F.deleteDoc(F.doc(db, c, id)); } catch { /* already removed or not present */ }
+  }
   await A.deleteUser(auth.currentUser);
 };
 cloud.resetRecords = async () => {

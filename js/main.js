@@ -1,8 +1,8 @@
 // App shell: header, footer, global shortcuts, cloud wiring.
 import { $, h, store, toast, debounce, modalState } from './util.js';
 import { settings, setSetting, applySettings, onSettings } from './settings.js';
-import { resolve, navigate } from './router.js?auth-ux-20261219';
-import { cloud } from './backend.js?auth-ux-20261219';
+import { resolve, navigate } from './router.js?leaderboard-fixes-20261219';
+import { cloud } from './backend.js?leaderboard-fixes-20261219';
 import { levelInfo, flushPending } from './results.js';
 import { getLocalNotifs, notifBus, seedWelcome } from './notify.js';
 import { pullAndMerge, stopSync } from './sync.js';
@@ -104,6 +104,7 @@ cloud.onChange(async () => {
     if (cloud.profile) {
       store.set('profileDone:' + cloud.user.uid, true);
       await pullAndMerge();
+      cloud.refreshLeaderboardEntries().catch(e => console.warn('Leaderboard migration could not complete', e));
       flushPending();
       try { await cloud.loadApprovedQuotes(); } catch { /* optional */ }
       refreshUnread();

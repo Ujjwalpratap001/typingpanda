@@ -51,7 +51,12 @@ service cloud.firestore {
         && request.resource.data.get('bio','') is string
         && request.resource.data.get('bio','').size() <= 300
         && (!('keyboard' in request.resource.data) || (request.resource.data.keyboard is string && request.resource.data.keyboard.size() <= 80))
-        && (!('avatar' in request.resource.data) || request.resource.data.avatar == null || (request.resource.data.avatar is string && request.resource.data.avatar.size() <= 100000));
+        && (!('avatar' in request.resource.data) || request.resource.data.avatar == null || (request.resource.data.avatar is string && request.resource.data.avatar.size() <= 100000 && request.resource.data.avatar.matches('^data:image/(jpeg|png|webp|gif);base64,')))
+        && (!('social' in request.resource.data) || request.resource.data.social is map)
+        && (!('social' in request.resource.data) || request.resource.data.social.keys().hasOnly(['github','twitter','website']))
+        && (!('social' in request.resource.data) || !('github' in request.resource.data.social) || (request.resource.data.social.github is string && request.resource.data.social.github.size() <= 40))
+        && (!('social' in request.resource.data) || !('twitter' in request.resource.data.social) || (request.resource.data.social.twitter is string && request.resource.data.social.twitter.size() <= 40))
+        && (!('social' in request.resource.data) || !('website' in request.resource.data.social) || (request.resource.data.social.website is string && request.resource.data.social.website.size() <= 120 && request.resource.data.social.website.matches('^https://')));
       allow delete: if owner(uid);
     }
     // username -> uid, for uniqueness
@@ -74,11 +79,15 @@ service cloud.firestore {
 
     // ---- results ----
     match /results/{id} {
-      allow read: if resource.data.public == true || owner(resource.data.userId);
+      allow read: if owner(resource.data.userId) || (resource.data.public == true && resource.data.publicProfile == true);
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.username == me().username
         && request.resource.data.createdAt == request.time
+        && request.resource.data.dayKey is string && request.resource.data.dayKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && request.resource.data.weekKey is string && request.resource.data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && request.resource.data.public is bool && request.resource.data.public == !me().leaderboardOptOut
+        && request.resource.data.publicProfile is bool && request.resource.data.publicProfile == me().publicProfile
         && request.resource.data.mode in ['time','words','quote','zen','custom']
         && request.resource.data.wpm is number && request.resource.data.wpm >= 0 && request.resource.data.wpm <= 350
         && request.resource.data.rawWpm is number && request.resource.data.rawWpm >= 0 && request.resource.data.rawWpm <= 400
@@ -91,8 +100,13 @@ service cloud.firestore {
         && request.resource.data.typedChars <= request.resource.data.duration * 40 + 5
         && request.resource.data.validationStatus in ['valid','flagged','experimental','unranked']
         // ranked results must come from a 15s+ real test with no flags
-        && (request.resource.data.validationStatus != 'valid' || (request.resource.data.duration >= 5 && request.resource.data.flags.size() == 0 && request.resource.data.funbox == 'none'));
-      allow update: if owner(resource.data.userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags','personalBest']);
+        && (request.resource.data.validationStatus != 'valid' || (request.resource.data.duration >= 5 && request.resource.data.flags.size() == 0 && request.resource.data.funbox == 'none' && request.resource.data.mode in ['time','words','quote']))
+        && (request.resource.data.validationStatus != 'valid' || request.resource.data.publicProfile == me().publicProfile);
+      allow update: if owner(resource.data.userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags','personalBest','publicProfile','dayKey','weekKey'])
+        && (!('publicProfile' in request.resource.data) || request.resource.data.publicProfile is bool)
+        && (!('dayKey' in request.resource.data) || (request.resource.data.dayKey is string && request.resource.data.dayKey.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+        && (!('weekKey' in request.resource.data) || (request.resource.data.weekKey is string && request.resource.data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}$')));
       allow delete: if owner(resource.data.userId);
     }
     match /resultEvents/{id} {
@@ -100,6 +114,55 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.data.size() < 600000;
       allow delete: if owner(resource.data.userId);
       allow update: if false;
+    }
+
+    // ---- per-user best-result leaderboard index ----
+    function leaderboardEntryMatchesResult() {
+      let resultPath = /databases/$(database)/documents/results/$(request.resource.data.resultId);
+      return request.resource.data.keys().hasOnly([
+          'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','language',
+          'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.resultId is string
+        && existsAfter(resultPath)
+        && getAfter(resultPath).data.userId == request.auth.uid
+        && getAfter(resultPath).data.validationStatus == 'valid'
+        && getAfter(resultPath).data.wpm == request.resource.data.wpm
+        && getAfter(resultPath).data.accuracy == request.resource.data.accuracy
+        && getAfter(resultPath).data.mode == request.resource.data.mode
+        && getAfter(resultPath).data.modeValue == request.resource.data.modeValue
+        && getAfter(resultPath).data.language == request.resource.data.language
+        && getAfter(resultPath).data.difficulty == request.resource.data.difficulty
+        && getAfter(resultPath).data.public == request.resource.data.public
+        && request.resource.data.publicProfile == me().publicProfile
+        && request.resource.data.wpm is number && request.resource.data.wpm >= 0 && request.resource.data.wpm <= 350
+        && request.resource.data.accuracy is number && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 100
+        && request.resource.data.createdAt is number
+        && request.resource.data.mode in ['time','words','quote']
+        && request.resource.data.language is string
+        && request.resource.data.difficulty in ['normal','expert','master']
+        && request.resource.data.validationStatus == 'valid'
+        && request.resource.data.public is bool
+        && request.resource.data.publicProfile is bool
+        && request.resource.data.period in ['alltime','daily','weekly']
+        && request.resource.data.periodKey is string
+        && ((request.resource.data.period == 'alltime' && request.resource.data.periodKey == 'all')
+          || (request.resource.data.period != 'alltime' && request.resource.data.periodKey.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+    }
+    match /leaderboardEntries/{entryId} {
+      allow read: if owner(resource.data.userId) || (resource.data.validationStatus == 'valid' && resource.data.public == true && resource.data.publicProfile == true);
+      allow create: if signedIn() && leaderboardEntryMatchesResult();
+      allow update: if owner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicProfile']) && request.resource.data.publicProfile is bool)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','language',
+            'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
+          ]) && leaderboardEntryMatchesResult())
+        );
+      allow delete: if owner(resource.data.userId);
     }
 
     // ---- private per-user data ----
@@ -124,7 +187,8 @@ service cloud.firestore {
         && request.resource.data.status == 'accepted'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']);
       allow delete: if signedIn() && request.auth.uid in resource.data.users
-        && (resource.data.status != 'blocked' || resource.data.blockerId == request.auth.uid);
+        && (resource.data.status != 'blocked' || resource.data.blockerId == request.auth.uid
+          || !exists(/databases/$(database)/documents/users/$(request.auth.uid)));
     }
 
     // ---- notifications ----
