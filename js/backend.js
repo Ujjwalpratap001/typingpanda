@@ -389,7 +389,21 @@ cloud.deleteAccount = async () => {
   const fr = await F.getDocs(F.query(F.collection(db, 'friends'), F.where('users', 'array-contains', uid)));
   await Promise.all(fr.docs.map(d => F.deleteDoc(d.ref)));
   for (const [c, id] of [['userSettings', uid], ['profileDetails', uid]]) { try { await F.deleteDoc(F.doc(db, c, id)); } catch { /* ignore */ } }
-  if (cloud.profile) { await F.deleteDoc(F.doc(db, 'usernames', cloud.profile.usernameLower)); await F.deleteDoc(F.doc(db, 'users', uid)); }
+  // Release the username reservation and delete the public user document in
+  // one transaction so a partially deleted account cannot free a live username.
+  await F.runTransaction(db, async tx => {
+    const userRef = F.doc(db, 'users', uid);
+    const userSnap = await tx.get(userRef);
+    const usernameLower = userSnap.exists() ? userSnap.data().usernameLower : '';
+    let usernameRef = null;
+    let usernameSnap = null;
+    if (usernameLower) {
+      usernameRef = F.doc(db, 'usernames', usernameLower);
+      usernameSnap = await tx.get(usernameRef);
+    }
+    if (usernameSnap?.exists() && usernameSnap.data().uid === uid) tx.delete(usernameRef);
+    if (userSnap.exists()) tx.delete(userRef);
+  });
   await A.deleteUser(auth.currentUser);
 };
 cloud.resetRecords = async () => {
