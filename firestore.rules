@@ -105,7 +105,7 @@ service cloud.firestore {
         && (request.resource.data.validationStatus != 'valid' || request.resource.data.publicProfile == me().publicProfile);
       allow update: if owner(resource.data.userId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags','personalBest','publicProfile','dayKey','weekKey','modeValueKey'])
-        && (!('publicProfile' in request.resource.data) || request.resource.data.publicProfile is bool)
+        && (!('publicProfile' in request.resource.data) || (request.resource.data.publicProfile is bool && (request.resource.data.publicProfile == false || request.resource.data.publicProfile == me().publicProfile)))
         && (!('dayKey' in request.resource.data) || (request.resource.data.dayKey is string && request.resource.data.dayKey.matches('^\\d{4}-\\d{2}-\\d{2}$')))
         && (!('weekKey' in request.resource.data) || (request.resource.data.weekKey is string && request.resource.data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}$')));
       allow delete: if owner(resource.data.userId);
@@ -161,7 +161,7 @@ service cloud.firestore {
       allow update: if owner(resource.data.userId)
         && request.resource.data.userId == resource.data.userId
         && (
-          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicProfile']) && request.resource.data.publicProfile is bool)
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicProfile']) && request.resource.data.publicProfile is bool && (request.resource.data.publicProfile == false || request.resource.data.publicProfile == me().publicProfile))
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
             'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
