@@ -1,5 +1,5 @@
 import { h, debounce } from '../util.js';
-import { cloud } from '../backend.js';
+import { cloud } from '../backend.js?auth-ux-20261219';
 import { notConfigured } from './login.js';
 import { setQuery } from '../router.js';
 import { formatSpeed, unitLabel } from '../settings.js';
