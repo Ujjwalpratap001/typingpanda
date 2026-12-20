@@ -3250,51 +3250,58 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
 }
 
 
-/* ===== Transparent typing surface: remove the bright canvas in Glass style ===== */
+/* ===== Transparent, borderless and readable typing surface ===== */
 :root[data-ui-style="glass"] .typing-box {
   background: transparent;
-  color: #E8F0FF;
-  border: 1px solid rgba(190, 211, 255, .10);
+  color: #EEF5FF;
+  border: 0;
+  outline: 0;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-:root[data-ui-style="glass"] .words-view { color: #E8F0FF; }
+:root[data-ui-style="glass"] .words-view {
+  color: #EEF5FF;
+  text-shadow: none;
+}
 :root[data-ui-style="glass"] .word {
-  color: #9BA9C2;
+  color: #C0CCDF;
+  font-weight: 500;
   text-shadow: none;
 }
 :root[data-ui-style="glass"] .word .ok {
-  color: #D8F4EF;
-  font-weight: 500;
+  color: #F0F8FF;
+  font-weight: 600;
 }
 :root[data-ui-style="glass"] .word .bad,
 :root[data-ui-style="glass"] .word .extra {
-  color: #FF8294;
+  color: #FF899B;
+  font-weight: 600;
 }
 :root[data-ui-style="glass"] .word .current-char {
-  color: #F4FBFF;
-  background: rgba(0, 212, 216, .16);
-  border-radius: 4px;
-  box-shadow: inset 0 -2px 0 rgba(0, 212, 216, .72);
+  color: #FFFFFF;
+  background: rgba(0, 212, 216, .12);
+  border-radius: 3px;
+  box-shadow: inset 0 -2px 0 rgba(67, 220, 232, .82);
 }
 :root[data-ui-style="glass"] .caret {
-  background: #43DCE8;
-  box-shadow: 0 0 10px rgba(67, 220, 232, .32);
+  background: #55E1ED;
+  box-shadow: 0 0 10px rgba(85, 225, 237, .38);
 }
 :root[data-ui-style="glass"] .caret.block {
-  background: rgba(67, 220, 232, .28);
+  background: rgba(85, 225, 237, .28);
 }
 :root[data-ui-style="glass"] .caret.outline {
-  border-color: #43DCE8;
+  border-color: #55E1ED;
   background: transparent;
   box-shadow: none;
 }
-:root[data-ui-style="glass"] .caret.underline { background: #43DCE8; }
+:root[data-ui-style="glass"] .caret.underline { background: #55E1ED; }
 :root[data-ui-style="glass"] .focus-msg {
-  color: #E8F0FF;
+  color: #EEF5FF;
   background: linear-gradient(180deg, rgba(8, 10, 26, .30), rgba(8, 10, 26, .88));
-  border: 1px solid rgba(190, 211, 255, .10);
+  border: 0;
+  box-shadow: none;
 }
 :root[data-ui-style="glass"] .typing-box.unfocused .focus-msg {
   background: linear-gradient(180deg, rgba(8, 10, 26, .30), rgba(8, 10, 26, .88));
