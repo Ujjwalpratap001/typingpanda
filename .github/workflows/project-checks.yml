@@ -36,6 +36,6 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
-          firebaseServiceAccount: "\${{ secrets.FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA }}"
+          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA }}"
           projectId: typing-panda
           channelId: live
