@@ -99,13 +99,11 @@ export async function render(root) {
       [formatSpeed(st.avgWpm), 'Average ' + unitLabel(), '↗'],
       [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), '★']
     ]),
-    statGroup('Accuracy & Consistency', 'Precision and practice habits', [
+    statGroup('Accuracy & Typing Activity', 'Precision, consistency and total typing output', [
       [fmt(st.bestAcc, 1) + '%', 'Best accuracy', '◎'],
-      [dayLabel(st.currentStreak), 'Current streak', '🔥'],
+      [dayLabel(st.currentStreak), 'Live streak', '🔥'],
       [dayLabel(st.longestStreak), 'Longest streak', '✦'],
-      [fmt(st.bestConsistency, 0) + '%', 'Best consistency', '✓']
-    ]),
-    statGroup('Typing Activity', 'Your total typing output', [
+      [fmt(st.bestConsistency, 0) + '%', 'Best consistency', '✓'],
       [fmt(st.words), 'Words typed', 'Aa'],
       [fmt(st.chars), 'Characters typed', '#']
     ]));
