@@ -81,8 +81,7 @@ a { color: var(--main); text-underline-offset: 3px; }
   border-bottom: 1px solid rgba(255, 255, 255, .09);
 }
 .nav { display: flex; align-items: center; gap: 1rem; height: 64px; }
-.brand { display: flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font: 800 1.25rem var(--font-head); letter-spacing: -.03em; }
-.brand img { width: 34px; height: 34px; }
+.brand { display: flex; align-items: center; gap: .48rem; color: #fff; text-decoration: none; flex: 0 0 auto; }
 .brand .brand-icon-ring {
   display: inline-grid;
   place-items: center;
@@ -96,18 +95,15 @@ a { color: var(--main); text-underline-offset: 3px; }
   height: 34px;
   object-fit: contain;
 }
-.brand b { color: var(--lime); font-weight: 800; }
-.brand .brand-wordmark {
-  color: #526DFF;
-  font-family: 'Archivo Black', 'Manrope', sans-serif;
-  font-size: 1.18rem;
-  font-weight: 400;
-  letter-spacing: -.055em;
-  line-height: 1;
-  white-space: nowrap;
+.brand .brand-wordmark-image {
+  display: block;
+  width: auto;
+  height: 28px;
+  max-width: 150px;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
-.brand .brand-wordmark b { color: inherit; font-weight: 400; }
-.brand:hover .brand-wordmark { color: #6D82FF; }
+.brand:hover .brand-wordmark-image { filter: brightness(1.04); }
 .nav-links { display: flex; gap: .2rem; margin-left: 1rem; }
 .nav-links a {
   color: #c9d2ff; text-decoration: none; padding: .45rem .9rem; border-radius: 999px;
@@ -419,10 +415,9 @@ tr.me td { background: rgba(198, 255, 0, .12); }
   .sc-list { grid-template-columns: 1fr; }
   .live-row { font-size: 1.4rem; gap: 1rem; }
   .lvl { display: none; }
-  .brand { gap: .4rem; font-size: 1.08rem; }
-  .brand .brand-wordmark { font-size: .98rem; }
+  .brand { gap: .38rem; }
+  .brand .brand-wordmark-image { height: 24px; max-width: 124px; }
   .brand .brand-icon-ring { display: inline-grid; }
-  .brand .brand-wordmark { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
