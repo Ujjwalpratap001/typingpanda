@@ -3242,3 +3242,9 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
   .account-page *::before,
   .account-page *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+@media (max-width: 600px) {
+  .account-history-table table { min-width: 470px; }
+  .account-history-table th:nth-child(6),
+  .account-history-table td:nth-child(6) { display: none; }
+}

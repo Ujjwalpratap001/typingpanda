@@ -259,7 +259,7 @@ export async function render(root) {
     }
   }
 
-  if (!ok.length) {
+  if (results.length && !ok.length) {
     wrap.append(h('section', { class: 'card account-insights-empty' },
       h('h3', {}, 'Progress insights'),
       h('p', { class: 'muted' }, 'Complete a successful typing test to unlock your speed, accuracy, and activity charts.')));
@@ -457,8 +457,7 @@ export async function render(root) {
       h('div', { class: 'account-history-actions' }, exportCsv));
     const historyCard = h('section', { class: 'card account-history-card' },
       h('div', { class: 'account-history-heading' },
-        h('div', {}, h('h3', {}, 'Test history'), h('p', { class: 'muted' }, 'Select a row to view the full test breakdown.')),
-        exportCsv),
+        h('div', {}, h('h3', {}, 'Test history'), h('p', { class: 'muted' }, 'Select a row to view the full test breakdown.'))),
       toolbar,
       h('div', { class: 'table-wrap account-history-table' }, h('table', {}, h('thead', {}, head), tbody)),
       info,
