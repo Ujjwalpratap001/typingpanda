@@ -10,7 +10,19 @@ import { openModal } from '../util.js';
 import { DEFAULT_AVATAR } from '../avatar.js';
 
 const MODES = { time: 'time', words: 'words', quote: 'quote', zen: 'zen', custom: 'custom' };
-const tile = (v, l) => h('div', { class: 'card' }, h('div', { class: 'stat-big' }, v), h('div', { class: 'stat-label' }, l));
+const statTile = (value, label, icon) => h('article', { class: 'account-stat-card' },
+  h('span', { class: 'account-stat-icon', 'aria-hidden': 'true' }, icon),
+  h('div', { class: 'account-stat-copy' },
+    h('div', { class: 'account-stat-value' }, value),
+    h('div', { class: 'account-stat-label' }, label)));
+
+const statGroup = (title, note, items) => h('section', { class: 'card account-stat-group' },
+  h('div', { class: 'account-stat-group-head' },
+    h('h3', { class: 'account-stat-group-title' }, title),
+    h('span', { class: 'account-stat-group-note' }, note)),
+  h('div', { class: 'account-stat-grid' }, items.map(item => statTile(...item))));
+
+const dayLabel = value => `${value} ${Number(value) === 1 ? 'day' : 'days'}`;
 
 export async function render(root) {
   root.append(h('div', { class: 'spinner' }));
@@ -19,6 +31,12 @@ export async function render(root) {
   root.innerHTML = '';
   const st = computeStats(results), signed = !!(cloud.user && cloud.profile);
   const name = signed ? cloud.profile.displayName || cloud.profile.username : 'Guest';
+  const friendCount = signed ? h('span', { class: 'account-friend-count' }, 'Loading friends…') : null;
+  const profileMeta = signed
+    ? h('div', { class: 'account-profile-meta' },
+        h('span', { class: 'account-profile-username' }, `@${cloud.profile.username}`),
+        h('a', { class: 'account-friends-link', href: '#/friends', 'aria-label': 'View your friends' }, friendCount))
+    : h('p', { class: 'account-profile-meta' }, 'Statistics from this device. Sign in to sync them to your account.');
   const lo = xpForLevel(st.level), hi = xpForLevel(st.level + 1), pct = Math.max(0, Math.min(100, Math.round(((st.xp - lo) / (hi - lo)) * 100)));
   const levelFill = h('i', { style: 'width:0%' });
   const levelCounter = h('strong', { class: 'level-progress-percent' }, '0%');
@@ -38,9 +56,18 @@ export async function render(root) {
         h('small', {}, `${(st.xp - lo).toLocaleString()} / ${(hi - lo).toLocaleString()} XP · ${(hi - st.xp).toLocaleString()} XP to go`)),
       h('span', { class: 'level-progress-tag' }, 'NEXT · LV ' + (st.level + 1))));
   root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap row spread' },
-    h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', {}, h('h1', { style: 'margin:0;font-size:2.2rem' }, name), h('p', { style: 'margin:.2rem 0' }, signed ? `@${cloud.profile.username} · joined ${cloud.profile.createdAt && cloud.profile.createdAt.toMillis ? new Date(cloud.profile.createdAt.toMillis()).toLocaleDateString() : '—'}` : 'Statistics from this device. Sign in to sync them to your account.'))),
+    h('div', { class: 'row account-profile-row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', { class: 'account-profile-identity' }, h('h1', { style: 'margin:0;font-size:2.2rem' }, name), profileMeta)),
     levelPanel,
     h('div', { class: 'row' }, signed ? h('a', { class: 'btn', style: 'color:#fff;border-color:#fff55', href: '#/account-settings' }, 'Account settings') : h('a', { class: 'btn primary', href: '#/login' }, 'Sign in / Register')))));
+  if (signed) {
+    cloud.getFriends()
+      .then(data => {
+        if (friendCount) friendCount.textContent = `${data.friends.length} ${data.friends.length === 1 ? 'friend' : 'friends'}`;
+      })
+      .catch(() => {
+        if (friendCount) friendCount.textContent = 'Friends';
+      });
+  }
 
   const animateLevelProgress = () => {
     const reduced = settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,9 +92,24 @@ export async function render(root) {
   const wrap = h('div', { class: 'wrap pad' }); root.append(wrap);
   if (cloud.enabled && cloud.user && !cloud.user.emailVerified) wrap.append(h('div', { class: 'card flat', style: 'margin-bottom:1rem' }, 'Your email is not verified yet. ', h('button', { class: 'btn sm', onClick: () => cloud.resendVerification().then(() => toast('Verification email sent')).catch(e => toast(cloud.errText(e), 'err')) }, 'Resend email')));
   if (!results.length) { wrap.append(h('div', { class: 'card empty' }, h('h3', {}, 'No tests yet'), h('p', {}, 'Finish a test and your statistics will appear here.'), h('a', { class: 'btn primary', href: '#/' }, 'Take a test'))); }
-  wrap.append(h('div', { class: 'grid g4' },
-    tile(st.tests, 'tests completed'), tile(fmt(st.typingTime / 60, 1) + ' min', 'typing time'), tile(formatSpeed(st.avgWpm), 'average ' + unitLabel()), tile(formatSpeed(st.bestWpm), 'best ' + unitLabel()),
-    tile(fmt(st.bestAcc, 1) + '%', 'best accuracy'), tile(st.currentStreak + ' days', 'current streak'), tile(st.longestStreak + ' days', 'longest streak'), tile(fmt(st.words), 'words typed'), tile(fmt(st.chars), 'characters typed'), tile(fmt(st.bestConsistency, 0) + '%', 'best consistency')));
+  const accountStats = h('section', { class: 'account-stats-dashboard', 'aria-label': 'Typing statistics' },
+    statGroup('Performance Overview', 'Speed and completed tests', [
+      [st.tests, 'Tests completed', '⌨'],
+      [fmt(st.typingTime / 60, 1) + ' min', 'Typing time', '◷'],
+      [formatSpeed(st.avgWpm), 'Average ' + unitLabel(), '↗'],
+      [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), '★']
+    ]),
+    statGroup('Accuracy & Consistency', 'Precision and practice habits', [
+      [fmt(st.bestAcc, 1) + '%', 'Best accuracy', '◎'],
+      [dayLabel(st.currentStreak), 'Current streak', '🔥'],
+      [dayLabel(st.longestStreak), 'Longest streak', '✦'],
+      [fmt(st.bestConsistency, 0) + '%', 'Best consistency', '✓']
+    ]),
+    statGroup('Typing Activity', 'Your total typing output', [
+      [fmt(st.words), 'Words typed', 'Aa'],
+      [fmt(st.chars), 'Characters typed', '#']
+    ]));
+  wrap.append(accountStats);
 
   const ok = results.filter(r => !r.failed).slice().sort((a, b) => a.createdAt - b.createdAt);
   if (ok.length) {

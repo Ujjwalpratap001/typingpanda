@@ -2889,3 +2889,135 @@ img.avatar { display:inline-block; object-fit:cover; }
 @media (prefers-reduced-motion: reduce) {
   .auth-card *, .auth-card *::before, .auth-card *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* ===== Account page: profile meta and grouped statistics ===== */
+.account-profile-row { min-width: 0; }
+.account-profile-identity { min-width: 0; }
+.account-profile-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin: .28rem 0 0;
+  font-size: .9rem;
+}
+.band-hero .account-profile-meta { color: rgba(255,255,255,.78); }
+.account-profile-username { font-weight: 600; }
+.account-friends-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: inherit;
+  font-size: .86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .18s, opacity .18s;
+}
+.account-friends-link:hover { color: var(--main); }
+.account-friends-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.account-friend-count { white-space: nowrap; }
+
+.account-stats-dashboard {
+  display: grid;
+  gap: 1rem;
+  margin-top: .25rem;
+}
+.account-stat-group {
+  min-width: 0;
+  padding: 1.05rem;
+  border-radius: 18px;
+}
+.account-stat-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem .8rem;
+  margin-bottom: .85rem;
+}
+.account-stat-group-title {
+  margin: 0 !important;
+  font: 800 .98rem/1.25 var(--font-head);
+  letter-spacing: -.015em;
+}
+.account-stat-group-note {
+  color: var(--sub);
+  font-size: .74rem;
+  font-weight: 500;
+}
+.account-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .7rem;
+}
+.account-stat-card {
+  display: flex;
+  align-items: center;
+  gap: .72rem;
+  min-width: 0;
+  min-height: 76px;
+  padding: .82rem .85rem;
+  border: 1px solid var(--card-b);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg2) 46%, transparent);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.account-stat-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.35rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--main) 13%, transparent);
+  color: var(--main);
+  font: 800 1rem/1 var(--font-head);
+}
+.account-stat-copy { min-width: 0; }
+.account-stat-value {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font: 800 clamp(1.25rem, 2vw, 1.8rem)/1.08 var(--font-head);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+}
+.account-stat-label {
+  margin-top: .22rem;
+  color: var(--sub);
+  font-size: .72rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--main) 48%, var(--card-b));
+    box-shadow: 0 8px 20px rgba(0,0,0,.10);
+  }
+}
+@media (max-width: 900px) {
+  .account-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .account-stats-dashboard { gap: .75rem; }
+  .account-stat-group { padding: .85rem; border-radius: 16px; }
+  .account-stat-grid { gap: .5rem; }
+  .account-stat-card { gap: .55rem; min-height: 68px; padding: .65rem .6rem; }
+  .account-stat-icon { flex-basis: 2rem; width: 2rem; height: 2rem; border-radius: 9px; font-size: .9rem; }
+  .account-stat-value { font-size: clamp(1.08rem, 5vw, 1.45rem); }
+  .account-stat-label { font-size: .68rem; }
+  .account-stat-group-note { font-size: .7rem; }
+}
+@media (max-width: 360px) {
+  .account-stat-card { gap: .42rem; padding: .6rem .5rem; }
+  .account-stat-icon { flex-basis: 1.75rem; width: 1.75rem; height: 1.75rem; }
+  .account-stat-value { font-size: 1.06rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-stat-card, .account-friends-link { transition: none; }
+}
