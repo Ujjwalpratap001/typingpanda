@@ -98,11 +98,6 @@ export async function render(root) {
       [fmt(st.typingTime / 60, 1) + ' min', 'Typing time', '◷'],
       [formatSpeed(st.avgWpm), 'Average ' + unitLabel(), '↗'],
       [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), '★'],
-      [fmt(st.bestAcc, 1) + '%', 'Best accuracy', '◎'],
-      [dayLabel(st.currentStreak), 'Live streak', '🔥'],
-      [dayLabel(st.longestStreak), 'Longest streak', '✦'],
-      [fmt(st.bestConsistency, 0) + '%', 'Best consistency', '✓'],
-      [fmt(st.words), 'Words typed', 'Aa'],
       [fmt(st.chars), 'Characters typed', '#']
     ]));
   wrap.append(accountStats);
