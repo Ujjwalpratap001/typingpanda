@@ -32,3 +32,10 @@ jobs:
           node --experimental-default-type=module tests/username.test.mjs
           node --experimental-default-type=module tests/leaderboard.test.mjs
           node --experimental-default-type=module tests/result-validation.test.mjs
+      - name: Deploy to Firebase Hosting
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: "\${{ secrets.FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA }}"
+          projectId: typing-panda
+          channelId: live
