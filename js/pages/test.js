@@ -181,5 +181,34 @@ export function render(root) {
   document.addEventListener('panda:restart', onRestart);
   const off = onSettings(k => { if (NON_TEST.has(k)) { if (k === 'soundOn' && soundBtn) { soundBtn.textContent = settings.soundOn ? '🔊 sound on' : '🔇 sound off'; soundBtn.setAttribute('aria-pressed', String(!!settings.soundOn)); soundBtn.setAttribute('aria-label', settings.soundOn ? 'Turn sound off' : 'Turn sound on'); } return; } buildConfig(); if (!showingResult || k === '*' || k === 'mode') newTest(false); });
   buildConfig(); newTest(false);
+
+  // Visible homepage copy gives visitors and search engines a clear explanation of Typing Panda.
+  wrap.append(h('section', {
+    class: 'card',
+    style: 'max-width:900px;margin:3rem auto 1rem;padding:clamp(1.25rem,3vw,2rem);line-height:1.7'
+  },
+    h('h1', { style: 'font-size:clamp(1.55rem,3vw,2rem);margin:0 0 .75rem' }, 'Typing Panda — Free Online Typing Test & Practice'),
+    h('p', {}, 'Typing Panda is a free online typing practice website that helps you measure and improve your typing speed, words per minute (WPM), and accuracy. Start a typing test in your browser, practise at your own pace, and review your performance when you finish.'),
+    h('h2', { style: 'margin-top:1.5rem' }, 'Practice and improve with Typing Panda'),
+    h('p', {}, 'Choose a timed test, practise with quotes, or use your own text. Typing Panda also includes guided touch-typing lessons and tools to help you build consistent keyboard skills.'),
+    h('ul', { style: 'padding-left:1.35rem' },
+      h('li', {}, 'Free online typing tests with time and word-count options.'),
+      h('li', {}, 'Live typing speed, WPM, accuracy, and detailed result analysis.'),
+      h('li', {}, 'Touch-typing lessons for beginners, from the home row to paragraphs.'),
+      h('li', {}, 'Quotes, custom text, personal progress, and leaderboards.')),
+    h('h2', { style: 'margin-top:1.5rem' }, 'How to use the typing speed test'),
+    h('p', {}, 'Choose a test mode and duration above, then start typing the words shown. When the test ends, review your WPM and accuracy to see how you performed. WPM means words per minute; a common calculation treats five correctly typed characters as one word.'),
+    h('p', {}, 'Learning touch typing? Open ', h('a', { href: '#/learn' }, 'Typing Panda Learn mode'), ' for guided lessons, or visit the ', h('a', { href: '#/about' }, 'About Typing Panda'), ' page for more details about features and scoring.'),
+    h('h2', { style: 'margin-top:1.5rem' }, 'Typing Panda frequently asked questions'),
+    h('details', { style: 'margin:.7rem 0' },
+      h('summary', { style: 'cursor:pointer;font-weight:700' }, 'Is Typing Panda free?'),
+      h('p', {}, 'Yes. You can use the typing test and practise as a guest without creating an account. Signing in adds account features such as cloud sync and leaderboards.')),
+    h('details', { style: 'margin:.7rem 0' },
+      h('summary', { style: 'cursor:pointer;font-weight:700' }, 'What does WPM mean?'),
+      h('p', {}, 'WPM means words per minute. It is a standard way to describe typing speed, with five characters commonly counted as one word.')),
+    h('details', { style: 'margin:.7rem 0' },
+      h('summary', { style: 'cursor:pointer;font-weight:700' }, 'Can beginners learn typing on Typing Panda?'),
+      h('p', {}, 'Yes. Learn mode provides guided touch-typing lessons that start with the home row and progress to full sentences and paragraphs.'))
+  ));
   return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); document.removeEventListener('panda:restart', onRestart); off(); typing && typing.destroy(); };
 }
