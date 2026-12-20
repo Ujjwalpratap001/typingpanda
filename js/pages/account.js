@@ -109,6 +109,8 @@ export async function render(root) {
 
   const ok = results.filter(r => !r.failed).slice().sort((a, b) => a.createdAt - b.createdAt);
 
+  const now = new Date();
+
   // Annual typing activity and monthly contribution breakdown, placed directly below Performance Overview.
   if (ok.length) {
     // GitHub-style annual contribution graph.
