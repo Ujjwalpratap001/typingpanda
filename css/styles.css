@@ -3248,3 +3248,54 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
   .account-history-table th:nth-child(6),
   .account-history-table td:nth-child(6) { display: none; }
 }
+
+
+/* ===== Transparent typing surface: remove the bright canvas in Glass style ===== */
+:root[data-ui-style="glass"] .typing-box {
+  background: transparent;
+  color: #E8F0FF;
+  border: 1px solid rgba(190, 211, 255, .10);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-ui-style="glass"] .words-view { color: #E8F0FF; }
+:root[data-ui-style="glass"] .word {
+  color: #9BA9C2;
+  text-shadow: none;
+}
+:root[data-ui-style="glass"] .word .ok {
+  color: #D8F4EF;
+  font-weight: 500;
+}
+:root[data-ui-style="glass"] .word .bad,
+:root[data-ui-style="glass"] .word .extra {
+  color: #FF8294;
+}
+:root[data-ui-style="glass"] .word .current-char {
+  color: #F4FBFF;
+  background: rgba(0, 212, 216, .16);
+  border-radius: 4px;
+  box-shadow: inset 0 -2px 0 rgba(0, 212, 216, .72);
+}
+:root[data-ui-style="glass"] .caret {
+  background: #43DCE8;
+  box-shadow: 0 0 10px rgba(67, 220, 232, .32);
+}
+:root[data-ui-style="glass"] .caret.block {
+  background: rgba(67, 220, 232, .28);
+}
+:root[data-ui-style="glass"] .caret.outline {
+  border-color: #43DCE8;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-ui-style="glass"] .caret.underline { background: #43DCE8; }
+:root[data-ui-style="glass"] .focus-msg {
+  color: #E8F0FF;
+  background: linear-gradient(180deg, rgba(8, 10, 26, .30), rgba(8, 10, 26, .88));
+  border: 1px solid rgba(190, 211, 255, .10);
+}
+:root[data-ui-style="glass"] .typing-box.unfocused .focus-msg {
+  background: linear-gradient(180deg, rgba(8, 10, 26, .30), rgba(8, 10, 26, .88));
+}
