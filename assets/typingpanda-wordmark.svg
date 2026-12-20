@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="110" viewBox="0 0 580 110" role="img" aria-labelledby="title">
+  <title id="title">Typing Panda</title>
+  <g font-family="'Arial Black', Impact, Haettenschweiler, sans-serif" font-size="92" font-weight="900" letter-spacing="-4.5" text-anchor="middle">
+    <text x="290" y="83" textLength="548" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#D98A22" stroke-width="12" stroke-linejoin="round" opacity=".78">typing panda</text>
+    <text x="290" y="83" textLength="548" lengthAdjust="spacingAndGlyphs" fill="#FFF9EC" stroke="#F0B13B" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill">typing panda</text>
+  </g>
+</svg>
