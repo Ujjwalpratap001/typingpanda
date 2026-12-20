@@ -1,24 +1,29 @@
 # 🐼 Typing Panda
 
-🌐 **[Open Typing Panda — Live Website](https://ujjwalpratap001.github.io/typingpanda/)**
+🌐 **[Open Typing Panda — Live Website](https://typing-panda.web.app/)**
 
 A free typing-practice website with the **Electric Blue `#1A4DFF` · Neon Lime `#C6FF00` · Deep Navy `#050D2E`** visual identity.
 Plain HTML + CSS + JavaScript (ES modules) — **no build step**. Optional Firebase for accounts, cloud sync, leaderboards and friends.
 
-## 1. Deploy this repository with GitHub Pages
+## 1. Deploy this repository with Firebase Hosting
 
-The project files are already in the repository root. No ZIP extraction, npm install, or build command is required.
+The project is plain HTML, CSS and JavaScript. The repository root is the Hosting public directory, so there is **no npm install or build step**. Firebase Hosting is configured in `firebase.json` for the existing `typing-panda` project.
 
-1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then click **Save**.
-4. Wait for GitHub Pages to publish the site.
+Live URL: https://typing-panda.web.app/
 
-Expected URL: https://ujjwalpratap001.github.io/typingpanda/
+### One-time GitHub automatic deployment setup
 
-The site runs immediately in **guest mode** (settings, results, presets and lesson progress are saved in the visitor's browser). Routes use hash URLs (for example, `/#/settings`) so refreshing app pages works on GitHub Pages. The `.nojekyll` file is included.
+1. Install the Firebase CLI: `npm install -g firebase-tools`.
+2. From this repository folder, run `firebase login`.
+3. Make sure Hosting is initialized for project `typing-panda`. If it is not, run `firebase init hosting`, select the existing project, use `.` as the public directory, and keep the existing `index.html` and `404.html` files.
+4. Run `firebase init hosting:github` and select **UjjwalPratap001/typingpanda** with **main** as the live deployment branch.
+5. The Firebase CLI creates the GitHub Actions workflow files and adds the deployment service-account key to the repository as the `FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA` secret. Commit and push the generated `.github/workflows/` files if the CLI has not pushed them already.
 
-To run locally: `python3 -m http.server 8000` in this folder, then open http://localhost:8000 (ES modules need HTTP, not `file://`).
+After this one-time setup, every push to `main` automatically deploys the latest site to Firebase Hosting. Pull requests can use Firebase preview URLs before merging.
+
+Manual deployment, when needed: `firebase deploy --only hosting`.
+
+To run locally without deploying: `python3 -m http.server 8000` in this folder, then open http://localhost:8000 (ES modules need HTTP, not `file://`).
 
 ## 2. Turn on accounts, leaderboards, friends (Firebase)
 
