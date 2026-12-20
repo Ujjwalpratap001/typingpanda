@@ -102,8 +102,9 @@ a { color: var(--main); text-underline-offset: 3px; }
   max-width: 150px;
   object-fit: contain;
   flex: 0 0 auto;
+  filter: hue-rotate(155deg) saturate(1.5) brightness(1.03);
 }
-.brand:hover .brand-wordmark-image { filter: brightness(1.04); }
+.brand:hover .brand-wordmark-image { filter: hue-rotate(155deg) saturate(1.5) brightness(1.08); }
 .nav-links { display: flex; gap: .2rem; margin-left: 1rem; }
 .nav-links a {
   color: #c9d2ff; text-decoration: none; padding: .45rem .9rem; border-radius: 999px;
