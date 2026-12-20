@@ -98,7 +98,9 @@ export async function render(root) {
       [fmt(st.typingTime / 60, 1) + ' min', 'Typing time', '◷'],
       [formatSpeed(st.avgWpm), 'Average ' + unitLabel(), '↗'],
       [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), '★'],
-      [fmt(st.chars), 'Characters typed', '#']
+      [fmt(st.words), 'Words typed', 'Aa'],
+      [fmt(st.chars), 'Characters typed', '#'],
+      [fmt(st.keystrokes), 'Keystrokes', '⌨']
     ]));
   wrap.append(accountStats);
 

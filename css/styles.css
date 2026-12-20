@@ -2952,8 +2952,8 @@ img.avatar { display:inline-block; object-fit:cover; }
 }
 .account-stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .7rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .65rem;
 }
 .account-stat-card {
   display: flex;
@@ -3000,7 +3000,10 @@ img.avatar { display:inline-block; object-fit:cover; }
     box-shadow: 0 8px 20px rgba(0,0,0,.10);
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .account-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
   .account-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {

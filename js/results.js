@@ -138,9 +138,17 @@ export function computeStats(results) {
   const days = {};
   const off = (store.get('streakOffset', 0) || 0) * 3600e3;
   let xp = lessonsDone * 25;
-  const s = { tests: ok.length, typingTime: 0, words: 0, chars: 0, bestWpm: 0, bestAcc: 0, bestConsistency: 0, bestBurst: 0, sumWpm: 0, bestAcc95: false, bestAcc99: false };
+  const s = { tests: ok.length, typingTime: 0, words: 0, chars: 0, keystrokes: 0, bestWpm: 0, bestAcc: 0, bestConsistency: 0, bestBurst: 0, sumWpm: 0, bestAcc95: false, bestAcc99: false };
   for (const r of ok) {
-    s.typingTime += r.duration; s.words += r.wordsDone || 0; s.chars += r.typedChars || 0; s.sumWpm += r.wpm;
+    s.typingTime += r.duration;
+    s.words += r.wordsDone || 0;
+    s.chars += r.typedChars || 0;
+    // Use the same counted key inputs as the engine's accuracy calculation (characters and spaces).
+    const hasKeyCounts = r.correctKeys != null || r.wrongKeys != null;
+    s.keystrokes += hasKeyCounts
+      ? (Number(r.correctKeys) || 0) + (Number(r.wrongKeys) || 0)
+      : (Array.isArray(r.events) ? r.events.length : (Number(r.typedChars) || 0));
+    s.sumWpm += r.wpm;
     s.bestWpm = Math.max(s.bestWpm, r.wpm); s.bestAcc = Math.max(s.bestAcc, r.accuracy);
     s.bestConsistency = Math.max(s.bestConsistency, r.consistency || 0); s.bestBurst = Math.max(s.bestBurst, r.burst || 0);
     if (r.duration >= 15 && r.accuracy >= 95) s.bestAcc95 = true;
