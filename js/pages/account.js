@@ -93,13 +93,11 @@ export async function render(root) {
   if (cloud.enabled && cloud.user && !cloud.user.emailVerified) wrap.append(h('div', { class: 'card flat', style: 'margin-bottom:1rem' }, 'Your email is not verified yet. ', h('button', { class: 'btn sm', onClick: () => cloud.resendVerification().then(() => toast('Verification email sent')).catch(e => toast(cloud.errText(e), 'err')) }, 'Resend email')));
   if (!results.length) { wrap.append(h('div', { class: 'card empty' }, h('h3', {}, 'No tests yet'), h('p', {}, 'Finish a test and your statistics will appear here.'), h('a', { class: 'btn primary', href: '#/' }, 'Take a test'))); }
   const accountStats = h('section', { class: 'account-stats-dashboard', 'aria-label': 'Typing statistics' },
-    statGroup('Performance Overview', 'Speed and completed tests', [
+    statGroup('Performance Overview', 'Your complete typing performance', [
       [st.tests, 'Tests completed', '⌨'],
       [fmt(st.typingTime / 60, 1) + ' min', 'Typing time', '◷'],
       [formatSpeed(st.avgWpm), 'Average ' + unitLabel(), '↗'],
-      [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), '★']
-    ]),
-    statGroup('Accuracy & Typing Activity', 'Precision, consistency and total typing output', [
+      [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), '★'],
       [fmt(st.bestAcc, 1) + '%', 'Best accuracy', '◎'],
       [dayLabel(st.currentStreak), 'Live streak', '🔥'],
       [dayLabel(st.longestStreak), 'Longest streak', '✦'],
