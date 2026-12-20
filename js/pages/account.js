@@ -108,23 +108,9 @@ export async function render(root) {
   wrap.append(accountStats);
 
   const ok = results.filter(r => !r.failed).slice().sort((a, b) => a.createdAt - b.createdAt);
+
+  // Annual typing activity and monthly contribution breakdown, placed directly below Performance Overview.
   if (ok.length) {
-    const rec = ok.slice(-60);
-    const c1 = h('div', { class: 'card' }, h('h3', {}, 'WPM progress (last ' + rec.length + ' tests)')), c2 = h('div', { class: 'card' }, h('h3', {}, 'Accuracy progress'));
-    wrap.append(h('div', { class: 'two', style: 'margin-top:1rem' }, c1, c2));
-    chart(c1, { labels: rec.map((_, i) => i + 1), xTitle: 'test', series: [{ name: 'WPM', data: rec.map(r => r.wpm), color: '--main' }] });
-    chart(c2, { labels: rec.map((_, i) => i + 1), xTitle: 'test', series: [{ name: 'Accuracy', data: rec.map(r => r.accuracy), color: '#6F8BFF', unit: '%' }] });
-    // activity: last 14 days, 12 weeks, 12 months
-    const days = [], now = new Date();
-    for (let i = 13; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); const k = dayKey(d); days.push([k.slice(5), st.days[k] || { tests: 0, time: 0 }]); }
-    const weeks = [], months = [];
-    for (let i = 11; i >= 0; i--) { const e = new Date(now); e.setDate(e.getDate() - i * 7); const s = new Date(e); s.setDate(s.getDate() - 6); let n = 0; for (const [k, v] of Object.entries(st.days)) { const d = new Date(k + 'T00:00:00'); if (d >= new Date(dayKey(s) + 'T00:00:00') && d <= new Date(dayKey(e) + 'T23:59:59')) n += v.tests; } weeks.push([dayKey(e).slice(5), n]); }
-    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); const pre = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); months.push([pre, Object.entries(st.days).filter(([k]) => k.startsWith(pre)).reduce((a, [, v]) => a + v.tests, 0)]); }
-    const a1 = h('div', { class: 'card' }, h('h3', {}, 'Daily activity (tests)')), a2 = h('div', { class: 'card' }, h('h3', {}, 'Weekly activity')), a3 = h('div', { class: 'card', style: 'grid-column:1/-1' }, h('h3', {}, 'Monthly activity'));
-    wrap.append(h('div', { class: 'two', style: 'margin-top:1rem' }, a1, a2, a3));
-    chart(a1, { labels: days.map(d => d[0]), series: [{ name: 'Tests', data: days.map(d => d[1].tests), color: '--main', kind: 'bars', digits: 0 }] });
-    chart(a2, { labels: weeks.map(d => d[0]), series: [{ name: 'Tests', data: weeks.map(d => d[1]), color: '#6F8BFF', kind: 'bars', digits: 0 }] });
-    chart(a3, { labels: months.map(d => d[0]), series: [{ name: 'Tests', data: months.map(d => d[1]), color: '--main', kind: 'bars', digits: 0 }] });
     // GitHub-style annual contribution graph.
     const availableYears = [...new Set([now.getFullYear(), ...Object.keys(st.days).map(k => Number(k.slice(0, 4)))])].sort((a, b) => b - a);
     const calendar = h('section', { class: 'card activity-calendar-card', style: 'margin-top:1rem' });
@@ -208,6 +194,25 @@ export async function render(root) {
     yearSelect.value = String(now.getFullYear());
     yearSelect.addEventListener('change', () => drawAnnualActivity(Number(yearSelect.value)));
     drawAnnualActivity(now.getFullYear());
+  }
+  if (ok.length) {
+    const rec = ok.slice(-60);
+    const c1 = h('div', { class: 'card' }, h('h3', {}, 'WPM progress (last ' + rec.length + ' tests)')), c2 = h('div', { class: 'card' }, h('h3', {}, 'Accuracy progress'));
+    wrap.append(h('div', { class: 'two', style: 'margin-top:1rem' }, c1, c2));
+    chart(c1, { labels: rec.map((_, i) => i + 1), xTitle: 'test', series: [{ name: 'WPM', data: rec.map(r => r.wpm), color: '--main' }] });
+    chart(c2, { labels: rec.map((_, i) => i + 1), xTitle: 'test', series: [{ name: 'Accuracy', data: rec.map(r => r.accuracy), color: '#6F8BFF', unit: '%' }] });
+    // activity: last 14 days, 12 weeks, 12 months
+    const days = [], now = new Date();
+    for (let i = 13; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); const k = dayKey(d); days.push([k.slice(5), st.days[k] || { tests: 0, time: 0 }]); }
+    const weeks = [], months = [];
+    for (let i = 11; i >= 0; i--) { const e = new Date(now); e.setDate(e.getDate() - i * 7); const s = new Date(e); s.setDate(s.getDate() - 6); let n = 0; for (const [k, v] of Object.entries(st.days)) { const d = new Date(k + 'T00:00:00'); if (d >= new Date(dayKey(s) + 'T00:00:00') && d <= new Date(dayKey(e) + 'T23:59:59')) n += v.tests; } weeks.push([dayKey(e).slice(5), n]); }
+    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); const pre = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); months.push([pre, Object.entries(st.days).filter(([k]) => k.startsWith(pre)).reduce((a, [, v]) => a + v.tests, 0)]); }
+    const a1 = h('div', { class: 'card' }, h('h3', {}, 'Daily activity (tests)')), a2 = h('div', { class: 'card' }, h('h3', {}, 'Weekly activity')), a3 = h('div', { class: 'card', style: 'grid-column:1/-1' }, h('h3', {}, 'Monthly activity'));
+    wrap.append(h('div', { class: 'two', style: 'margin-top:1rem' }, a1, a2, a3));
+    chart(a1, { labels: days.map(d => d[0]), series: [{ name: 'Tests', data: days.map(d => d[1].tests), color: '--main', kind: 'bars', digits: 0 }] });
+    chart(a2, { labels: weeks.map(d => d[0]), series: [{ name: 'Tests', data: weeks.map(d => d[1]), color: '#6F8BFF', kind: 'bars', digits: 0 }] });
+    chart(a3, { labels: months.map(d => d[0]), series: [{ name: 'Tests', data: months.map(d => d[1]), color: '--main', kind: 'bars', digits: 0 }] });
+
     // language & mode & personal bests
     const by = (f) => { const m = {}; ok.forEach(r => { const k = f(r); (m[k] = m[k] || { n: 0, best: 0, sum: 0 }); m[k].n++; m[k].best = Math.max(m[k].best, r.wpm); m[k].sum += r.wpm; }); return m; };
     const tableOf = (m, head) => h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'Tests', 'Avg', 'Best'].map((x, i) => h('th', {}, i ? x : head)))), h('tbody', {}, Object.entries(m).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => h('tr', {}, h('td', {}, k), h('td', {}, v.n), h('td', {}, formatSpeed(v.sum / v.n)), h('td', {}, formatSpeed(v.best)))))));
