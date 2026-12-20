@@ -3024,3 +3024,221 @@ img.avatar { display:inline-block; object-fit:cover; }
 @media (prefers-reduced-motion: reduce) {
   .account-stat-card, .account-friends-link { transition: none; }
 }
+
+
+/* ===== Account page UI refinement: calm, compact and responsive ===== */
+body:has(.account-page) {
+  background-color: #080d1b;
+  background-image: radial-gradient(900px 520px at 50% -15%, rgba(91, 112, 165, .14), transparent 68%);
+  background-attachment: scroll;
+}
+[data-theme="light"] body:has(.account-page) {
+  background-color: #f5f7fb;
+  background-image: radial-gradient(900px 520px at 90% -15%, rgba(26, 77, 255, .07), transparent 68%);
+}
+.account-page {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.35rem;
+  padding-bottom: 3rem;
+}
+.account-hero {
+  padding: 1.35rem 0;
+  color: #fff;
+  background: linear-gradient(115deg, #0b1530 0%, #101c3b 58%, #142448 100%);
+}
+.account-hero::after { display: none; }
+.account-hero-inner { gap: 1.2rem; min-width: 0; }
+.account-profile-row { gap: .9rem; }
+.account-profile-name {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.account-hero .account-profile-meta { color: rgba(235, 241, 255, .72); }
+.account-hero .account-friends-link { color: rgba(235, 241, 255, .88); }
+.account-hero .account-friends-link:hover { color: #fff; }
+.account-hero .btn { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.055); color: #fff; }
+.account-hero .btn.primary { border-color: transparent; background: var(--main); color: var(--main-ink); }
+.account-page .card {
+  border: 1px solid var(--card-b);
+  border-radius: 15px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.account-page .account-stat-group { padding: 1.05rem; }
+.account-page .account-stat-grid { gap: .65rem; }
+.account-page .account-stat-card {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg2) 68%, transparent);
+  box-shadow: none;
+}
+.account-page .account-stat-card:hover { box-shadow: none; }
+.account-page .account-stat-value,
+.account-history-table td,
+.account-history-table th,
+.account-achievements-count { font-variant-numeric: tabular-nums; }
+.account-page .activity-calendar-card { margin-top: 0 !important; }
+.account-page .account-chart-grid { gap: .85rem; }
+.account-chart-card { min-width: 0; padding: 1.05rem; }
+.account-chart-card h3 { margin-bottom: .5rem; font-size: .98rem; }
+.account-page .chart-box { height: 220px; }
+.account-breakdowns { align-items: start; gap: .85rem; }
+.account-breakdown-card { min-width: 0; padding: 1rem; }
+.account-breakdown-card h3 { margin-bottom: .75rem; font-size: .98rem; }
+.account-breakdown-table { max-width: 100%; }
+.account-breakdown-table th,
+.account-breakdown-table td { padding: .58rem .65rem; font-size: .8rem; }
+.account-breakdown-note { margin: -.35rem 0 0; color: var(--sub); font-size: .78rem; }
+.account-achievements-card { display: grid; gap: .9rem; }
+.account-achievements-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.account-achievements-heading h3 { margin: 0 0 .2rem; font-size: 1rem; }
+.account-achievements-heading p { margin: 0; font-size: .8rem; }
+.account-achievements-count { color: var(--main); font-size: .82rem; font-weight: 750; white-space: nowrap; }
+.account-achievements-track { height: 6px; overflow: hidden; border-radius: 99px; background: var(--card-b); }
+.account-achievements-track i { display: block; height: 100%; border-radius: inherit; background: var(--main); }
+.account-achievement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.account-achievement {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .3rem .55rem;
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid var(--card-b);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg2) 48%, transparent);
+  opacity: .66;
+}
+.account-achievement.is-unlocked { border-color: color-mix(in srgb, var(--main) 42%, var(--card-b)); opacity: 1; }
+.account-achievement-icon { grid-row: span 2; font-size: 1.1rem; line-height: 1.2; }
+.account-achievement-copy { min-width: 0; }
+.account-achievement-copy strong,
+.account-achievement-copy small { display: block; }
+.account-achievement-copy strong { font-size: .78rem; line-height: 1.3; }
+.account-achievement-copy small { margin-top: .15rem; color: var(--sub); font-size: .68rem; line-height: 1.4; }
+.account-achievement-status { grid-column: 2; color: var(--sub); font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.account-achievement.is-unlocked .account-achievement-status { color: var(--main); }
+.account-insights-empty { padding: 1.2rem; }
+.account-insights-empty h3 { margin-bottom: .35rem; font-size: 1rem; }
+.account-insights-empty p { margin: 0; font-size: .85rem; }
+
+.account-history-card { display: grid; gap: .8rem; margin-top: 0 !important; }
+.account-history-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.account-history-heading h3 { margin: 0 0 .2rem; font-size: 1rem; }
+.account-history-heading p { margin: 0; font-size: .78rem; }
+.account-history-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) minmax(260px, 1.3fr) auto;
+  align-items: center;
+  gap: .6rem;
+}
+.account-history-search { min-width: 0; }
+.account-history-search input { width: 100%; min-width: 0; }
+.account-history-filters,
+.account-history-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.account-history-filters select,
+.account-history-filters input { min-width: 112px; max-width: 160px; }
+.account-history-filters input[type="date"] { width: 145px; }
+.account-history-actions { justify-content: flex-end; }
+.account-filter-reset { white-space: nowrap; }
+.account-history-table { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.account-history-table table { min-width: 690px; table-layout: auto; }
+.account-history-table th,
+.account-history-table td { padding: .62rem .72rem; font-size: .8rem; vertical-align: middle; }
+.account-history-table th { cursor: default; }
+.account-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .15rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.account-sort-button:hover { color: var(--text); }
+.account-sort-arrow { min-width: .65rem; color: var(--main); font-size: .72rem; font-weight: 800; }
+.account-history-row { cursor: pointer; }
+.account-history-row:focus-visible td { outline: 2px solid var(--main); outline-offset: -2px; }
+.account-history-table .account-number-cell { font-variant-numeric: tabular-nums; }
+.account-history-table .account-pb-cell { color: var(--main); font-weight: 800; text-align: center; }
+.account-history-info { font-size: .76rem; }
+.account-history-more { display: flex; justify-content: center; }
+.account-result-id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .9rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--card-b);
+  border-radius: 10px;
+}
+.account-result-id code { overflow-wrap: anywhere; color: var(--sub); font: .78rem var(--font-mono); }
+
+body:has(.account-page) .site-header .nav-end { gap: .25rem; }
+body:has(.account-page) .site-header .icon-btn { opacity: .82; }
+body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
+
+:root[data-ui-style="glass"] .account-hero {
+  background: linear-gradient(115deg, #0a1227 0%, #101a34 62%, #14213d 100%);
+  box-shadow: none;
+}
+:root[data-ui-style="glass"] .account-hero::after { display: none; }
+:root[data-ui-style="glass"] .account-page .card {
+  background: rgba(10, 16, 31, .88);
+  border-color: rgba(255,255,255,.095);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:root[data-ui-style="glass"] .account-page .account-stat-card,
+:root[data-ui-style="glass"] .account-page .account-achievement { background: rgba(255,255,255,.025); }
+[data-theme="light"] .account-hero { background: linear-gradient(115deg, #102044, #1b315b); }
+[data-theme="light"] .account-page .card { background: #fff; border-color: rgba(5,13,46,.10); }
+[data-theme="light"] .account-page .account-stat-card,
+[data-theme="light"] .account-page .account-achievement { background: #f8faff; }
+[data-theme="electric"] .account-page .card { background: rgba(5,13,46,.2); border-color: rgba(255,255,255,.18); }
+
+@media (max-width: 980px) {
+  .account-history-toolbar { grid-template-columns: 1fr; }
+  .account-history-filters,
+  .account-history-actions { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .account-hero-inner { align-items: stretch; flex-direction: column; }
+  .account-hero-inner > .row:last-child { justify-content: flex-start; }
+  .account-hero .level-progress-panel { width: 100%; min-width: 0; }
+  .account-achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-history-heading { align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .account-page { gap: .75rem; padding-top: .9rem; }
+  .account-page .account-stat-group { padding: .85rem; }
+  .account-page .account-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .account-page .account-stat-card { min-height: 66px; padding: .6rem .55rem; }
+  .account-page .account-stat-value { font-size: clamp(1.05rem, 5vw, 1.4rem); }
+  .account-chart-card { padding: .85rem; }
+  .account-page .chart-box { height: 205px; }
+  .account-achievements-heading { align-items: flex-start; flex-direction: column; gap: .45rem; }
+  .account-achievement-grid { grid-template-columns: 1fr; }
+  .account-history-card { padding: .85rem; }
+  .account-history-heading { flex-direction: column; }
+  .account-history-filters select,
+  .account-history-filters input { flex: 1 1 120px; max-width: none; min-width: 0; }
+  .account-history-filters input[type="date"] { width: auto; }
+  .account-history-table table { min-width: 570px; }
+  .account-history-table th,
+  .account-history-table td { padding: .58rem .62rem; }
+  .account-result-id { align-items: flex-start; }
+  body:has(.account-page) .site-header .nav-end { gap: .12rem; }
+  body:has(.account-page) .site-header .icon-btn { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-page *,
+  .account-page *::before,
+  .account-page *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

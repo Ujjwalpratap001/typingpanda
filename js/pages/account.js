@@ -23,6 +23,11 @@ const statGroup = (title, note, items) => h('section', { class: 'card account-st
   h('div', { class: 'account-stat-grid' }, items.map(item => statTile(...item))));
 
 const dayLabel = value => `${value} ${Number(value) === 1 ? 'day' : 'days'}`;
+const formatDuration = value => {
+  const seconds = Number(value);
+  if (!Number.isFinite(seconds) || seconds <= 0) return '—';
+  return `${Number(seconds.toFixed(2))}s`;
+};
 
 export async function render(root) {
   root.append(h('div', { class: 'spinner' }));
@@ -55,8 +60,8 @@ export async function render(root) {
       h('div', { class: 'level-progress-footnote' }, levelCounter,
         h('small', {}, `${(st.xp - lo).toLocaleString()} / ${(hi - lo).toLocaleString()} XP · ${(hi - st.xp).toLocaleString()} XP to go`)),
       h('span', { class: 'level-progress-tag' }, 'NEXT · LV ' + (st.level + 1))));
-  root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap row spread' },
-    h('div', { class: 'row account-profile-row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', { class: 'account-profile-identity' }, h('h1', { style: 'margin:0;font-size:2.2rem' }, name), profileMeta)),
+  root.append(h('section', { class: 'band band-hero account-hero' }, h('div', { class: 'wrap row spread account-hero-inner' },
+    h('div', { class: 'row account-profile-row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', { class: 'account-profile-identity' }, h('h1', { class: 'account-profile-name' }, name), profileMeta)),
     levelPanel,
     h('div', { class: 'row' }, signed ? h('a', { class: 'btn', style: 'color:#fff;border-color:#fff55', href: '#/account-settings' }, 'Account settings') : h('a', { class: 'btn primary', href: '#/login' }, 'Sign in / Register')))));
   if (signed) {
@@ -89,7 +94,7 @@ export async function render(root) {
     });
   };
   animateLevelProgress();
-  const wrap = h('div', { class: 'wrap pad' }); root.append(wrap);
+  const wrap = h('div', { class: 'wrap pad account-page' }); root.append(wrap);
   if (cloud.enabled && cloud.user && !cloud.user.emailVerified) wrap.append(h('div', { class: 'card flat', style: 'margin-bottom:1rem' }, 'Your email is not verified yet. ', h('button', { class: 'btn sm', onClick: () => cloud.resendVerification().then(() => toast('Verification email sent')).catch(e => toast(cloud.errText(e), 'err')) }, 'Resend email')));
   if (!results.length) { wrap.append(h('div', { class: 'card empty' }, h('h3', {}, 'No tests yet'), h('p', {}, 'Finish a test and your statistics will appear here.'), h('a', { class: 'btn primary', href: '#/' }, 'Take a test'))); }
   const accountStats = h('section', { class: 'account-stats-dashboard', 'aria-label': 'Typing statistics' },
@@ -196,8 +201,8 @@ export async function render(root) {
   }
   if (ok.length) {
     const rec = ok.slice(-60);
-    const c1 = h('div', { class: 'card' }, h('h3', {}, 'WPM progress (last ' + rec.length + ' tests)')), c2 = h('div', { class: 'card' }, h('h3', {}, 'Accuracy progress'));
-    wrap.append(h('div', { class: 'two', style: 'margin-top:1rem' }, c1, c2));
+    const c1 = h('div', { class: 'card account-chart-card' }, h('h3', {}, 'WPM progress (last ' + rec.length + ' tests)')), c2 = h('div', { class: 'card account-chart-card' }, h('h3', {}, 'Accuracy progress'));
+    wrap.append(h('div', { class: 'two account-chart-grid', style: 'margin-top:1rem' }, c1, c2));
     chart(c1, { labels: rec.map((_, i) => i + 1), xTitle: 'test', series: [{ name: 'WPM', data: rec.map(r => r.wpm), color: '--main' }] });
     chart(c2, { labels: rec.map((_, i) => i + 1), xTitle: 'test', series: [{ name: 'Accuracy', data: rec.map(r => r.accuracy), color: '#6F8BFF', unit: '%' }] });
     // activity: last 14 days, 12 weeks, 12 months
@@ -206,48 +211,259 @@ export async function render(root) {
     const weeks = [], months = [];
     for (let i = 11; i >= 0; i--) { const e = new Date(now); e.setDate(e.getDate() - i * 7); const s = new Date(e); s.setDate(s.getDate() - 6); let n = 0; for (const [k, v] of Object.entries(st.days)) { const d = new Date(k + 'T00:00:00'); if (d >= new Date(dayKey(s) + 'T00:00:00') && d <= new Date(dayKey(e) + 'T23:59:59')) n += v.tests; } weeks.push([dayKey(e).slice(5), n]); }
     for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); const pre = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); months.push([pre, Object.entries(st.days).filter(([k]) => k.startsWith(pre)).reduce((a, [, v]) => a + v.tests, 0)]); }
-    const a1 = h('div', { class: 'card' }, h('h3', {}, 'Daily activity (tests)')), a2 = h('div', { class: 'card' }, h('h3', {}, 'Weekly activity')), a3 = h('div', { class: 'card', style: 'grid-column:1/-1' }, h('h3', {}, 'Monthly activity'));
-    wrap.append(h('div', { class: 'two', style: 'margin-top:1rem' }, a1, a2, a3));
+    const a1 = h('div', { class: 'card account-chart-card' }, h('h3', {}, 'Daily activity (tests)')), a2 = h('div', { class: 'card account-chart-card' }, h('h3', {}, 'Weekly activity')), a3 = h('div', { class: 'card account-chart-card' }, h('h3', {}, 'Monthly activity'));
+    wrap.append(h('div', { class: 'two account-chart-grid', style: 'margin-top:1rem' }, a1, a2, a3));
     chart(a1, { labels: days.map(d => d[0]), series: [{ name: 'Tests', data: days.map(d => d[1].tests), color: '--main', kind: 'bars', digits: 0 }] });
     chart(a2, { labels: weeks.map(d => d[0]), series: [{ name: 'Tests', data: weeks.map(d => d[1]), color: '#6F8BFF', kind: 'bars', digits: 0 }] });
     chart(a3, { labels: months.map(d => d[0]), series: [{ name: 'Tests', data: months.map(d => d[1]), color: '--main', kind: 'bars', digits: 0 }] });
 
-    // language & mode & personal bests
-    const by = (f) => { const m = {}; ok.forEach(r => { const k = f(r); (m[k] = m[k] || { n: 0, best: 0, sum: 0 }); m[k].n++; m[k].best = Math.max(m[k].best, r.wpm); m[k].sum += r.wpm; }); return m; };
-    const tableOf = (m, head) => h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'Tests', 'Avg', 'Best'].map((x, i) => h('th', {}, i ? x : head)))), h('tbody', {}, Object.entries(m).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => h('tr', {}, h('td', {}, k), h('td', {}, v.n), h('td', {}, formatSpeed(v.sum / v.n)), h('td', {}, formatSpeed(v.best)))))));
-    const pbs = by(r => (r.mode === 'time' ? 'time ' + r.modeValue + 's' : r.mode === 'words' ? r.modeValue + ' words' : r.mode));
-    wrap.append(h('div', { class: 'grid g3', style: 'margin-top:1rem' }, h('div', { class: 'card' }, h('h3', {}, 'Personal bests'), tableOf(pbs, 'Test')), h('div', { class: 'card' }, h('h3', {}, 'Languages'), tableOf(by(r => r.language || 'english'), 'Language')), h('div', { class: 'card' }, h('h3', {}, 'Modes'), tableOf(by(r => MODES[r.mode] || r.mode), 'Mode'))));
+    // Compact breakdowns. A zero-speed result is counted as a test, but not as a valid speed sample.
+    const by = f => {
+      const groups = {};
+      ok.forEach(r => {
+        const key = f(r);
+        const group = groups[key] || (groups[key] = { n: 0, best: 0, sum: 0, speedCount: 0 });
+        group.n++;
+        const speed = Number(r.wpm);
+        if (Number.isFinite(speed) && speed > 0) {
+          group.sum += speed;
+          group.speedCount++;
+          group.best = Math.max(group.best, speed);
+        }
+      });
+      return groups;
+    };
+    const tableOf = (groups, heading) => h('div', { class: 'table-wrap account-breakdown-table' },
+      h('table', {},
+        h('thead', {}, h('tr', {}, ['', 'Tests', 'Avg', 'Best'].map((label, i) => h('th', {}, i ? label : heading)))),
+        h('tbody', {}, Object.entries(groups).sort((a, b) => b[1].n - a[1].n).map(([key, value]) =>
+          h('tr', {},
+            h('td', {}, key),
+            h('td', {}, value.n),
+            h('td', {}, value.speedCount ? formatSpeed(value.sum / value.speedCount) : '—'),
+            h('td', {}, value.best ? formatSpeed(value.best) : '—'))))));
+    const personalBests = by(r => (r.mode === 'time' ? 'time ' + r.modeValue + 's' : r.mode === 'words' ? r.modeValue + ' words' : r.mode));
+    const languageStats = by(r => r.language || 'english');
+    const modeStats = by(r => MODES[r.mode] || r.mode);
+    const breakdownCards = [
+      h('section', { class: 'card account-breakdown-card' }, h('h3', {}, 'Personal bests'), tableOf(personalBests, 'Test')),
+      h('section', { class: 'card account-breakdown-card' }, h('h3', {}, 'Modes'), tableOf(modeStats, 'Mode'))
+    ];
+    if (Object.keys(languageStats).length > 1) {
+      breakdownCards.push(h('section', { class: 'card account-breakdown-card' }, h('h3', {}, 'Languages'), tableOf(languageStats, 'Language')));
+    }
+    wrap.append(h('div', { class: 'grid account-breakdowns ' + (breakdownCards.length === 3 ? 'g3' : 'g2'), style: 'margin-top:1rem' }, ...breakdownCards));
+    if (Object.keys(languageStats).length === 1) {
+      const [language, stats] = Object.entries(languageStats)[0];
+      wrap.append(h('p', { class: 'account-breakdown-note' }, 'Language: ' + language + ' · ' + stats.n.toLocaleString() + ' tests'));
+    }
   }
 
-  // achievements
-  wrap.append(h('div', { class: 'card', style: 'margin-top:1rem' }, h('h3', {}, `Achievements (${st.achievements.length}/${ACHIEVEMENTS.length})`), h('div', { class: 'grid g3' }, ACHIEVEMENTS.map(a => { const on = st.achievements.includes(a.id); return h('div', { class: 'notif', style: on ? 'border-color:var(--main)' : 'opacity:.55' }, h('span', { style: 'font-size:1.6rem' }, on ? '🏆' : '🔒'), h('div', {}, h('b', {}, a.name), h('small', { class: 'muted' }, a.desc))); }))));
+  if (!ok.length) {
+    wrap.append(h('section', { class: 'card account-insights-empty' },
+      h('h3', {}, 'Progress insights'),
+      h('p', { class: 'muted' }, 'Complete a successful typing test to unlock your speed, accuracy, and activity charts.')));
+  }
 
-  // history table
+  // Achievements: concise grid with an overall progress indicator.
+  const achievementCount = ACHIEVEMENTS.length;
+  const achievementPercent = achievementCount ? Math.round(st.achievements.length / achievementCount * 100) : 0;
+  wrap.append(h('section', { class: 'card account-achievements-card' },
+    h('div', { class: 'account-achievements-heading' },
+      h('div', {}, h('h3', {}, 'Achievements'), h('p', { class: 'muted' }, 'Small milestones that track your progress.')),
+      h('strong', { class: 'account-achievements-count' }, st.achievements.length + ' / ' + achievementCount + ' unlocked')),
+    h('div', { class: 'account-achievements-track', role: 'progressbar', 'aria-label': 'Achievement completion', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(achievementPercent) },
+      h('i', { style: 'width:' + achievementPercent + '%' })),
+    h('div', { class: 'account-achievement-grid' }, ACHIEVEMENTS.map(a => {
+      const unlocked = st.achievements.includes(a.id);
+      return h('article', { class: 'account-achievement' + (unlocked ? ' is-unlocked' : '') },
+        h('span', { class: 'account-achievement-icon', 'aria-hidden': 'true' }, unlocked ? '🏆' : '🔒'),
+        h('div', { class: 'account-achievement-copy' },
+          h('strong', {}, a.name),
+          h('small', {}, a.desc)),
+        h('span', { class: 'account-achievement-status' }, unlocked ? 'Unlocked' : 'Locked'));
+    }))));
+
+  // Test history
   if (results.length) {
     let sortKey = 'createdAt', dir = -1, q = '', mode = 'all', from = '', page = 1;
-    const per = 15, tbody = h('tbody'), info = h('span', { class: 'muted' }), more = h('div', { class: 'row', style: 'justify-content:center;margin-top:.8rem' });
-    const cols = [['createdAt', 'Date'], ['wpm', 'WPM'], ['rawWpm', 'Raw'], ['accuracy', 'Acc %'], ['consistency', 'Cons %'], ['mode', 'Mode'], ['duration', 'Time'], ['language', 'Language'], ['personalBest', 'PB'], ['id', 'ID']];
-    const search = h('input', { type: 'search', placeholder: 'Search mode, language, tag, ID…', 'aria-label': 'Search history', onInput: e => { q = e.target.value.toLowerCase(); page = 1; draw(); } });
-    const msel = h('select', { 'aria-label': 'Mode filter', onChange: e => { mode = e.target.value; page = 1; draw(); } }, ['all', ...Object.keys(MODES)].map(m => h('option', { value: m }, m)));
-    const date = h('input', { type: 'date', 'aria-label': 'From date', onChange: e => { from = e.target.value; page = 1; draw(); } });
-    function draw() {
-      let rows = results.filter(r => (mode === 'all' || r.mode === mode) && (!from || r.createdAt >= new Date(from + 'T00:00:00').getTime()) && (!q || [r.mode, r.language, r.id, (r.tags || []).join(' '), r.failed ? 'failed' : ''].join(' ').toLowerCase().includes(q)));
-      rows.sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : -1) * dir);
-      const shown = rows.slice(0, page * per); tbody.innerHTML = '';
-      shown.forEach(r => tbody.append(h('tr', { style: 'cursor:pointer', title: 'Open result', onClick: () => openResult(r) }, h('td', {}, fmtDate(r.createdAt)), h('td', {}, formatSpeed(r.wpm)), h('td', {}, formatSpeed(r.rawWpm)), h('td', {}, r.accuracy.toFixed(1)), h('td', {}, (r.consistency || 0).toFixed(0)), h('td', {}, r.mode + (r.modeValue ? ' ' + r.modeValue : '') + (r.failed ? ' (failed)' : '')), h('td', {}, r.duration + 's'), h('td', {}, r.language || 'english'), h('td', {}, r.personalBest ? '★' : ''), h('td', { class: 'muted' }, String(r.id).slice(0, 8)))));
-      if (!rows.length) tbody.append(h('tr', {}, h('td', { colspan: cols.length, class: 'empty' }, 'No results match these filters.')));
-      info.textContent = `${shown.length} of ${rows.length} results`;
-      more.innerHTML = ''; if (shown.length < rows.length) more.append(h('button', { class: 'btn', onClick: () => { page++; draw(); } }, 'Load more'));
+    const per = 15;
+    const tbody = h('tbody');
+    const info = h('span', { class: 'muted account-history-info' });
+    const more = h('div', { class: 'account-history-more' });
+    const cols = [
+      ['createdAt', 'Date'],
+      ['wpm', 'WPM'],
+      ['accuracy', 'Acc %'],
+      ['mode', 'Mode'],
+      ['duration', 'Time'],
+      ['language', 'Language'],
+      ['personalBest', 'PB']
+    ];
+
+    const search = h('input', {
+      type: 'search',
+      placeholder: 'Search mode, language, tag or result ID…',
+      'aria-label': 'Search test history',
+      onInput: e => { q = e.target.value.toLowerCase(); page = 1; draw(); }
+    });
+    const modeFilter = h('select', {
+      'aria-label': 'Filter by mode',
+      onChange: e => { mode = e.target.value; page = 1; draw(); }
+    }, ['all', ...Object.keys(MODES)].map(value => h('option', { value }, value === 'all' ? 'All modes' : value)));
+    const dateFilter = h('input', {
+      type: 'date',
+      'aria-label': 'Filter from date',
+      title: 'Show tests from this date onward',
+      onChange: e => { from = e.target.value; page = 1; draw(); }
+    });
+    const resetFilters = h('button', {
+      type: 'button',
+      class: 'btn sm account-filter-reset',
+      onClick: () => {
+        q = ''; mode = 'all'; from = ''; page = 1;
+        search.value = ''; modeFilter.value = 'all'; dateFilter.value = '';
+        draw();
+      }
+    }, 'Reset filters');
+    const exportCsv = h('button', {
+      type: 'button',
+      class: 'btn sm account-export-button',
+      onClick: () => {
+        const headers = ['id', 'date', 'mode', 'modeValue', 'language', 'wpm', 'rawWpm', 'accuracy', 'consistency', 'burst', 'duration', 'personalBest', 'validationStatus', 'tags'];
+        const csv = [headers.join(',')].concat(results.map(r => headers.map(key =>
+          key === 'date'
+            ? new Date(r.createdAt).toISOString()
+            : JSON.stringify(Array.isArray(r[key]) ? r[key].join(';') : r[key] ?? '')
+        ).join(','))).join('\n');
+        download('typing-panda-history.csv', csv, 'text/csv');
+      }
+    }, 'Export CSV');
+
+    let head;
+    function updateSortHeaders() {
+      if (!head) return;
+      Array.from(head.children).forEach((cell, index) => {
+        const [key, label] = cols[index];
+        cell.setAttribute('aria-sort', key === sortKey ? (dir === 1 ? 'ascending' : 'descending') : 'none');
+        const arrow = cell.querySelector('.account-sort-arrow');
+        if (arrow) arrow.textContent = key === sortKey ? (dir === 1 ? '↑' : '↓') : '';
+        const button = cell.querySelector('button');
+        if (button) button.setAttribute('aria-label', 'Sort by ' + label + (key === sortKey ? (dir === 1 ? ', ascending' : ', descending') : ''));
+      });
     }
+
+    function draw() {
+      const rows = results.filter(r =>
+        (mode === 'all' || r.mode === mode) &&
+        (!from || r.createdAt >= new Date(from + 'T00:00:00').getTime()) &&
+        (!q || [r.mode, r.language, r.id, (r.tags || []).join(' '), r.failed ? 'failed' : ''].join(' ').toLowerCase().includes(q))
+      );
+      rows.sort((a, b) => {
+        const left = a[sortKey] ?? '';
+        const right = b[sortKey] ?? '';
+        return (left > right ? 1 : left < right ? -1 : 0) * dir;
+      });
+      const shown = rows.slice(0, page * per);
+      tbody.innerHTML = '';
+      shown.forEach(r => {
+        const row = h('tr', {
+          class: 'account-history-row',
+          tabindex: '0',
+          title: 'Open details for this typing test',
+          onClick: () => openResult(r),
+          onKeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openResult(r); } }
+        },
+          h('td', { 'data-label': 'Date' }, fmtDate(r.createdAt)),
+          h('td', { 'data-label': 'WPM', class: 'account-number-cell' }, formatSpeed(r.wpm)),
+          h('td', { 'data-label': 'Acc %', class: 'account-number-cell' }, Number.isFinite(Number(r.accuracy)) ? Number(r.accuracy).toFixed(1) : '—'),
+          h('td', { 'data-label': 'Mode' }, r.mode + (r.modeValue ? ' ' + r.modeValue : '') + (r.failed ? ' · failed' : '')),
+          h('td', { 'data-label': 'Time', class: 'account-number-cell' }, formatDuration(r.duration)),
+          h('td', { 'data-label': 'Language' }, r.language || 'english'),
+          h('td', { 'data-label': 'PB', class: 'account-pb-cell' }, r.personalBest ? '★' : '—')
+        );
+        tbody.append(row);
+      });
+      if (!rows.length) {
+        tbody.append(h('tr', {}, h('td', { colspan: cols.length, class: 'empty' }, 'No results match these filters.')));
+      }
+      info.textContent = shown.length + ' of ' + rows.length + ' results';
+      more.innerHTML = '';
+      if (shown.length < rows.length) more.append(h('button', { class: 'btn', onClick: () => { page++; draw(); } }, 'Load more'));
+      updateSortHeaders();
+    }
+
     async function openResult(r) {
       let full = r;
-      if (cloud.user && !r.events) { try { const d = await cloud.getResultEvents(r.id); if (d) full = { ...r, ...d }; } catch { /* optional */ } }
-      const body = h('div'); const m = openModal({ title: 'Result ' + String(r.id).slice(0, 8), wide: true, content: body, actions: [{ label: 'Delete result', kind: 'danger', close: false, onClick: async () => { if (await confirmModal('Delete this result?', 'This permanently removes it from your history.', 'Delete')) { try { if (cloud.user) await cloud.deleteResult(r.id); deleteLocalResult(r.id); results.splice(results.indexOf(r), 1); m.close(); draw(); toast('Result deleted'); } catch (e) { toast(e.message, 'err'); } } } }, { label: 'Close' }] });
+      if (cloud.user && !r.events) {
+        try {
+          const details = await cloud.getResultEvents(r.id);
+          if (details) full = { ...r, ...details };
+        } catch { /* Detailed replay data is optional. */ }
+      }
+      const body = h('div', { class: 'account-result-details' });
+      const resultId = String(r.id || '');
+      const copyId = h('button', {
+        type: 'button',
+        class: 'btn sm',
+        onClick: async () => {
+          try {
+            if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+            await navigator.clipboard.writeText(resultId);
+            toast('Result ID copied');
+          } catch {
+            toast('Could not copy the result ID', 'err');
+          }
+        }
+      }, 'Copy ID');
+      body.append(h('div', { class: 'account-result-id' }, h('code', {}, resultId || 'ID unavailable'), copyId));
+      const modal = openModal({
+        title: 'Test details',
+        wide: true,
+        content: body,
+        actions: [{
+          label: 'Delete result',
+          kind: 'danger',
+          close: false,
+          onClick: async () => {
+            if (await confirmModal('Delete this result?', 'This permanently removes it from your history.', 'Delete')) {
+              try {
+                if (cloud.user) await cloud.deleteResult(r.id);
+                deleteLocalResult(r.id);
+                results.splice(results.indexOf(r), 1);
+                modal.close();
+                draw();
+                toast('Result deleted');
+              } catch (error) {
+                toast(error.message, 'err');
+              }
+            }
+          }
+        }, { label: 'Close' }]
+      });
       renderResult(body, full, { saved: true });
     }
-    const head = h('tr', {}, cols.map(([k, t]) => h('th', { onClick: () => { dir = sortKey === k ? -dir : -1; sortKey = k; draw(); }, 'aria-sort': 'none' }, t)));
-    wrap.append(h('div', { class: 'card', style: 'margin-top:1rem' }, h('div', { class: 'row spread' }, h('h3', {}, 'Test history'), h('button', { class: 'btn sm', onClick: () => { const hdr = ['id', 'date', 'mode', 'modeValue', 'language', 'wpm', 'rawWpm', 'accuracy', 'consistency', 'burst', 'duration', 'personalBest', 'validationStatus', 'tags']; const csv = [hdr.join(',')].concat(results.map(r => hdr.map(k => k === 'date' ? new Date(r.createdAt).toISOString() : JSON.stringify(Array.isArray(r[k]) ? r[k].join(';') : r[k] ?? '')).join(','))).join('\n'); download('typing-panda-history.csv', csv, 'text/csv'); } }, 'Export CSV')),
-      h('div', { class: 'row', style: 'margin:.6rem 0' }, h('div', { style: 'flex:1;min-width:200px' }, search), msel, date), h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, head), tbody)), info, more));
+
+    head = h('tr', {}, cols.map(([key, label]) => h('th', { 'aria-sort': 'none' },
+      h('button', {
+        type: 'button',
+        class: 'account-sort-button',
+        onClick: () => { dir = sortKey === key ? -dir : -1; sortKey = key; draw(); }
+      }, label, h('span', { class: 'account-sort-arrow', 'aria-hidden': 'true' }, '')))));
+
+    const toolbar = h('div', { class: 'account-history-toolbar' },
+      h('div', { class: 'account-history-search' }, search),
+      h('div', { class: 'account-history-filters' }, modeFilter, dateFilter, resetFilters),
+      h('div', { class: 'account-history-actions' }, exportCsv));
+    const historyCard = h('section', { class: 'card account-history-card' },
+      h('div', { class: 'account-history-heading' },
+        h('div', {}, h('h3', {}, 'Test history'), h('p', { class: 'muted' }, 'Select a row to view the full test breakdown.')),
+        exportCsv),
+      toolbar,
+      h('div', { class: 'table-wrap account-history-table' }, h('table', {}, h('thead', {}, head), tbody)),
+      info,
+      more);
+    wrap.append(historyCard);
     draw();
   }
 }
