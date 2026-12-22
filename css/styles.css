@@ -3549,9 +3549,7 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
   animation: editorialDrift 34s ease-in-out infinite alternate;
 }
 :root[data-ui-style="editorial"] #app,
-:root[data-ui-style="editorial"] .site-footer,
-:root[data-ui-style="editorial"] #toasts,
-:root[data-ui-style="editorial"] .cookie-bar { position: relative; z-index: 1; }
+:root[data-ui-style="editorial"] .site-footer { position: relative; z-index: 1; }
 @keyframes editorialDrift {
   from { transform: translate3d(0,-1.5%,0) rotate(-34deg); }
   to { transform: translate3d(-2%,2%,0) rotate(-30deg); }
