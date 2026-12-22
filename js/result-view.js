@@ -94,7 +94,7 @@ export function renderResult(root, r, ctx = {}) {
     savedBtn = h('button', { class: 'btn', disabled: !!ctx.saved || r.failed, onClick: () => { addLocalResult(r); if (cloud.user) uploadResult(r); savedBtn.textContent = 'Saved ✓'; savedBtn.disabled = true; toast('Result saved'); } }, ctx.saved ? 'Saved ✓' : 'Save result'));
   details.append(tools);
 
-  // Additional analytics stay collapsed until the user asks to see more.
+  // Additional analytics are part of the visible result summary.
   const more = h('div', { class: 'result-more', id: 'result-more' });
   const hasMore = S.showCharts && r.labels && r.labels.length;
   if (hasMore) {
@@ -104,6 +104,7 @@ export function renderResult(root, r, ctx = {}) {
     const c4 = h('div', { class: 'card', style: 'grid-column:1/-1' }, h('h3', {}, 'Character performance'), h('p', { class: 'muted' }, 'Bars: accuracy per expected letter. Dots: average milliseconds between keys (right axis).'));
     grid.append(c2, c3, c4);
     more.append(grid);
+    details.append(more); // Attach before drawing so responsive chart canvases get a real width.
     const bursts = (r.burstHistory || []).map(v => v);
     chart(c2, { labels: bursts.map((_, i) => i + 1), xTitle: 'word', series: [{ name: 'Burst', data: bursts, color: '#6F8BFF', kind: 'bars' }] });
     chart(c3, { labels: r.labels, xTitle: 'sec', series: [{ name: 'Accuracy', data: r.accHistory, color: '--main', unit: '%' }] });
@@ -130,7 +131,6 @@ export function renderResult(root, r, ctx = {}) {
     more.prepend(h('div', { class: 'result-section-heading' },
       h('h3', {}, 'Performance trends'),
       h('p', { class: 'muted' }, 'Speed, accuracy, and key-by-key consistency across the test.')));
-    details.append(more);
   }
   const adSlot = h('a', { class: 'result-ad-slot', href: 'https://ap-creativestudio.vercel.app/', target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Visit AP Creative Studio — advertisement' },
     h('img', { src: 'assets/ap-creative-studio-recovered.jpg', alt: 'AP Creative Studio — Turn Your Ideas Into Impact. Portfolio websites, professional resumes, poster design and business websites.' }));
