@@ -57,7 +57,13 @@ export function render(root) {
       class: 'live-row words-only-live word-count-live' + (settings.hideLive ? ' hidden' : ''),
       'aria-hidden': 'true'
     });
-    const initialTotal = test.zen ? null : test.words.length;
+    // Timed tests use an expandable word buffer, not a fixed 100-word target.
+    // Word-count, quote, and custom-text tests show their actual selected text length.
+    const initialTotal = test.zen || test.limitMs != null
+      ? null
+      : settings.mode === 'words'
+        ? Math.max(1, Number(test.modeValue || settings.words) || test.words.length)
+        : test.words.length;
     const counter = h('span', {
       class: 'words-odometer',
       'aria-label': initialTotal == null ? '0 words completed' : `0/${initialTotal} words completed`
@@ -116,7 +122,7 @@ export function render(root) {
         });
 
         lastValue = value;
-        const currentTotal = test.zen ? null : test.words.length;
+        const currentTotal = initialTotal;
         divider.hidden = currentTotal == null;
         totalEl.hidden = currentTotal == null;
         if (currentTotal != null) totalEl.textContent = String(currentTotal);
