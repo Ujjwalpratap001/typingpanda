@@ -2,10 +2,10 @@
 import { $ } from './util.js';
 
 const routes = [
-  [/^\/$/, () => import('./pages/test.js?v=progress-sync-6f01a102'), 'practice'],
+  [/^\/$/, () => import('./pages/test.js?v=seo-copy-move-20261222'), 'practice'],
   [/^\/learn$/, () => import('./pages/learn.js'), 'learn'],
   [/^\/leaderboards$/, () => import('./pages/leaderboards.js'), 'leaderboards'],
-  [/^\/about$/, () => import('./pages/about.js'), 'about'],
+  [/^\/about$/, () => import('./pages/about.js?v=seo-about-copy-20261222'), 'about'],
   [/^\/settings$/, () => import('./pages/settings-page.js'), 'settings'],
   [/^\/login$/, () => import('./pages/login.js?leaderboard-fixes-20261219'), 'login'],
   [/^\/account$/, () => import('./pages/account.js?account-dashboard-20261220'), 'account'],
@@ -14,6 +14,44 @@ const routes = [
   [/^\/profile\/([^/]+)$/, () => import('./pages/profile.js'), 'profile'],
   [/^\/friends$/, () => import('./pages/friends.js'), 'friends']
 ];
+
+const PAGE_SEO = {
+  practice: {
+    title: 'Free Online Typing Test & Practice | Typing Panda',
+    description: 'Take a free online typing test with Typing Panda. Check your WPM and accuracy, practise with timed tests, quotes or custom text, and review your results.'
+  },
+  learn: {
+    title: 'Learn Touch Typing Online | Typing Panda',
+    description: 'Learn touch typing with guided beginner lessons, home-row exercises, finger guidance and paragraph practice on Typing Panda.'
+  },
+  about: {
+    title: 'About Typing Panda | Features, Lessons & FAQs',
+    description: 'Discover Typing Panda, a free online typing test and practice platform. Explore typing modes, touch-typing lessons, WPM scoring, progress tools and FAQs.'
+  },
+  leaderboards: {
+    title: 'Typing Leaderboards | Typing Panda',
+    description: 'Compare typing test results and typing speeds with the Typing Panda community leaderboard.'
+  }
+};
+const DEFAULT_SEO = {
+  title: 'Typing Panda | Free Online Typing Test & Practice',
+  description: 'Typing Panda is a free online typing test and practice site. Check your WPM and accuracy, practise with timed tests, learn touch typing and track your progress.'
+};
+function applyPageSEO(id) {
+  const meta = PAGE_SEO[id] || DEFAULT_SEO;
+  document.title = meta.title;
+  const set = (selector, value) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute('content', value);
+  };
+  set('meta[name="description"]', meta.description);
+  set('meta[property="og:title"]', meta.title);
+  set('meta[property="og:description"]', meta.description);
+  set('meta[name="twitter:title"]', meta.title);
+  set('meta[name="twitter:description"]', meta.description);
+  // Hash routes are client-side views of one document, so keep the canonical URL at the real page URL.
+}
+
 let cleanup = null, token = 0;
 export const navigate = (path) => { location.hash = '#' + path; };
 export const currentRoute = () => { const [p, q] = (location.hash.slice(1) || '/').split('?'); return { path: p || '/', query: Object.fromEntries(new URLSearchParams(q || '')) }; };
@@ -28,6 +66,7 @@ export async function resolve() {
   app.innerHTML = '<div class="spinner" role="status" aria-label="Loading"></div>';
   let hit = null;
   for (const [re, load, id] of routes) { const m = path.match(re); if (m) { hit = { load, id, params: m.slice(1).map(decodeURIComponent) }; break; } }
+  applyPageSEO(hit ? hit.id : '');
   document.dispatchEvent(new CustomEvent('route', { detail: { path, id: hit ? hit.id : '' } }));
   try {
     if (!hit) { app.innerHTML = ''; app.append(notFound(path)); return; }
