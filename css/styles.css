@@ -4101,3 +4101,6 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
   .brand, .brand .brand-wordmark-image { transition: none !important; }
   .brand:hover { transform: none; }
 }
+
+:root[data-ui-style="pastel"] .brand .brand-wordmark-light { display: none; }
+:root[data-ui-style="pastel"] .brand .brand-wordmark-dark { display: block; }
