@@ -10,12 +10,31 @@ const FAQ = [
   ['Why does my WPM differ from other sites?', 'Different sites count differently. Typing Panda counts only correct characters (including spaces after correct words) divided by five.'],
   ['Can I use my own text?', 'Yes — choose Custom mode, paste or type your text, and save it for later.'],
   ['How do I restart fast?', 'Press Tab (or Esc if you change it in Settings). Ctrl+K opens the command palette.'],
-  ['Is my data private?', 'Settings and results stay on your device unless you sign in. See the Privacy Policy for the details.']
+  ['Is my data private?', 'Settings and results stay on your device unless you sign in. See the Privacy Policy for the details.'],
+  ['Is Typing Panda free?', 'Yes. You can use the typing test and practise as a guest without creating an account. Signing in adds account features such as cloud sync and leaderboards.'],
+  ['What does WPM mean?', 'WPM means words per minute. It is a standard way to describe typing speed, with five characters commonly counted as one word.'],
+  ['Can beginners learn typing on Typing Panda?', 'Yes. Learn mode provides guided touch-typing lessons that start with the home row and progress to full sentences and paragraphs.']
 ];
 const card = (t, ...c) => h('div', { class: 'card' }, h('h3', {}, t), ...c);
 
 export async function render(root) {
-  root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap' }, h('span', { class: 'pill' }, 'About'), h('h1', { style: 'margin-top:.8rem' }, 'Practice. Improve. Type Faster.'), h('p', {}, 'Typing Panda is a free, distraction-free typing practice site with timed tests, quotes, code, a beginner-friendly Learn mode and in-depth result analysis.'), h('a', { href: '#/', class: 'btn primary' }, 'Start typing'))));
+  root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap' }, h('span', { class: 'pill' }, 'About'), h('h1', { style: 'margin-top:.8rem' }, 'About Typing Panda'), h('p', {}, 'Practice. Improve. Type Faster. Typing Panda is a free, distraction-free online typing platform with timed tests, quotes, code, a beginner-friendly Learn mode and in-depth result analysis.'), h('a', { href: '#/', class: 'btn primary' }, 'Start typing'))));
+
+
+  root.append(h('section', { class: 'band band-light' }, h('div', { class: 'wrap', style: 'max-width:900px' },
+    h('h2', {}, 'Free online typing test and practice'),
+    h('p', { class: 'muted' }, 'Typing Panda is a free online typing practice website that helps you measure and improve your typing speed, words per minute (WPM), and accuracy. Start a typing test in your browser, practise at your own pace, and review your performance when you finish.'),
+    h('h3', { style: 'margin-top:1.4rem' }, 'Practice and improve with Typing Panda'),
+    h('p', { class: 'muted' }, 'Choose a timed test, practise with quotes, or use your own text. Typing Panda also includes guided touch-typing lessons and tools to help you build consistent keyboard skills.'),
+    h('ul', { style: 'padding-left:1.35rem;line-height:1.9' },
+      h('li', {}, 'Free online typing tests with time and word-count options.'),
+      h('li', {}, 'Live typing speed, WPM, accuracy, and detailed result analysis.'),
+      h('li', {}, 'Touch-typing lessons for beginners, from the home row to paragraphs.'),
+      h('li', {}, 'Quotes, custom text, personal progress, and leaderboards.')),
+    h('h3', { style: 'margin-top:1.4rem' }, 'How to use the typing speed test'),
+    h('p', { class: 'muted' }, 'Choose a test mode and duration on the Practice page, then start typing the words shown. When the test ends, review your WPM and accuracy to see how you performed. WPM means words per minute; a common calculation treats five correctly typed characters as one word.'),
+    h('p', { class: 'muted' }, 'Learning touch typing? Open ', h('a', { href: '#/learn' }, 'Typing Panda Learn mode'), ' for guided lessons, or ', h('a', { href: '#/' }, 'start a free typing test'), ' to practise right away.')
+  )));
 
   root.append(h('section', { class: 'band band-dark' }, h('div', { class: 'wrap' }, h('h2', {}, 'Why typing speed matters'), h('div', { class: 'grid g3', style: 'margin-top:1rem' },
     card('Time you get back', h('p', { class: 'muted' }, 'If you type for hours every week, a faster and more accurate rhythm quietly returns hours every month.')),
