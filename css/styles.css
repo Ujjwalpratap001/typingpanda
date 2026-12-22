@@ -4043,3 +4043,20 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
   :root[data-ui-style="editorial"] .btn,
   :root[data-ui-style="editorial"] .lesson { transition: none !important; }
 }
+
+
+/* ===== Fine-tune the practice stage: bring the typing text to visual centre ===== */
+.test-page > div:not(.config-bar) {
+  transform: translateY(-clamp(.8rem, 2.6vh, 1.6rem));
+}
+body.typing-focus-active .test-page > div:not(.config-bar) {
+  transform: translateY(-clamp(.3rem, 1vh, .65rem));
+}
+@media (max-width: 640px) {
+  .test-page > div:not(.config-bar) {
+    transform: translateY(-.75rem);
+  }
+  body.typing-focus-active .test-page > div:not(.config-bar) {
+    transform: translateY(-.35rem);
+  }
+}
