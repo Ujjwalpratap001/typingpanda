@@ -93,7 +93,7 @@ function renderHeader() {
   } else {
     profile.append(h('a', { href: '#/profile', class: 'nav-profile-link', title: 'Public profiles' }, icon('user'), h('span', { class: 'nav-profile-label' }, 'Profile')));
   }
-  controls.append(profile, h('span', { class: 'nav-divider', 'aria-hidden': 'true' }));
+  controls.append(h('span', { class: 'nav-divider', 'aria-hidden': 'true' }));
 
   const isLight = document.documentElement.dataset.theme === 'light';
   const themeToggle = h('button', {
@@ -133,7 +133,7 @@ function renderHeader() {
     title: unread ? `Notifications, ${unread} unread` : 'Notifications',
     onClick: () => M.notificationsModal(refreshUnread)
   }, icon('bell'), unread > 0 && h('span', { class: 'badge' }, unread > 9 ? '9+' : unread));
-  controls.append(commandButton, notificationButton);
+  controls.append(commandButton, notificationButton, profile);
 
   if (!cloud.user) {
     controls.append(h('a', {
@@ -141,7 +141,7 @@ function renderHeader() {
       class: 'btn primary sm nav-sign-in',
       'aria-label': 'Sign in with Google',
       title: 'Sign in'
-    }, h('span', { class: 'google-g', 'aria-hidden': 'true' }, 'G'), h('span', { class: 'nav-sign-in-label' }, 'Sign In')));
+    }, h('span', { class: 'google-g', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#4285F4" d="M23.5 12.3c0-.8-.07-1.55-.2-2.3H12v4.35h6.45a5.5 5.5 0 0 1-2.4 3.6v2.8h3.85c2.25-2.05 3.6-5.05 3.6-8.45Z"/><path fill="#34A853" d="M12 24c3.25 0 5.98-1.08 7.97-2.95l-3.86-2.99c-1.07.72-2.43 1.14-4.11 1.14-3.16 0-5.84-2.13-6.8-5H1.2v3.08A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.2 14.2a7.2 7.2 0 0 1 0-4.4V6.72H1.2a12 12 0 0 0 0 11.06Z"/><path fill="#EA4335" d="M12 4.8c1.78 0 3.38.61 4.63 1.82l3.46-3.46C17.97 1.17 15.25 0 12 0A12 12 0 0 0 1.2 6.72l4 3.08c.96-2.87 3.64-5 6.8-5Z"/></svg>' }), h('span', { class: 'nav-sign-in-label' }, 'Sign In')));
   }
 
   const mobileToggle = h('button', {
