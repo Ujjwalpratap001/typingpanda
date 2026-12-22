@@ -33,7 +33,7 @@ function resultImage(r) {
 export function renderResult(root, r, ctx = {}) {
   const S = settings, d = +S.decimals, pb = ctx.pb || {}, best = getPB(r);
   const hero = h('div', { class: 'result-hero' });
-  const badges = h('div', {},
+  const badges = h('div', { class: 'result-badges' },
     r.failed && h('span', { class: 'fail-badge' }, 'Test failed — ' + (FAIL[r.failed] || r.failed)),
     pb.wpm && !pb.first && h('span', { class: 'pb-badge' }, '🏆 New personal best!'), ' ',
     pb.first && !r.failed && h('span', { class: 'pb-badge' }, '★ First result for this test'),
@@ -42,25 +42,42 @@ export function renderResult(root, r, ctx = {}) {
   hero.append(badges, h('div', { class: 'result-top' },
     h('div', { class: 'big-wpm' }, formatSpeed(r.wpm), h('small', {}, unitLabel())),
     h('div', { class: 'mini-stats' },
-      stat(r.accuracy.toFixed(d) + '%', 'accuracy', pb.acc), stat(formatSpeed(r.rawWpm), 'raw ' + unitLabel()), stat(r.consistency.toFixed(d) + '%', 'consistency', pb.consistency),
-      stat(formatSpeed(r.burst), 'highest burst', pb.burst), stat(Number(r.duration).toFixed(2) + 's', 'time'), (() => { const e = stat(`${r.correctChars}/${r.incorrectChars}/${r.extraChars}/${r.missedChars}`, 'correct / wrong / extra / missed'); e.className = 'w2'; return e; })(),
-      stat(r.typedChars, 'characters typed'), stat(modeLabel(r), 'test'), stat(getWordset(r.wordset).lang, 'language'))));
-  const sub = h('p', { class: 'muted', style: 'margin:.8rem 0 0' }, `${fmtDate(r.createdAt)}${r.quote ? ` · “${r.quote.author}”, ${r.quote.source}` : ''}${r.difficulty !== 'normal' ? ' · ' + r.difficulty : ''}${r.focusLoss ? ` · lost focus ${r.focusLoss}×` : ''}`);
+      stat(r.accuracy.toFixed(d) + '%', 'accuracy', pb.acc),
+      stat(formatSpeed(r.rawWpm), 'raw ' + unitLabel()),
+      stat(r.consistency.toFixed(d) + '%', 'consistency', pb.consistency))));
+  const sub = h('p', { class: 'result-subtitle muted' }, `${fmtDate(r.createdAt)} · ${modeLabel(r)} · ${Number(r.duration).toFixed(1)}s · ${getWordset(r.wordset).lang}${r.quote ? ` · “${r.quote.author}”, ${r.quote.source}` : ''}${r.difficulty !== 'normal' ? ' · ' + r.difficulty : ''}`);
   root.append(hero, sub);
 
-  if (best && !S.hideAverage) root.append(h('div', { class: 'card flat', style: 'margin-top:1rem' }, h('b', {}, 'Your records for this test: '),
+  // Keep the first screen focused on the score and the next action. Supporting
+  // metrics, history and utilities stay available in one expandable section.
+  const details = h('section', { class: 'result-details hidden', id: 'result-details' });
+  const detailsToggle = h('button', { class: 'btn result-details-toggle', 'aria-expanded': 'false', 'aria-controls': 'result-details', onClick: () => {
+    const opening = details.classList.contains('hidden');
+    details.classList.toggle('hidden', !opening);
+    detailsToggle.textContent = opening ? 'Hide detailed analysis ↑' : 'View detailed analysis ↓';
+    detailsToggle.setAttribute('aria-expanded', String(opening));
+  } }, 'View detailed analysis ↓');
+
+  if (best && !S.hideAverage) details.append(h('div', { class: 'card flat result-records' }, h('b', {}, 'Your records for this test: '),
     h('span', { class: 'muted' }, `best ${formatSpeed(best.wpm)} ${unitLabel()} · best accuracy ${best.acc.toFixed(1)}% · best consistency ${best.consistency.toFixed(1)}% · best burst ${formatSpeed(best.burst)}`)));
 
-  // actions
-  const bar = h('div', { class: 'result-actions' });
+  details.append(h('div', { class: 'result-detail-stats' },
+    [['Highest burst', formatSpeed(r.burst) + ' ' + unitLabel()], ['Characters typed', String(r.typedChars)], ['Correct / wrong / extra / missed', `${r.correctChars} / ${r.incorrectChars} / ${r.extraChars} / ${r.missedChars}`], ['Language', getWordset(r.wordset).name]].map(([label, value]) => h('div', { class: 'result-detail-stat' }, h('span', {}, label), h('b', {}, value)))));
+
+  // Primary actions
+  const bar = h('div', { class: 'result-actions result-primary-actions' });
   const slow = (r.wordStats || []).filter(w => w.wpm > 0).sort((a, b) => a.wpm - b.wpm).slice(0, 10).map(w => w.target);
   const wrong = (r.wordStats || []).filter(w => !w.ok && w.target).map(w => w.target);
   let savedBtn;
   bar.append(
     ctx.onNext && h('button', { class: 'btn primary', onClick: ctx.onNext }, 'Next test'),
-    ctx.onRepeat && h('button', { class: 'btn', onClick: ctx.onRepeat }, 'Repeat test'),
-    h('button', { class: 'btn', onClick: () => practiceWordsModal('Practice missed words', wrong) }, 'Practice missed words'),
-    h('button', { class: 'btn', onClick: () => practiceWordsModal('Practice slow words', slow) }, 'Practice slow words'),
+    ctx.onRepeat && h('button', { class: 'btn', onClick: ctx.onRepeat }, 'Repeat test'));
+  root.append(bar, detailsToggle, details);
+
+  const tools = h('div', { class: 'result-actions result-tools' });
+  tools.append(
+    h('button', { class: 'btn', onClick: () => practiceWordsModal('Practice missed words', wrong), disabled: !wrong.length }, 'Practice missed words'),
+    h('button', { class: 'btn', onClick: () => practiceWordsModal('Practice slow words', slow), disabled: !slow.length }, 'Practice slow words'),
     h('button', { class: 'btn', onClick: () => eventHistoryModal(r) }, 'Detailed history'),
     h('button', { class: 'btn', onClick: () => replayModal(r) }, 'Watch replay'),
     h('button', { class: 'btn', onClick: () => copyText(resultText(r)) }, 'Copy result'),
@@ -68,7 +85,7 @@ export function renderResult(root, r, ctx = {}) {
     h('button', { class: 'btn', onClick: () => resultImage(r).toBlob(b => { const a = h('a', { href: URL.createObjectURL(b), download: `typing-panda-${Math.round(r.wpm)}wpm.png` }); document.body.append(a); a.click(); a.remove(); }) }, 'Download image'),
     h('button', { class: 'btn', onClick: () => tagsModal(r, async tags => { r.tags = tags; updateLocalResult(r.id, { tags }); if (cloud.user) { try { await cloud.setTags(r.id, tags); } catch { /* may not be uploaded yet */ } } toast('Tags saved'); }) }, 'Add tags'),
     savedBtn = h('button', { class: 'btn', disabled: !!ctx.saved || r.failed, onClick: () => { addLocalResult(r); if (cloud.user) uploadResult(r); savedBtn.textContent = 'Saved ✓'; savedBtn.disabled = true; toast('Result saved'); } }, ctx.saved ? 'Saved ✓' : 'Save result'));
-  root.append(bar);
+  details.append(tools);
 
   // Additional analytics stay collapsed until the user asks to see more.
   const more = h('div', { class: 'result-more hidden', id: 'result-more' });
@@ -101,7 +118,7 @@ export function renderResult(root, r, ctx = {}) {
   const copyRow = h('div', { class: 'row', style: 'margin-top:.8rem' },
     h('button', { class: 'btn sm', onClick: () => copyText(ws.map(w => w.target).join(' ')) }, 'Copy all words'), h('button', { class: 'btn sm', onClick: () => copyText(wrong.join(' ')) }, 'Copy incorrect words'),
     h('button', { class: 'btn sm', onClick: () => copyText(slow.join(' ')) }, 'Copy slow words'), h('button', { class: 'btn sm', onClick: () => copyText([...new Set([...wrong, ...slow])].join(' ')) }, 'Copy practice words'));
-  if (ws.length) { root.append(h('div', { class: 'card', style: 'margin-top:1rem' }, h('h3', {}, 'Words & error history'), tabs, panel, copyRow)); show('Words'); }
+  if (ws.length) { details.append(h('div', { class: 'card result-word-history' }, h('h3', {}, 'Words & error history'), tabs, panel, copyRow)); show('Words'); }
   if (hasMore) {
     const toggle = h('button', { class: 'btn', style: 'display:flex;margin:1rem auto 0', 'aria-expanded': 'false', 'aria-controls': 'result-more', onClick: () => {
       const opening = more.classList.contains('hidden');
@@ -109,10 +126,10 @@ export function renderResult(root, r, ctx = {}) {
       toggle.textContent = opening ? 'Show less' : 'Show more';
       toggle.setAttribute('aria-expanded', String(opening));
     } }, 'Show more');
-    root.append(toggle, more);
+    details.append(toggle, more);
   }
   const adSlot = h('a', { class: 'result-ad-slot', href: 'https://ap-creativestudio.vercel.app/', target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Visit AP Creative Studio — advertisement' },
     h('img', { src: 'assets/ap-creative-studio-recovered.jpg', alt: 'AP Creative Studio — Turn Your Ideas Into Impact. Portfolio websites, professional resumes, poster design and business websites.' }));
-  root.append(adSlot);
+  details.append(adSlot);
   return { savedBtn };
 }
