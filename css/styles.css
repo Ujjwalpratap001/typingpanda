@@ -3468,33 +3468,33 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
 
 
 /* ==========================================================================
-   PREMIUM EDITORIAL — default Typing Panda interface
+   EMBERLINE EDITORIAL — preserved original Typing Panda interface
    Deep slate navy, warm orange, editorial typography and quiet geometry.
    ========================================================================== */
 :root[data-ui-style="editorial"] {
-  --navy: #192230;
-  --blue: #FFCD00;
-  --lime: #FFCD00;
+  --navy: #17232F;
+  --blue: #FF7043;
+  --lime: #FF7043;
   --off: #F5F4EE;
   --white: #F5F4EE;
-  --bg: #192230;
-  --bg2: #202B3A;
-  --card: #273445;
-  --card-b: rgba(255,255,255,.09);
+  --bg: #17232F;
+  --bg2: #1C2936;
+  --card: #222F3D;
+  --card-b: rgba(255,255,255,.08);
   --text: #F5F4EE;
-  --sub: #AAB4C0;
-  --main: #FFCD00;
-  --main-ink: #192230;
-  --accent: #FFDA36;
+  --sub: #A4AFBA;
+  --main: #FF7043;
+  --main-ink: #17232F;
+  --accent: #FF835C;
   --err: #F18479;
-  --caret: #FFCD00;
+  --caret: #FF7043;
   --shadow: 0 18px 44px rgba(5,12,20,.18);
   --font-head: 'Manrope','Inter',system-ui,sans-serif;
   --font-body: 'Inter',system-ui,sans-serif;
   --font-mono: 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   --radius: 16px;
-  --grad-hero: linear-gradient(128deg,#202B3A 0%,#273445 58%,#2D3A4B 100%);
-  --grad-lime: linear-gradient(120deg,#FFCD00,#FFDA36);
+  --grad-hero: linear-gradient(128deg,#1C2936 0%,#22313F 58%,#263442 100%);
+  --grad-lime: linear-gradient(120deg,#FF7043,#FF835C);
 }
 :root[data-ui-style="editorial"][data-theme="light"] {
   --navy: #EAE9E2;
@@ -3537,6 +3537,38 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
   --shadow: 0 18px 44px rgba(3,14,25,.20);
   --grad-hero: linear-gradient(128deg,#17364D,#1D4662 65%,#23516C);
   --grad-lime: linear-gradient(120deg,#79BFFF,#A3D2FF);
+}
+
+/* Noir Luxe palette: same Editorial layout, graphite navy and golden yellow. */
+:root[data-ui-style="editorial"][data-ui-palette="graphite"]:not([data-theme="light"]):not([data-theme="electric"]) {
+  --navy: #192230;
+  --blue: #FFCD00;
+  --lime: #FFCD00;
+  --off: #F5F4EE;
+  --white: #F5F4EE;
+  --bg: #192230;
+  --bg2: #202B3A;
+  --card: #273445;
+  --card-b: rgba(255,255,255,.09);
+  --text: #F5F4EE;
+  --sub: #AAB4C0;
+  --main: #FFCD00;
+  --main-ink: #192230;
+  --accent: #FFDA36;
+  --err: #F18479;
+  --caret: #FFCD00;
+  --shadow: 0 18px 44px rgba(5,12,20,.18);
+  --grad-hero: linear-gradient(128deg,#202B3A 0%,#273445 58%,#2D3A4B 100%);
+  --grad-lime: linear-gradient(120deg,#FFCD00,#FFDA36);
+}
+:root[data-ui-style="editorial"][data-ui-palette="graphite"][data-theme="light"] {
+  --blue: #967400;
+  --lime: #967400;
+  --main: #967400;
+  --main-ink: #FFFFFF;
+  --accent: #B58B00;
+  --caret: #967400;
+  --grad-lime: linear-gradient(120deg,#967400,#B58B00);
 }
 :root[data-ui-style="editorial"] body {
   color: var(--text);
@@ -4281,7 +4313,7 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
   top: 0;
   z-index: 50;
   color: var(--text);
-  background: linear-gradient(112deg,#151E2A 0%,#192230 70%,#202B3A 100%);
+  background: linear-gradient(112deg,var(--bg) 0%,var(--bg) 70%,var(--bg2) 100%);
   border-bottom: 1px solid var(--card-b);
   box-shadow: none;
   -webkit-backdrop-filter: none;
@@ -4394,8 +4426,11 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
 :root[data-ui-style="classic"][data-theme="light"] .brand-wordmark { color: #14264B; }
 
 /* ===== Default Editorial palette finishing touches: graphite + golden yellow ===== */
-:root[data-ui-style="editorial"] .brand .brand-infinity {
+:root[data-ui-style="editorial"][data-ui-palette="graphite"] .brand .brand-infinity {
   filter: sepia(1) saturate(7) hue-rotate(2deg) brightness(1.08);
+}
+:root[data-ui-style="editorial"][data-ui-palette="ember"] .brand .brand-infinity {
+  filter: sepia(1) saturate(7) hue-rotate(330deg) brightness(1.08);
 }
 :root[data-ui-style="editorial"] .brand-wordmark:focus-visible,
 :root[data-ui-style="editorial"] .nav-utility-btn:focus-visible,
