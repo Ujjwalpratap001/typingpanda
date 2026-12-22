@@ -134,6 +134,7 @@ export function createTyping(opts) {
       timer = setInterval(tick, 50);
       opts.onStart && opts.onStart();
     }
+    opts.onActivity && opts.onActivity();
     const ev = { t: Math.round(now - startPerf), k, ch };
     const prevWi = engine.wi;
     const used = engine.apply(ev);
