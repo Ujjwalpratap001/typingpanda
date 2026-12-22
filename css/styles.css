@@ -4384,3 +4384,12 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
   .nav-sign-in { transition: none !important; }
   .nav-utility-btn.settings-link:hover .nav-icon svg { transform: none; }
 }
+
+.google-g svg { display: block; width: 17px; height: 17px; }
+:root[data-ui-style="pastel"] .brand-wordmark { color: #512D47; }
+:root[data-ui-style="classic"][data-theme="light"] .brand-wordmark { color: #14264B; }
+@media (max-width: 420px) {
+  :root[data-ui-style="editorial"] .nav-profile-trigger,
+  :root[data-ui-style="editorial"] .nav-profile-link { width: 30px; }
+  :root[data-ui-style="editorial"] .nav-profile-label { display: none; }
+}
