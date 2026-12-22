@@ -48,21 +48,28 @@ export function renderResult(root, r, ctx = {}) {
   const sub = h('p', { class: 'result-subtitle muted' }, `${fmtDate(r.createdAt)} · ${modeLabel(r)} · ${Number(r.duration).toFixed(1)}s · ${getWordset(r.wordset).lang}${r.quote ? ` · “${r.quote.author}”, ${r.quote.source}` : ''}${r.difficulty !== 'normal' ? ' · ' + r.difficulty : ''}`);
   root.append(hero, sub);
 
-  // Keep the first screen focused on the score and the next action. Supporting
-  // metrics, history and utilities stay available in one expandable section.
-  const details = h('section', { class: 'result-details hidden', id: 'result-details' });
-  const detailsToggle = h('button', { class: 'btn result-details-toggle', 'aria-expanded': 'false', 'aria-controls': 'result-details', onClick: () => {
-    const opening = details.classList.contains('hidden');
-    details.classList.toggle('hidden', !opening);
-    detailsToggle.textContent = opening ? 'Hide detailed analysis ↑' : 'View detailed analysis ↓';
-    detailsToggle.setAttribute('aria-expanded', String(opening));
-  } }, 'View detailed analysis ↓');
+  // Keep the full result analysis visible; users should not need another click
+  // to see the useful metrics, charts, word history, and result tools.
+  const details = h('section', { class: 'result-details', id: 'result-details' });
 
   if (best && !S.hideAverage) details.append(h('div', { class: 'card flat result-records' }, h('b', {}, 'Your records for this test: '),
     h('span', { class: 'muted' }, `best ${formatSpeed(best.wpm)} ${unitLabel()} · best accuracy ${best.acc.toFixed(1)}% · best consistency ${best.consistency.toFixed(1)}% · best burst ${formatSpeed(best.burst)}`)));
 
-  details.append(h('div', { class: 'result-detail-stats' },
-    [['Highest burst', formatSpeed(r.burst) + ' ' + unitLabel()], ['Characters typed', String(r.typedChars)], ['Correct / wrong / extra / missed', `${r.correctChars} / ${r.incorrectChars} / ${r.extraChars} / ${r.missedChars}`], ['Language', getWordset(r.wordset).name]].map(([label, value]) => h('div', { class: 'result-detail-stat' }, h('span', {}, label), h('b', {}, value)))));
+  details.append(
+    h('div', { class: 'result-section-heading' },
+      h('h3', {}, 'Performance breakdown'),
+      h('p', { class: 'muted' }, 'A closer look at how this typing session went.')),
+    h('div', { class: 'result-detail-stats' },
+      [
+        ['Highest burst', formatSpeed(r.burst) + ' ' + unitLabel()],
+        ['Words completed', String(r.wordsDone)],
+        ['Characters typed', String(r.typedChars)],
+        ['Correct / wrong / extra / missed', `${r.correctChars} / ${r.incorrectChars} / ${r.extraChars} / ${r.missedChars}`],
+        ['Correct / wrong keystrokes', `${r.correctKeys} / ${r.wrongKeys}`],
+        ['Language', getWordset(r.wordset).name]
+      ].map(([label, value]) => h('div', { class: 'result-detail-stat' }, h('span', {}, label), h('b', {}, value)))
+    )
+  );
 
   // Primary actions
   const bar = h('div', { class: 'result-actions result-primary-actions' });
@@ -72,7 +79,7 @@ export function renderResult(root, r, ctx = {}) {
   bar.append(
     ctx.onNext && h('button', { class: 'btn primary', onClick: ctx.onNext }, 'Next test'),
     ctx.onRepeat && h('button', { class: 'btn', onClick: ctx.onRepeat }, 'Repeat test'));
-  root.append(bar, detailsToggle, details);
+  root.append(bar, details);
 
   const tools = h('div', { class: 'result-actions result-tools' });
   tools.append(
@@ -88,7 +95,7 @@ export function renderResult(root, r, ctx = {}) {
   details.append(tools);
 
   // Additional analytics stay collapsed until the user asks to see more.
-  const more = h('div', { class: 'result-more hidden', id: 'result-more' });
+  const more = h('div', { class: 'result-more', id: 'result-more' });
   const hasMore = S.showCharts && r.labels && r.labels.length;
   if (hasMore) {
     const grid = h('div', { class: 'two', style: 'margin-top:1rem' });
@@ -120,13 +127,10 @@ export function renderResult(root, r, ctx = {}) {
     h('button', { class: 'btn sm', onClick: () => copyText(slow.join(' ')) }, 'Copy slow words'), h('button', { class: 'btn sm', onClick: () => copyText([...new Set([...wrong, ...slow])].join(' ')) }, 'Copy practice words'));
   if (ws.length) { details.append(h('div', { class: 'card result-word-history' }, h('h3', {}, 'Words & error history'), tabs, panel, copyRow)); show('Words'); }
   if (hasMore) {
-    const toggle = h('button', { class: 'btn', style: 'display:flex;margin:1rem auto 0', 'aria-expanded': 'false', 'aria-controls': 'result-more', onClick: () => {
-      const opening = more.classList.contains('hidden');
-      more.classList.toggle('hidden', !opening);
-      toggle.textContent = opening ? 'Show less' : 'Show more';
-      toggle.setAttribute('aria-expanded', String(opening));
-    } }, 'Show more');
-    details.append(toggle, more);
+    more.prepend(h('div', { class: 'result-section-heading' },
+      h('h3', {}, 'Performance trends'),
+      h('p', { class: 'muted' }, 'Speed, accuracy, and key-by-key consistency across the test.')));
+    details.append(more);
   }
   const adSlot = h('a', { class: 'result-ad-slot', href: 'https://ap-creativestudio.vercel.app/', target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Visit AP Creative Studio — advertisement' },
     h('img', { src: 'assets/ap-creative-studio-recovered.jpg', alt: 'AP Creative Studio — Turn Your Ideas Into Impact. Portfolio websites, professional resumes, poster design and business websites.' }));
