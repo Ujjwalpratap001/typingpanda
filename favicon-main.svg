@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Typing Panda infinity eyes icon">
   <defs>
-    <filter id="blue-glow" x="-30%" y="-30%" width="160%" height="160%">
+    <filter id="orange-glow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="2.5" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
@@ -9,7 +9,7 @@
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <rect width="100" height="100" rx="18" fill="#000"/>
+  <rect width="100" height="100" rx="18" fill="#17232F"/>
   <image x="3" y="36" width="94" height="28" preserveAspectRatio="xMidYMid meet" href="assets/typingpanda-real-eyes-v2.jpg?v=20261219-brand-v2"/>
   <path class="track" pathLength="1000" d="M50 50 C42 24 18 24 7 50 C18 76 42 76 50 50 C58 24 82 24 93 50 C82 76 58 76 50 50"/>
   <path class="glow" pathLength="1000" d="M50 50 C42 24 18 24 7 50 C18 76 42 76 50 50 C58 24 82 24 93 50 C82 76 58 76 50 50"/>
@@ -18,10 +18,10 @@
   <path class="core" pathLength="1000" d="M50 50 C42 24 18 24 7 50 C18 76 42 76 50 50 C58 24 82 24 93 50 C82 76 58 76 50 50"/>
   <style>
     path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
-    .track { stroke:#24324a; stroke-width:1.7; opacity:.95; }
-    .glow { stroke:#0878ff; stroke-width:10; opacity:.34; filter:url(#blue-glow); stroke-dasharray:155 845; animation:flow 2.8s linear infinite; }
-    .trail { stroke:#167dff; stroke-width:5; opacity:.82; filter:url(#blue-glow); stroke-dasharray:105 895; animation:flow 2.8s linear infinite; }
-    .taper { stroke:#80c3ff; stroke-width:2.8; opacity:.92; stroke-dasharray:58 942; animation:flow 2.8s linear infinite; }
+    .track { stroke:#344454; stroke-width:1.7; opacity:.95; }
+    .glow { stroke:#FF7043; stroke-width:10; opacity:.34; filter:url(#orange-glow); stroke-dasharray:155 845; animation:flow 2.8s linear infinite; }
+    .trail { stroke:#FF7043; stroke-width:5; opacity:.82; filter:url(#orange-glow); stroke-dasharray:105 895; animation:flow 2.8s linear infinite; }
+    .taper { stroke:#FFB092; stroke-width:2.8; opacity:.92; stroke-dasharray:58 942; animation:flow 2.8s linear infinite; }
     .core { stroke:#fff; stroke-width:1.7; filter:url(#white-core); stroke-dasharray:17 983; animation:flow 2.8s linear infinite; }
     @keyframes flow { from { stroke-dashoffset:0; } to { stroke-dashoffset:-1000; } }
     @media (prefers-reduced-motion: reduce) {
