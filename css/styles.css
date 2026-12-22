@@ -226,6 +226,23 @@ a { color: var(--main); text-underline-offset: 3px; }
 .opt.on { color: var(--main); background: rgba(198, 255, 0, .1); }
 [data-theme="light"] .opt.on { background: rgba(26, 77, 255, .1); }
 .focus-mode-active .config-bar, .focus-mode-active .test-controls, .focus-mode-active .tip, .focus-mode-active .keymap { opacity: 0; pointer-events: none; }
+
+/* Minimal typing view: only the words, completed-word count and progress remain visible. */
+body.typing-focus-active > .site-header,
+body.typing-focus-active > .site-footer,
+body.typing-focus-active .test-page .config-bar,
+body.typing-focus-active .test-page .test-controls,
+body.typing-focus-active .test-page .tip,
+body.typing-focus-active .test-page .caps-warn,
+body.typing-focus-active .test-page .quote-info,
+body.typing-focus-active .test-page .keymap,
+body.typing-focus-active .cookie-bar {
+  display: none !important;
+}
+body.typing-focus-active .test-page {
+  padding-top: clamp(1rem, 4vh, 2.5rem);
+  padding-bottom: 1rem;
+}
 .typing-wrap { width: min(var(--tw), 94vw); margin: 0 auto; }
 .live-row { display: flex; gap: 1.5rem; align-items: baseline; height: 3rem; font: 800 1.9rem var(--font-head); color: var(--main); }
 .live-row .lv small { display: block; font: 600 .65rem var(--font-body); color: var(--sub); line-height: 1; }
