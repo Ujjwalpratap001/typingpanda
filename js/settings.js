@@ -17,7 +17,7 @@ export const SCHEMA = [
   { key: 'minAcc', cat: 'behavior', label: 'Minimum accuracy %', desc: 'Test fails if your final accuracy is lower. 0 = off.', type: 'number', def: 0, min: 0, max: 100 },
   { key: 'minBurst', cat: 'behavior', label: 'Minimum burst WPM', desc: 'Test fails if any word is typed slower than this. 0 = off.', type: 'number', def: 0, min: 0, max: 400 },
   { key: 'britishEnglish', cat: 'behavior', label: 'British English', desc: 'Use British spellings for common words.', type: 'toggle', def: false },
-  { key: 'focusMode', cat: 'behavior', label: 'Focus mode', desc: 'Fade the interface away while you type.', type: 'toggle', def: true },
+  { key: 'focusMode', cat: 'behavior', label: 'Focus mode', desc: 'Hide navigation and extra controls while typing; show them again after a short pause.', type: 'toggle', def: true },
 
   { key: 'freedom', cat: 'input', label: 'Freedom mode', desc: 'Allow going back to correct words as well as incorrect ones.', type: 'toggle', def: false },
   { key: 'strictSpace', cat: 'input', label: 'Strict space', desc: 'Space is rejected (counts as an error) until the word is fully typed.', type: 'toggle', def: false },
