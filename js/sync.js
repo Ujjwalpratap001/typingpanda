@@ -16,6 +16,7 @@ export async function pullAndMerge() {
     if (blob) {
       const clean = {};
       for (const k of Object.keys(DEFAULTS)) if (blob.settings && k in blob.settings && typeof blob.settings[k] === typeof DEFAULTS[k]) clean[k] = blob.settings[k];
+      if (clean.visualStyle === 'classic') clean.visualStyle = 'editorial';
       setMany(clean);
       store.set('presets', blob.presets || []); store.set('savedTexts', blob.savedTexts || []);
       const learn = store.get('learn', {});
