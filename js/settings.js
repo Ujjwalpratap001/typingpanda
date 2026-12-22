@@ -60,7 +60,7 @@ export const SCHEMA = [
   { key: 'bgBlur', cat: 'appearance', label: 'Background blur', desc: '', type: 'range', def: 0, min: 0, max: 20, step: 1 },
   { key: 'reduceMotion', cat: 'appearance', label: 'Reduce motion', desc: 'Turn off animations (also follows your system setting).', type: 'toggle', def: false },
 
-  { key: 'visualStyle', cat: 'theme', label: 'Interface style', desc: 'Choose your interface style: Premium Editorial (navy and warm orange), Colorful Glassmorphism, Pastel Dream, or Classic Typing Panda.', type: 'select', def: 'editorial', options: sel(['editorial', 'Premium Editorial'], ['glass', 'Colorful Glassmorphism'], ['pastel', 'Pastel Dream (Pink & Lavender)'], ['classic', 'Classic Typing Panda']) },
+  { key: 'visualStyle', cat: 'theme', label: 'Interface style', desc: 'Choose your interface style: Noir Luxe (graphite and gold), Emberline Editorial (deep navy and warm orange), Colorful Glassmorphism, Pastel Dream, or Classic Typing Panda.', type: 'select', def: 'graphite', options: sel(['graphite', 'Noir Luxe (Graphite & Gold)'], ['editorial', 'Emberline Editorial (Navy & Warm Orange)'], ['glass', 'Colorful Glassmorphism'], ['pastel', 'Pastel Dream (Pink & Lavender)'], ['classic', 'Classic Typing Panda']) },
   { key: 'theme', cat: 'theme', label: 'Theme', desc: 'Panda Night (Deep Navy), Panda Light (Off White), Electric (Electric Blue), Auto follows your system, Random picks one per visit.', type: 'select', def: 'dark', options: sel(['dark', 'Panda Night'], ['light', 'Panda Light'], ['electric', 'Electric'], ['auto', 'Auto (system)'], ['random', 'Random'], ['custom', 'Custom colours']) },
   { key: 'cBg', cat: 'theme', label: 'Custom: background', desc: '', type: 'color', def: '#03195B' },
   { key: 'cText', cat: 'theme', label: 'Custom: text', desc: '', type: 'color', def: '#EAF3FF' },
@@ -83,12 +83,16 @@ const TEST_DEFAULTS = { mode: 'time', time: 30, words: 25, quoteLen: 'all', quot
 export const DEFAULTS = { ...TEST_DEFAULTS };
 for (const s of SCHEMA) if (!s.key.startsWith('_')) DEFAULTS[s.key] = s.def;
 
-export const settings = { ...DEFAULTS, ...store.get('settings', {}) };
-// The previous default was Classic. Move that legacy default to the new editorial look once;
-// users can still choose Classic explicitly from Settings → Interface style.
-if (settings.visualStyle === 'classic') {
-  settings.visualStyle = 'editorial';
-  store.set('settings', settings);
+const savedSettings = store.get('settings', {});
+export const settings = { ...DEFAULTS, ...savedSettings };
+// Move the previous default (and the former Editorial default) to Noir Luxe once.
+// Emberline Editorial remains available as a separate preset in Settings.
+if (!store.get('visual-style-migration-noir-luxe-v1', false)) {
+  if (settings.visualStyle === 'classic' || settings.visualStyle === 'editorial') {
+    settings.visualStyle = 'graphite';
+    store.set('settings', settings);
+  }
+  store.set('visual-style-migration-noir-luxe-v1', true);
 }
 const listeners = new Set();
 let syncHook = null;
@@ -133,7 +137,11 @@ export function resolveTheme() {
 export function applySettings() {
   const r = document.documentElement, s = settings;
   const theme = resolveTheme();
-  r.dataset.uiStyle = s.visualStyle || 'editorial';
+  const visualStyle = s.visualStyle || 'graphite';
+  r.dataset.uiStyle = visualStyle === 'graphite' || visualStyle === 'editorial' ? 'editorial' : visualStyle;
+  if (visualStyle === 'graphite') r.dataset.uiPalette = 'graphite';
+  else if (visualStyle === 'editorial') r.dataset.uiPalette = 'ember';
+  else delete r.dataset.uiPalette;
   r.dataset.theme = theme === 'custom' ? 'dark' : theme;
   const custom = ['--bg', '--text', '--sub', '--main', '--caret', '--err'];
   if (theme === 'custom') {
