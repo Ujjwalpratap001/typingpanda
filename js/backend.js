@@ -8,7 +8,7 @@ export { validUsername } from './username.js';
 
 const V = '10.14.1';
 const CDN = `https://www.gstatic.com/firebasejs/${V}/`;
-let A, F, auth, db;
+let A, F, auth, db, appInstance;
 const listeners = new Set();
 
 export const cloud = {
@@ -36,8 +36,8 @@ async function init() {
   if (!cloud.enabled) return;
   const [appM, authM, fsM] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
   A = authM; F = fsM;
-  const app = appM.initializeApp(firebaseConfig);
-  auth = A.getAuth(app); db = F.getFirestore(app);
+  appInstance = appM.initializeApp(firebaseConfig);
+  auth = A.getAuth(appInstance); db = F.getFirestore(appInstance);
   await new Promise(res => {
     let first = true;
     A.onAuthStateChanged(auth, async u => {
@@ -196,12 +196,12 @@ cloud.errText = e => {
 };
 
 // ---------------- profile ----------------
-async function setPublicProfileVisibility(uid, visible) {
+async function setPublicProfileVisibility(uid, { publicProfile, public: isPublic }) {
   for (const collectionName of ['results', 'leaderboardEntries']) {
     const q = await F.getDocs(F.query(F.collection(db, collectionName), F.where('userId', '==', uid)));
     for (let i = 0; i < q.docs.length; i += 400) {
       const batch = F.writeBatch(db);
-      q.docs.slice(i, i + 400).forEach(d => batch.update(d.ref, { publicProfile: visible }));
+      q.docs.slice(i, i + 400).forEach(d => batch.update(d.ref, { publicProfile, public: isPublic }));
       await batch.commit();
     }
   }
@@ -209,19 +209,20 @@ async function setPublicProfileVisibility(uid, visible) {
 cloud.updateProfile = async ({ displayName, bio, social, keyboard, publicProfile, showActivity, leaderboardOptOut }) => {
   const uid = needUser();
   const main = clean({ displayName, publicProfile, showActivity, leaderboardOptOut });
-  const wasPublic = cloud.profile?.publicProfile !== false;
-  const willBePublic = publicProfile !== false;
+  const current = cloud.profile || {};
+  const wasPublicProfile = current.publicProfile !== false;
+  const willBePublicProfile = publicProfile === undefined ? wasPublicProfile : publicProfile !== false;
+  const wasLeaderboardPublic = current.leaderboardOptOut !== true;
+  const willBeLeaderboardPublic = leaderboardOptOut === undefined ? wasLeaderboardPublic : leaderboardOptOut !== true;
 
-  // Hide data first, then switch the profile flag. When enabling visibility,
-  // switch the profile first and reveal the records afterwards.
-  if (wasPublic && !willBePublic) {
-    await setPublicProfileVisibility(uid, false);
-    await F.updateDoc(F.doc(db, 'users', uid), main);
-  } else if (!wasPublic && willBePublic) {
-    await F.updateDoc(F.doc(db, 'users', uid), main);
-    await setPublicProfileVisibility(uid, true);
-  } else {
-    await F.updateDoc(F.doc(db, 'users', uid), main);
+  // Update the source-of-truth first so public reads are denied immediately
+  // when a user hides their profile or opts out of the leaderboard.
+  await F.updateDoc(F.doc(db, 'users', uid), main);
+  if (wasPublicProfile !== willBePublicProfile || wasLeaderboardPublic !== willBeLeaderboardPublic) {
+    await setPublicProfileVisibility(uid, {
+      publicProfile: willBePublicProfile,
+      public: willBeLeaderboardPublic
+    });
   }
 
   await F.setDoc(F.doc(db, 'profileDetails', uid), clean({ bio: (bio || '').slice(0, 300), social: social || {}, keyboard: (keyboard || '').slice(0, 80) }), { merge: true });
@@ -284,7 +285,7 @@ cloud.searchUsers = async prefix => {
 cloud.saveResult = async r => {
   const uid = needUser();
   if (!cloud.profile) throw new Error('Finish creating your profile before saving results.');
-  const { events, words, opts, charStats, ...rest } = r;
+  const { events, words, opts, charStats, localOwnerUid, ...rest } = r;
   const createdAt = Number(r.createdAt) || Date.now();
   const periods = leaderboardPeriodKeys(createdAt);
   const isPublic = !cloud.profile.leaderboardOptOut;
@@ -424,10 +425,27 @@ cloud.refreshLeaderboardEntries = async () => {
   }
   return { resultsScanned: resultDocs.length, entriesSynced: desired.size };
 };
-cloud.getResults = async (n = 500) => {
+cloud.getResults = async (n = Infinity) => {
   const uid = needUser();
-  const q = await F.getDocs(F.query(F.collection(db, 'results'), F.where('userId', '==', uid), F.orderBy('createdAt', 'desc'), F.limit(n)));
-  return q.docs.map(fromDoc);
+  const cap = n === Infinity ? Infinity : Math.max(0, Number(n) || 0);
+  if (cap === 0) return [];
+  const collection = F.collection(db, 'results');
+  const results = [];
+  let cursor = null;
+  while (results.length < cap) {
+    const pageSize = Math.min(500, cap - results.length);
+    const constraints = [
+      F.where('userId', '==', uid),
+      F.orderBy('createdAt', 'desc'),
+      ...(cursor ? [F.startAfter(cursor)] : []),
+      F.limit(pageSize)
+    ];
+    const page = await F.getDocs(F.query(collection, ...constraints));
+    results.push(...page.docs.map(fromDoc));
+    if (page.docs.length < pageSize) break;
+    cursor = page.docs[page.docs.length - 1];
+  }
+  return results;
 };
 cloud.getResultEvents = async id => { need(); const d = await F.getDoc(F.doc(db, 'resultEvents', id)); return d.exists() ? JSON.parse(d.data().data) : null; };
 cloud.deleteResult = async id => {
@@ -495,9 +513,64 @@ cloud.getLeaderboard = async ({ period, mode, value, language, difficulty = 'any
     const old = bestByUser.get(entry.userId);
     if (!old || isBetterLeaderboardResult(entry, old)) bestByUser.set(entry.userId, entry);
   }
-  return [...bestByUser.values()]
+  const top = [...bestByUser.values()]
     .sort((a, b) => b.wpm - a.wpm || b.accuracy - a.accuracy || b.createdAt - a.createdAt)
     .slice(0, limit);
+  return attachLeaderboardAvatars(top);
+};
+
+async function attachLeaderboardAvatars(rows) {
+  const ids = [...new Set(rows.map(row => row.userId).filter(Boolean))];
+  const avatars = new Map();
+  for (let i = 0; i < ids.length; i += 30) {
+    const chunk = ids.slice(i, i + 30);
+    try {
+      const snap = await F.getDocs(F.query(
+        F.collection(db, 'profileDetails'),
+        F.where(F.documentId(), 'in', chunk)
+      ));
+      snap.docs.forEach(doc => avatars.set(doc.id, doc.data().avatar || null));
+    } catch (error) {
+      console.warn('Leaderboard avatars could not be loaded', error);
+    }
+  }
+  return rows.map(row => ({ ...row, avatar: avatars.get(row.userId) || null }));
+}
+
+cloud.backfillActivityStats = async () => {
+  needUser();
+  const functionsModule = await import(CDN + 'firebase-functions.js');
+  const functions = functionsModule.getFunctions(appInstance);
+  const rebuild = functionsModule.httpsCallable(functions, 'backfillMyActivityStats');
+  return (await rebuild()).data;
+};
+
+cloud.getActivityLeaderboard = async ({ period = 'alltime', category = 'active', limit = 100 } = {}) => {
+  need();
+  // A signed-in viewer can ask the callable to backfill their own older
+  // sessions. Public viewers can still read the already-built public boards.
+  if (cloud.user) await cloud.backfillActivityStats();
+  const typed = category === 'typed';
+  const collectionName = period === 'daily' ? 'leaderboardDailyStats' : 'leaderboardStats';
+  const filters = [
+    F.where('public', '==', true),
+    F.where('publicProfile', '==', true)
+  ];
+  if (period === 'daily') filters.push(F.where('dayKey', '==', leaderboardPeriodKeys(Date.now()).dayKey));
+  const order = typed
+    ? [['wordsTyped', 'desc'], ['charactersTyped', 'desc'], ['keystrokes', 'desc'], ['activeSessions', 'desc'], ['userId', 'asc']]
+    : [['activeSeconds', 'desc'], ['activeDays', 'desc'], ['activeSessions', 'desc'], ['userId', 'asc']];
+  const sort = order.map(([field, direction]) => F.orderBy(field, direction));
+  const snap = await F.getDocs(F.query(
+    F.collection(db, collectionName),
+    ...filters,
+    ...sort,
+    F.limit(Math.max(1, Math.min(500, Number(limit) || 100)))
+  ));
+  const rows = snap.docs
+    .map(d => ({ ...d.data(), id: d.data().userId || d.id }))
+    .filter(row => Number(row.activeSessions) > 0);
+  return attachLeaderboardAvatars(rows);
 };
 
 // ---------------- friends ----------------
@@ -522,23 +595,75 @@ cloud.sendFriendRequest = async username => {
   const target = await cloud.getPublicProfile(username);
   if (!target) throw new Error('No user with that username.');
   if (target.uid === uid) throw new Error("You can't add yourself.");
-  const ref = F.doc(db, 'friends', pair(uid, target.uid));
-  const ex = await F.getDoc(ref);
-  if (ex.exists()) { const s = ex.data().status; throw new Error(s === 'accepted' ? 'Already friends.' : s === 'pending' ? 'A request already exists.' : 'This connection is not available.'); }
-  await F.setDoc(ref, { users: [uid, target.uid].sort(), senderId: uid, receiverId: target.uid, status: 'pending', createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() });
-  try { await notifyUser(target.uid, { type: 'friend-request', title: 'New friend request', message: `${cloud.profile.username} wants to be your friend.`, link: '/friends' }); } catch { /* not critical */ }
+  const users = [uid, target.uid].sort();
+  const ref = F.doc(db, 'friends', users.join('_'));
+
+  // A transaction closes the check-then-write race, including simultaneous
+  // requests from both sides of the same pair.
+  await F.runTransaction(db, async tx => {
+    const existing = await tx.get(ref);
+    if (existing.exists()) {
+      const data = existing.data();
+      if (data.status === 'accepted') throw new Error('Already friends.');
+      if (data.status === 'pending' && data.senderId === uid) throw new Error('A request is already pending.');
+      if (data.status === 'pending') throw new Error('You already have an incoming request. Accept it from Requests.');
+      throw new Error('This connection is not available.');
+    }
+    tx.set(ref, {
+      users, senderId: uid, receiverId: target.uid, status: 'pending',
+      createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp()
+    });
+  });
+
+  try { await notifyUser(target.uid, { type: 'friend-request', title: 'New friend request', message: `${cloud.profile.username} wants to be your friend.`, link: '/friends' }); } catch { /* optional */ }
 };
 cloud.respondFriend = async (id, accept) => {
-  const uid = needUser(); const ref = F.doc(db, 'friends', id);
-  if (!accept) return F.deleteDoc(ref);
-  const s = await F.getDoc(ref); await F.updateDoc(ref, { status: 'accepted', updatedAt: F.serverTimestamp() });
-  try { await notifyUser(s.data().senderId, { type: 'friend-accepted', title: 'Friend request accepted', message: `${cloud.profile.username} accepted your request.`, link: '/friends' }); } catch { /* ignore */ }
+  const uid = needUser();
+  const ref = F.doc(db, 'friends', id);
+  const request = await F.runTransaction(db, async tx => {
+    const snap = await tx.get(ref);
+    if (!snap.exists()) throw new Error('This friend request no longer exists.');
+    const data = snap.data();
+    if (data.status !== 'pending' || !data.users?.includes(uid)) throw new Error('This friend request is no longer available.');
+    if (accept) {
+      if (data.receiverId !== uid) throw new Error('Only the recipient can accept this request.');
+      tx.update(ref, { status: 'accepted', updatedAt: F.serverTimestamp() });
+    } else {
+      tx.delete(ref);
+    }
+    return data;
+  });
+  if (accept) {
+    try { await notifyUser(request.senderId, { type: 'friend-accepted', title: 'Friend request accepted', message: `${cloud.profile.username} accepted your request.`, link: '/friends' }); } catch { /* optional */ }
+  }
 };
-cloud.removeConnection = async id => { needUser(); await F.deleteDoc(F.doc(db, 'friends', id)); };
+cloud.removeConnection = async id => {
+  const uid = needUser();
+  const ref = F.doc(db, 'friends', id);
+  const snap = await F.getDoc(ref);
+  if (!snap.exists()) return;
+  const data = snap.data();
+  if (!data.users?.includes(uid) || (data.status === 'blocked' && data.blockerId !== uid)) {
+    throw new Error('You cannot remove this connection.');
+  }
+  await F.deleteDoc(ref);
+};
 cloud.block = async otherUid => {
-  const uid = needUser(); const ref = F.doc(db, 'friends', pair(uid, otherUid));
-  try { await F.deleteDoc(ref); } catch { /* may not exist */ }
-  await F.setDoc(ref, { users: [uid, otherUid].sort(), blockerId: uid, status: 'blocked', createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() });
+  const uid = needUser();
+  if (!otherUid || otherUid === uid) throw new Error('Choose another user to block.');
+  const users = [uid, otherUid].sort();
+  const ref = F.doc(db, 'friends', users.join('_'));
+  await F.runTransaction(db, async tx => {
+    const snap = await tx.get(ref);
+    if (snap.exists() && snap.data().status === 'blocked' && snap.data().blockerId !== uid) {
+      throw new Error('This user has already blocked you.');
+    }
+    if (snap.exists()) {
+      tx.update(ref, { status: 'blocked', blockerId: uid, updatedAt: F.serverTimestamp() });
+    } else {
+      tx.set(ref, { users, blockerId: uid, status: 'blocked', createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() });
+    }
+  });
 };
 
 // ---------------- notifications ----------------
@@ -576,7 +701,7 @@ cloud.platformStats = async () => {
 // ---------------- account data ----------------
 cloud.exportAll = async () => {
   const uid = needUser();
-  return { profile: cloud.profile && { ...cloud.profile, createdAt: ms(cloud.profile.createdAt) }, details: cloud.details, settings: await cloud.loadBlob(), results: await cloud.getResults(2000), friends: await cloud.getFriends() };
+  return { profile: cloud.profile && { ...cloud.profile, createdAt: ms(cloud.profile.createdAt) }, details: cloud.details, settings: await cloud.loadBlob(), results: await cloud.getResults(), friends: await cloud.getFriends() };
 };
 cloud.deleteAccount = async () => {
   const uid = needUser();

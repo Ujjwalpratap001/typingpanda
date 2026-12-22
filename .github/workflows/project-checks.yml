@@ -23,7 +23,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
-          find js -name '*.js' -print0 | while IFS= read -r -d '' file; do
+          find js functions -name '*.js' -print0 | while IFS= read -r -d '' file; do
             node --experimental-default-type=module --check "$file"
           done
       - name: Run unit tests
@@ -32,6 +32,7 @@ jobs:
           node --experimental-default-type=module tests/username.test.mjs
           node --experimental-default-type=module tests/leaderboard.test.mjs
           node --experimental-default-type=module tests/result-validation.test.mjs
+          node --experimental-default-type=module tests/leaderboard-stats.test.mjs
       - name: Deploy to Firebase Hosting
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: FirebaseExtended/action-hosting-deploy@v0
@@ -39,3 +40,16 @@ jobs:
           firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA }}"
           projectId: typing-panda
           channelId: live
+
+      - name: Deploy Firestore rules, indexes, and Cloud Functions
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA repository secret."
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npx --yes firebase-tools@latest deploy --only firestore:rules,firestore:indexes,functions --project typing-panda --non-interactive

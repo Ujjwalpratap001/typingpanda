@@ -9,6 +9,11 @@ service cloud.firestore {
       return existsAfter(/databases/$(database)/documents/usernames/$(name))
         && getAfter(/databases/$(database)/documents/usernames/$(name)).data.uid == request.auth.uid;
     }
+    function publicAccount(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.publicProfile == true
+        && get(/databases/$(database)/documents/users/$(uid)).data.leaderboardOptOut != true;
+    }
 
     // ---- public profile basics (no email, no private details) ----
     match /users/{uid} {
@@ -79,7 +84,7 @@ service cloud.firestore {
 
     // ---- results ----
     match /results/{id} {
-      allow read: if owner(resource.data.userId) || (resource.data.public == true && resource.data.publicProfile == true);
+      allow read: if owner(resource.data.userId) || (resource.data.public == true && resource.data.publicProfile == true && publicAccount(resource.data.userId));
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.username == me().username
@@ -104,10 +109,310 @@ service cloud.firestore {
         && (request.resource.data.validationStatus != 'valid' || (request.resource.data.duration >= 5 && request.resource.data.flags.size() == 0 && request.resource.data.funbox == 'none' && request.resource.data.mode in ['time','words','quote']))
         && (request.resource.data.validationStatus != 'valid' || request.resource.data.publicProfile == me().publicProfile);
       allow update: if owner(resource.data.userId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags','personalBest','publicProfile','dayKey','weekKey','modeValueKey'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags','personalBest','publicProfile','public','dayKey','weekKey','modeValueKey'])
         && (!('publicProfile' in request.resource.data) || (request.resource.data.publicProfile is bool && (request.resource.data.publicProfile == false || request.resource.data.publicProfile == me().publicProfile)))
-        && (!('dayKey' in request.resource.data) || (request.resource.data.dayKey is string && request.resource.data.dayKey.matches('^\\d{4}-\\d{2}-\\d{2}$')))
-        && (!('weekKey' in request.resource.data) || (request.resource.data.weekKey is string && request.resource.data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+        && (!('public' in request.resource.data) || (request.resource.data.public is bool && request.resource.data.public == !me().leaderboardOptOut))
+        && (!('dayKey' in request.resource.data) || (request.resource.data.dayKey is string && request.resource.data.dayKey.matches('^\\d{4}-\\d{2}-\\d{2}
+      allow delete: if owner(resource.data.userId);
+    }
+    match /resultEvents/{id} {
+      allow read: if owner(resource.data.userId);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId','data'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 600000
+        && existsAfter(/databases/$(database)/documents/results/$(id))
+        && getAfter(/databases/$(database)/documents/results/$(id)).data.userId == request.auth.uid;
+      allow delete: if owner(resource.data.userId);
+      allow update: if false;
+    }
+
+    // ---- per-user best-result leaderboard index ----
+    function leaderboardEntryMatchesResult(entryId) {
+      let resultPath = /databases/$(database)/documents/results/$(request.resource.data.resultId);
+      return request.resource.data.keys().hasOnly([
+          'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
+          'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.resultId is string
+        && existsAfter(resultPath)
+        && getAfter(resultPath).data.userId == request.auth.uid
+        && getAfter(resultPath).data.validationStatus == 'valid'
+        && getAfter(resultPath).data.wpm == request.resource.data.wpm
+        && getAfter(resultPath).data.accuracy == request.resource.data.accuracy
+        && getAfter(resultPath).data.mode == request.resource.data.mode
+        && getAfter(resultPath).data.modeValue == request.resource.data.modeValue
+        && getAfter(resultPath).data.modeValueKey == request.resource.data.modeValueKey
+        && request.resource.data.modeValueKey is string
+        && getAfter(resultPath).data.language == request.resource.data.language
+        && getAfter(resultPath).data.difficulty == request.resource.data.difficulty
+        && getAfter(resultPath).data.public == request.resource.data.public
+        && getAfter(resultPath).data.publicProfile == request.resource.data.publicProfile
+        && request.resource.data.publicProfile == me().publicProfile
+        && request.resource.data.wpm is number && request.resource.data.wpm >= 0 && request.resource.data.wpm <= 350
+        && request.resource.data.accuracy is number && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 100
+        && request.resource.data.createdAt is number
+        && request.resource.data.mode in ['time','words','quote']
+        && request.resource.data.language is string
+        && request.resource.data.difficulty in ['normal','expert','master']
+        && request.resource.data.validationStatus == 'valid'
+        && request.resource.data.public is bool
+        && request.resource.data.publicProfile is bool
+        && request.resource.data.period in ['alltime','daily','weekly']
+        && request.resource.data.periodKey is string
+        && entryId == request.resource.data.period + '~' + request.resource.data.periodKey + '~' + request.resource.data.mode + '~' + request.resource.data.modeValueKey + '~' + request.resource.data.language + '~' + request.resource.data.difficulty + '~' + request.auth.uid
+        && ((request.resource.data.period == 'alltime' && request.resource.data.periodKey == 'all')
+          || (request.resource.data.period == 'daily' && getAfter(resultPath).data.dayKey == request.resource.data.periodKey)
+          || (request.resource.data.period == 'weekly' && getAfter(resultPath).data.weekKey == request.resource.data.periodKey));
+    }
+    match /leaderboardEntries/{entryId} {
+      allow read: if owner(resource.data.userId) || (resource.data.validationStatus == 'valid' && resource.data.public == true && resource.data.publicProfile == true && publicAccount(resource.data.userId));
+      allow create: if signedIn() && leaderboardEntryMatchesResult(entryId);
+      allow update: if owner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicProfile','public'])
+            && request.resource.data.publicProfile is bool && request.resource.data.public is bool
+            && (request.resource.data.publicProfile == false || request.resource.data.publicProfile == me().publicProfile)
+            && request.resource.data.public == !me().leaderboardOptOut)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
+            'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
+          ]) && leaderboardEntryMatchesResult(entryId))
+        );
+      allow delete: if owner(resource.data.userId);
+    }
+
+    // ---- private per-user data ----
+    match /userSettings/{uid} {
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['blob','updatedAt'])
+        && request.resource.data.blob is string
+        && request.resource.data.blob.size() < 400000;
+      allow delete: if owner(uid);
+    }
+
+    // ---- friends: one document per pair, id = sortedUid1_sortedUid2 ----
+    match /friends/{pairId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['users','senderId','receiverId','blockerId','status','createdAt','updatedAt'])
+        && request.resource.data.users is list
+        && request.resource.data.users.size() == 2
+        && request.resource.data.users[0] is string
+        && request.resource.data.users[1] is string
+        && request.resource.data.users[0] != request.resource.data.users[1]
+        && request.resource.data.users[0] < request.resource.data.users[1]
+        && request.auth.uid in request.resource.data.users
+        && pairId == request.resource.data.users[0] + '_' + request.resource.data.users[1]
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          (request.resource.data.status == 'pending'
+            && request.resource.data.senderId == request.auth.uid
+            && request.resource.data.receiverId is string
+            && request.resource.data.receiverId in request.resource.data.users
+            && request.resource.data.receiverId != request.auth.uid
+            && !('blockerId' in request.resource.data))
+          ||
+          (request.resource.data.status == 'blocked'
+            && request.resource.data.blockerId == request.auth.uid
+            && !('senderId' in request.resource.data)
+            && !('receiverId' in request.resource.data))
+        );
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.users
+        && request.resource.data.users == resource.data.users
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','blockerId','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (
+          (resource.data.status == 'pending'
+            && resource.data.receiverId == request.auth.uid
+            && request.resource.data.status == 'accepted'
+            && !('blockerId' in request.resource.data))
+          ||
+          (resource.data.status != 'blocked'
+            && request.resource.data.status == 'blocked'
+            && request.resource.data.blockerId == request.auth.uid)
+        );
+      allow delete: if signedIn()
+        && request.auth.uid in resource.data.users
+        && (resource.data.status != 'blocked' || resource.data.blockerId == request.auth.uid);
+    }
+
+    // ---- server-maintained activity leaderboards (clients are read-only) ----
+    match /leaderboardStats/{uid} {
+      allow read: if owner(uid)
+        || (resource.data.userId == uid && resource.data.public == true
+          && resource.data.publicProfile == true && publicAccount(uid));
+      allow write: if false;
+    }
+    match /leaderboardDailyStats/{entryId} {
+      allow read: if owner(resource.data.userId)
+        || (resource.data.public == true && resource.data.publicProfile == true
+          && publicAccount(resource.data.userId));
+      allow write: if false;
+    }
+    match /leaderboardProcessedSessions/{resultId} {
+      allow read, write: if false;
+    }
+    match /activityBackfillState/{uid} {
+      allow read, write: if false;
+    }
+
+    // ---- notifications ----
+    match /notifications/{id} {
+      allow read: if owner(resource.data.userId);
+      allow create: if signedIn() && request.resource.data.fromId == request.auth.uid && request.resource.data.userId != request.auth.uid
+        && request.resource.data.type in ['friend-request','friend-accepted'] && request.resource.data.isRead == false;
+      allow update: if owner(resource.data.userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow delete: if owner(resource.data.userId);
+    }
+
+    // ---- quotes ----
+    match /quotes/{id} { allow read: if resource.data.approvalStatus == 'approved'; allow write: if false; }   // moderators add via the Firebase console
+    match /quoteSubmissions/{id} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.approvalStatus == 'pending'
+        && request.resource.data.text.size() >= 20 && request.resource.data.text.size() <= 600;
+      allow read, update, delete: if false;
+    }
+    match /quoteRatings/{id} {
+      allow create, update: if signedIn() && id == request.resource.data.quoteId + '_' + request.auth.uid && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating in [1,2,3,4,5];
+      allow read: if owner(resource.data.userId);
+    }
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.kind in ['quote','user'] && request.resource.data.reason.size() <= 500;
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
+)))
+        && (!('weekKey' in request.resource.data) || (request.resource.data.weekKey is string && request.resource.data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}
+      allow delete: if owner(resource.data.userId);
+    }
+    match /resultEvents/{id} {
+      allow read: if owner(resource.data.userId);
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.data.size() < 600000;
+      allow delete: if owner(resource.data.userId);
+      allow update: if false;
+    }
+
+    // ---- per-user best-result leaderboard index ----
+    function leaderboardEntryMatchesResult(entryId) {
+      let resultPath = /databases/$(database)/documents/results/$(request.resource.data.resultId);
+      return request.resource.data.keys().hasOnly([
+          'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
+          'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.resultId is string
+        && existsAfter(resultPath)
+        && getAfter(resultPath).data.userId == request.auth.uid
+        && getAfter(resultPath).data.validationStatus == 'valid'
+        && getAfter(resultPath).data.wpm == request.resource.data.wpm
+        && getAfter(resultPath).data.accuracy == request.resource.data.accuracy
+        && getAfter(resultPath).data.mode == request.resource.data.mode
+        && getAfter(resultPath).data.modeValue == request.resource.data.modeValue
+        && getAfter(resultPath).data.modeValueKey == request.resource.data.modeValueKey
+        && request.resource.data.modeValueKey is string
+        && getAfter(resultPath).data.language == request.resource.data.language
+        && getAfter(resultPath).data.difficulty == request.resource.data.difficulty
+        && getAfter(resultPath).data.public == request.resource.data.public
+        && getAfter(resultPath).data.publicProfile == request.resource.data.publicProfile
+        && request.resource.data.publicProfile == me().publicProfile
+        && request.resource.data.wpm is number && request.resource.data.wpm >= 0 && request.resource.data.wpm <= 350
+        && request.resource.data.accuracy is number && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 100
+        && request.resource.data.createdAt is number
+        && request.resource.data.mode in ['time','words','quote']
+        && request.resource.data.language is string
+        && request.resource.data.difficulty in ['normal','expert','master']
+        && request.resource.data.validationStatus == 'valid'
+        && request.resource.data.public is bool
+        && request.resource.data.publicProfile is bool
+        && request.resource.data.period in ['alltime','daily','weekly']
+        && request.resource.data.periodKey is string
+        && entryId == request.resource.data.period + '~' + request.resource.data.periodKey + '~' + request.resource.data.mode + '~' + request.resource.data.modeValueKey + '~' + request.resource.data.language + '~' + request.resource.data.difficulty + '~' + request.auth.uid
+        && ((request.resource.data.period == 'alltime' && request.resource.data.periodKey == 'all')
+          || (request.resource.data.period == 'daily' && getAfter(resultPath).data.dayKey == request.resource.data.periodKey)
+          || (request.resource.data.period == 'weekly' && getAfter(resultPath).data.weekKey == request.resource.data.periodKey));
+    }
+    match /leaderboardEntries/{entryId} {
+      allow read: if owner(resource.data.userId) || (resource.data.validationStatus == 'valid' && resource.data.public == true && resource.data.publicProfile == true);
+      allow create: if signedIn() && leaderboardEntryMatchesResult(entryId);
+      allow update: if owner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicProfile']) && request.resource.data.publicProfile is bool && (request.resource.data.publicProfile == false || request.resource.data.publicProfile == me().publicProfile))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'userId','username','resultId','wpm','accuracy','createdAt','mode','modeValue','modeValueKey','language',
+            'difficulty','punctuation','numbers','validationStatus','public','publicProfile','period','periodKey'
+          ]) && leaderboardEntryMatchesResult(entryId))
+        );
+      allow delete: if owner(resource.data.userId);
+    }
+
+    // ---- private per-user data ----
+    match /userSettings/{uid} {
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['blob','updatedAt'])
+        && request.resource.data.blob is string
+        && request.resource.data.blob.size() < 400000;
+      allow delete: if owner(uid);
+    }
+
+    // ---- friends: one document per pair, id = sortedUid1_sortedUid2 ----
+    match /friends/{pairId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if signedIn() && request.auth.uid in request.resource.data.users && request.resource.data.users.size() == 2
+        && request.resource.data.users[0] < request.resource.data.users[1]
+        && pairId == request.resource.data.users[0] + '_' + request.resource.data.users[1]
+        && ((request.resource.data.status == 'pending' && request.resource.data.senderId == request.auth.uid && request.resource.data.receiverId != request.auth.uid)
+            || (request.resource.data.status == 'blocked' && request.resource.data.blockerId == request.auth.uid));
+      allow update: if signedIn() && resource.data.status == 'pending' && resource.data.receiverId == request.auth.uid
+        && request.resource.data.status == 'accepted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']);
+      allow delete: if signedIn() && request.auth.uid in resource.data.users
+        && (resource.data.status != 'blocked' || resource.data.blockerId == request.auth.uid
+          || !exists(/databases/$(database)/documents/users/$(request.auth.uid)));
+    }
+
+    // ---- notifications ----
+    match /notifications/{id} {
+      allow read: if owner(resource.data.userId);
+      allow create: if signedIn() && request.resource.data.fromId == request.auth.uid && request.resource.data.userId != request.auth.uid
+        && request.resource.data.type in ['friend-request','friend-accepted'] && request.resource.data.isRead == false;
+      allow update: if owner(resource.data.userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow delete: if owner(resource.data.userId);
+    }
+
+    // ---- quotes ----
+    match /quotes/{id} { allow read: if resource.data.approvalStatus == 'approved'; allow write: if false; }   // moderators add via the Firebase console
+    match /quoteSubmissions/{id} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.approvalStatus == 'pending'
+        && request.resource.data.text.size() >= 20 && request.resource.data.text.size() <= 600;
+      allow read, update, delete: if false;
+    }
+    match /quoteRatings/{id} {
+      allow create, update: if signedIn() && id == request.resource.data.quoteId + '_' + request.auth.uid && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating in [1,2,3,4,5];
+      allow read: if owner(resource.data.userId);
+    }
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.kind in ['quote','user'] && request.resource.data.reason.size() <= 500;
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
+)));
       allow delete: if owner(resource.data.userId);
     }
     match /resultEvents/{id} {

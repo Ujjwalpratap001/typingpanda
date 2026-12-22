@@ -1,4 +1,11 @@
 {
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": {
+    "source": "functions"
+  },
   "hosting": {
     "public": ".",
     "ignore": [
@@ -10,7 +17,8 @@
       "README.md",
       "firestore.rules",
       "firestore.indexes.json",
-      "tests/**"
+      "tests/**",
+      "functions/**"
     ]
   }
 }

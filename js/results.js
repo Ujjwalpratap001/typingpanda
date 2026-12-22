@@ -18,7 +18,7 @@ export function buildResult(engine, test, startedAt, focusLoss) {
   const ws = getWordset(st.wordset);
   const createdAt = Date.now(), periods = leaderboardPeriodKeys(createdAt);
   const r = {
-    id: uid(), createdAt, dayKey: periods.dayKey, weekKey: periods.weekKey, startedAt, endedAt: startedAt + Math.round(engine.endT),
+    id: uid(), localOwnerUid: cloud.user?.uid || null, createdAt, dayKey: periods.dayKey, weekKey: periods.weekKey, startedAt, endedAt: startedAt + Math.round(engine.endT),
     mode: st.mode, modeValue: test.modeValue, language: ws.lang === 'Code' ? ws.id : 'english', wordset: ws.id,
     difficulty: st.difficulty, punctuation: !!st.punctuation, numbers: !!st.numbers, funbox: st.funbox,
     wpm: r1(s.wpm), rawWpm: r1(s.rawWpm), accuracy: r1(s.accuracy), consistency: r1(s.consistency), burst: r1(s.burst),
@@ -121,8 +121,54 @@ export async function flushPending() {
   }
 }
 
+export async function migrateLocalResultsToCloud() {
+  if (!cloud.user || !cloud.profile) return { migrated: 0, skipped: 0 };
+  const uid = cloud.user.uid;
+  const candidates = getLocalResults().filter(result => !result.localOwnerUid || result.localOwnerUid === uid);
+  const fingerprint = [
+    candidates.length,
+    candidates[0]?.id || '',
+    candidates[candidates.length - 1]?.id || ''
+  ].join(':');
+  const key = 'localResultsMigrated:' + uid;
+  if (store.get(key)?.fingerprint === fingerprint) return { migrated: 0, skipped: 0, alreadyDone: true };
+
+  let migrated = 0, failed = 0, skipped = 0;
+  for (const result of candidates) {
+    if (result.localOwnerUid && result.localOwnerUid !== uid) { skipped++; continue; }
+    try {
+      await cloud.saveResult(result);
+      migrated++;
+    } catch (error) {
+      failed++;
+      if (!isPermissionDenied(error)) addPending(result);
+      console.warn('A local typing result remains on this device until it can be synced:', result.id, error);
+    }
+  }
+  if (failed === 0) store.set(key, { fingerprint, at: Date.now(), migrated });
+  return { migrated, skipped, failed };
+}
+
 export async function loadAllResults() {
-  if (cloud.user) { try { return await cloud.getResults(1000); } catch (e) { toast('Could not load cloud results: ' + (e.message || e), 'err'); } }
+  if (cloud.user) {
+    try {
+      await migrateLocalResultsToCloud();
+      const cloudResults = await cloud.getResults();
+      const merged = new Map(cloudResults.map(result => [result.id, result]));
+      const uid = cloud.user.uid;
+      for (const local of getLocalResults()) {
+        if (local.localOwnerUid && local.localOwnerUid !== uid) continue;
+        const previous = merged.get(local.id);
+        merged.set(local.id, previous
+          ? { ...local, ...previous, events: previous.events || local.events, words: previous.words || local.words, wordStats: previous.wordStats || local.wordStats }
+          : local);
+      }
+      return [...merged.values()].sort((a, b) => b.createdAt - a.createdAt);
+    } catch (e) {
+      toast('Could not load cloud results: ' + (e.message || e), 'err');
+      return getLocalResults().filter(result => !result.localOwnerUid || result.localOwnerUid === cloud.user.uid);
+    }
+  }
   return getLocalResults();
 }
 

@@ -3,7 +3,7 @@ import { $, h, store, toast, debounce, modalState } from './util.js';
 import { settings, setSetting, applySettings, onSettings } from './settings.js';
 import { resolve, navigate } from './router.js?seo-copy-move-20261222';
 import { cloud } from './backend.js?leaderboard-fixes-20261219';
-import { levelInfo, flushPending } from './results.js';
+import { levelInfo, flushPending, migrateLocalResultsToCloud } from './results.js';
 import { getLocalNotifs, notifBus, seedWelcome } from './notify.js';
 import { pullAndMerge, stopSync } from './sync.js';
 import { openPalette } from './commands.js';
@@ -228,7 +228,9 @@ cloud.onChange(async () => {
     if (cloud.profile) {
       store.set('profileDone:' + cloud.user.uid, true);
       await pullAndMerge();
+      await migrateLocalResultsToCloud();
       cloud.refreshLeaderboardEntries().catch(e => console.warn('Leaderboard migration could not complete', e));
+      cloud.backfillActivityStats().catch(e => console.warn('Activity leaderboard backfill could not complete', e));
       flushPending();
       try { await cloud.loadApprovedQuotes(); } catch { /* optional */ }
       refreshUnread();
@@ -244,6 +246,8 @@ cloud.onChange(async () => {
   } else if (cloud.profile && !store.get('profileDone:' + cloud.user.uid)) {
     store.set('profileDone:' + cloud.user.uid, true);
     await pullAndMerge();
+    await migrateLocalResultsToCloud();
+    cloud.backfillActivityStats().catch(e => console.warn('Activity leaderboard backfill could not complete', e));
     flushPending();
   }
 });

@@ -40,7 +40,7 @@ No environment variables are used — everything is in `js/firebase-config.js` a
 `/#/` practice · `/#/learn` (`?lesson=home-1`) · `/#/leaderboards` (filters kept in the URL) · `/#/about` · `/#/settings` · `/#/login` · `/#/account` · `/#/account-settings` · `/#/profile` · `/#/profile/:username` · `/#/friends` · plus `terms-of-service.html`, `privacy-policy.html`, `security-policy.html`.
 
 ## Firestore collections
-`users` (public basics) · `profileDetails` (bio/social, readable only if profile is public) · `usernames` (uniqueness) · `results` · `resultEvents` (keystroke data for replay) · `userSettings` (settings, presets, saved texts, lesson progress) · `friends` (one doc per pair) · `notifications` · `quotes` · `quoteSubmissions` · `quoteRatings` · `reports`.
+`users` (public basics) · `profileDetails` (bio/social, readable only if profile is public) · `usernames` (uniqueness) · `results` · `resultEvents` (keystroke data for replay) · `leaderboardEntries` (speed bests) · `leaderboardStats` / `leaderboardDailyStats` (server-maintained activity totals) · `leaderboardProcessedSessions` / `activityBackfillState` (idempotency markers) · `userSettings` · `friends` · `notifications` · `quotes` · `quoteSubmissions` · `quoteRatings` · `reports`.
 
 ## Project layout
 ```
@@ -53,9 +53,10 @@ js/backend.js       Firebase wrapper (inactive until configured)     js/pages/* 
 
 Engine unit tests: `node tests/engine.test.mjs`.
 
-## Honest limitations
-- **No Cloud Functions.** Result validation is done in the browser *and* by Firestore Security Rules (speed/character plausibility, ownership, ranked-eligibility). Rules cannot catch every cheat; add a Cloud Function if you need stricter anti-cheat.
-- XP, level, streaks and achievements are **derived from stored results** (not stored counters), so there is no XP leaderboard. Daily/weekly boards read up to 500 recent results and rank them in the browser.
-- Not included: developer API keys, Cloud-Function based moderation, pause/resume, layoutfluid/polyglot/opposite-shift modes, code snippets with indentation (code wordsets are space-free tokens), and 17 of the 35 listed Funbox modes.
-- Personal-best and achievement notifications are created on the device; friend notifications come from Firestore.
-- Email verification is requested but not enforced.
+## Activity leaderboards and data integrity
+- **Most Active** ranks valid typing sessions by active typing time. Active time is estimated from consecutive recorded key events no more than 2 seconds apart; idle gaps are excluded and the total is capped by the test duration.
+- **Most Typed** ranks valid sessions by accumulated words, characters and keystrokes. Both activity boards offer daily and all-time views and are maintained by server-side Cloud Functions. Client accounts cannot write aggregate leaderboard documents.
+- Cloud Functions backfill older eligible Firestore results once per account and process new sessions idempotently. Historical result documents remain the source of truth for the account activity heatmap.
+- Speed boards continue to show each user's best valid result for the selected test settings. XP, level, streaks and achievements remain derived from stored results.
+- Cloud Functions use Node.js 22. Deploying them requires a Firebase project on the **Blaze (pay-as-you-go) plan**, billing enabled, and a GitHub Actions secret named FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA with deployment permissions.
+- Result validation is enforced by client checks and Firestore Security Rules, but rules cannot catch every cheat. The active-time metric is a key-event heuristic, not perfect human-presence detection.
