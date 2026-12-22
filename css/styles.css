@@ -3356,6 +3356,21 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
   font-size: .82rem;
   line-height: 1.5;
 }
+.result-section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  margin: .25rem 0 -.15rem;
+}
+.result-section-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+}
+.result-section-heading p {
+  margin: 0;
+  font-size: .78rem;
+}
 .result-primary-actions {
   justify-content: center;
   margin: 1.25rem 0 .7rem;
@@ -3390,7 +3405,7 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
 }
 .result-detail-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .65rem;
 }
 .result-detail-stat {
