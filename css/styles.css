@@ -4060,3 +4060,44 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
     transform: translateY(-.35rem);
   }
 }
+
+
+/* ===== Typing Panda image wordmark ===== */
+.brand {
+  gap: 0;
+  align-items: center;
+  min-height: 42px;
+  border-radius: 7px;
+  text-decoration: none;
+  transition: opacity .16s ease, transform .16s ease;
+}
+.brand .brand-wordmark-image {
+  display: block;
+  width: auto;
+  height: 35px;
+  max-width: min(268px, 25vw);
+  object-fit: contain;
+  flex: 0 1 auto;
+  filter: none !important;
+  transition: opacity .16s ease, transform .16s ease;
+}
+.brand .brand-wordmark-dark { display: none; }
+:root[data-theme="light"] .brand .brand-wordmark-light { display: none; }
+:root[data-theme="light"] .brand .brand-wordmark-dark { display: block; }
+.brand:hover { opacity: .94; transform: scale(1.012); }
+.brand:focus-visible {
+  outline: 2px solid var(--main);
+  outline-offset: 5px;
+  border-radius: 7px;
+}
+@media (max-width: 640px) {
+  .brand { min-height: 32px; }
+  .brand .brand-wordmark-image {
+    height: 24px;
+    max-width: clamp(120px, 42vw, 174px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand, .brand .brand-wordmark-image { transition: none !important; }
+  .brand:hover { transform: none; }
+}
