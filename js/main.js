@@ -22,25 +22,146 @@ function renderHeader() {
   const hd = $('#header'), open = hd.classList.contains('nav-open');
   hd.innerHTML = '';
   const lv = levelInfo();
-  // Local welcome notifications are not meaningful as unread account activity for guests.
   const unread = cloud.user ? getLocalNotifs().filter(n => !n.isRead).length + cloudUnread : 0;
-  const link = (href, text, id) => h('a', { href: '#' + href, class: currentId === id ? 'active' : '', 'aria-current': currentId === id ? 'page' : null, onClick: () => hd.classList.remove('nav-open') }, text);
-  const menu = h('div', { style: 'position:relative' });
-  if (cloud.user) {
-    const btn = h('button', { class: 'icon-btn', 'aria-label': 'Account menu', 'aria-haspopup': 'true', style: 'width:auto;padding:0 .2rem', onClick: e => { e.stopPropagation(); toggle(); } }, h('img', { class: 'avatar', src: (cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }));
-    menu.append(btn);
-    const toggle = () => {
-      const ex = menu.querySelector('.popover'); if (ex) return ex.remove();
-      const p = h('div', { class: 'popover' }, h('div', { class: 'who' }, cloud.profile ? '@' + cloud.profile.username : cloud.user.email),
-        h('a', { href: '#/account' }, 'Account'), h('a', { href: '#/friends' }, 'Friends'), h('a', { href: cloud.profile ? '#/profile/' + cloud.profile.username : '#/profile' }, 'Public profile'), h('a', { href: '#/account-settings' }, 'Account settings'),
-        h('button', { onClick: () => cloud.signOut().then(() => { stopSync(); toast('Signed out'); navigate('/'); }) }, 'Sign out'));
-      menu.append(p);
-      setTimeout(() => document.addEventListener('click', function f(ev) { if (!menu.contains(ev.target) || ev.target.closest('a,button')) { p.remove(); document.removeEventListener('click', f); } }), 0);
+  const icon = (name, extra = '') => {
+    const paths = {
+      keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h.01M12 13h.01M16 13h.01M7 16h10"/>',
+      book: '<path d="M12 7v14"/><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H12v17H5.5A2.5 2.5 0 0 0 3 23z"/><path d="M21 6.5A2.5 2.5 0 0 0 18.5 4H12v17h6.5a2.5 2.5 0 0 1 2.5 2z"/>',
+      trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      chevron: '<path d="m7 10 5 5 5-5"/>',
+      settings: '<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.3a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9h-.3a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2v-.3a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.3a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+      moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
+      bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+      command: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7m-3.5-3.5h7"/>',
+      menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>'
     };
-  } else menu.append(h('a', { href: '#/login', class: 'btn primary sm', style: 'display:flex;align-items:center;gap:.55rem' }, h('img', { class: 'avatar', src: DEFAULT_AVATAR, alt: 'Guest profile', style: 'width:28px;height:28px;object-fit:cover' }), 'Login'));
+    return h('span', { class: 'nav-icon ' + extra, 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || '') + '</svg>' });
+  };
+  const link = (href, label, id, glyph) => h('a', {
+    href: '#' + href,
+    class: 'nav-link' + (currentId === id ? ' active' : ''),
+    'aria-current': currentId === id ? 'page' : null,
+    onClick: () => hd.classList.remove('nav-open')
+  }, icon(glyph), h('span', {}, label));
+  const nav = h('nav', { class: 'nav-links', 'aria-label': 'Main navigation' },
+    link('/', 'Practice', 'practice', 'keyboard'),
+    link('/learn', 'Learn', 'learn', 'book'),
+    link('/leaderboards', 'Leaderboard', 'leaderboards', 'trophy'),
+    link('/about', 'About', 'about', 'info'));
+  const controls = h('div', { class: 'nav-end' });
+
+  if (cloud.user && cloud.profile) {
+    controls.append(h('span', { class: 'nav-level', title: `${lv.xp} XP — ${lv.pct}% to next level` }, 'Lv ' + lv.level));
+  }
+
+  // The account menu stays the single source of truth for profile and account actions.
+  const profile = h('div', { class: 'nav-profile-wrap' });
+  if (cloud.user) {
+    const profileButton = h('button', {
+      class: 'nav-profile-trigger',
+      type: 'button',
+      'aria-label': 'Profile and account menu',
+      'aria-haspopup': 'true',
+      'aria-expanded': 'false',
+      onClick: e => { e.stopPropagation(); toggleProfile(); }
+    }, h('img', { class: 'avatar nav-avatar', src: (cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: '', style: 'object-fit:cover' }),
+      h('span', { class: 'nav-profile-label' }, 'Profile'), icon('chevron', 'nav-chevron'));
+    profile.append(profileButton);
+    const toggleProfile = () => {
+      const existing = profile.querySelector('.popover');
+      if (existing) { existing.remove(); profileButton.setAttribute('aria-expanded', 'false'); return; }
+      const pop = h('div', { class: 'popover nav-profile-popover' },
+        h('div', { class: 'who' }, cloud.profile ? '@' + cloud.profile.username : cloud.user.email),
+        h('a', { href: '#/account' }, 'Account overview'),
+        h('a', { href: '#/profile' + (cloud.profile ? '/' + cloud.profile.username : '') }, 'Public profile'),
+        h('a', { href: '#/friends' }, 'Friends'),
+        h('a', { href: '#/account-settings' }, 'Account settings'),
+        !settings.hideNotif && h('button', { type: 'button', onClick: () => { pop.remove(); M.notificationsModal(refreshUnread); } }, 'Notifications'),
+        h('button', { type: 'button', onClick: () => cloud.signOut().then(() => { stopSync(); toast('Signed out'); navigate('/'); }) }, 'Sign out'));
+      profile.append(pop);
+      profileButton.setAttribute('aria-expanded', 'true');
+      setTimeout(() => document.addEventListener('click', function closeProfile(ev) {
+        if (!profile.contains(ev.target) || ev.target.closest('a,button')) {
+          pop.remove(); profileButton.setAttribute('aria-expanded', 'false');
+          document.removeEventListener('click', closeProfile);
+        }
+      }), 0);
+    };
+  } else {
+    profile.append(h('a', { href: '#/profile', class: 'nav-profile-link', title: 'Public profiles' }, icon('user'), h('span', { class: 'nav-profile-label' }, 'Profile')));
+  }
+  controls.append(profile, h('span', { class: 'nav-divider', 'aria-hidden': 'true' }));
+
+  const isLight = document.documentElement.dataset.theme === 'light';
+  const themeToggle = h('button', {
+    class: 'nav-utility-btn theme-toggle',
+    type: 'button',
+    'data-tooltip': isLight ? 'Switch to dark theme' : 'Switch to light theme',
+    'aria-label': isLight ? 'Switch to dark theme' : 'Switch to light theme',
+    title: isLight ? 'Switch to dark theme' : 'Switch to light theme',
+    onClick: () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      setSetting('theme', next);
+      renderHeader();
+    }
+  }, icon(isLight ? 'moon' : 'sun'));
+  const settingsLink = h('a', {
+    href: '#/settings',
+    class: 'nav-utility-btn settings-link',
+    'data-tooltip': 'Settings',
+    'aria-label': 'Settings',
+    title: 'Settings'
+  }, icon('settings'));
+  controls.append(themeToggle, settingsLink);
+
+  const commandButton = h('button', {
+    class: 'nav-utility-btn command-button',
+    type: 'button',
+    'data-tooltip': 'Command palette (Ctrl+K)',
+    'aria-label': 'Command palette (Ctrl+K)',
+    title: 'Command palette (Ctrl+K)',
+    onClick: openPalette
+  }, icon('command'));
+  const notificationButton = !settings.hideNotif && h('button', {
+    class: 'nav-utility-btn notification-button',
+    type: 'button',
+    'data-tooltip': unread ? `Notifications, ${unread} unread` : 'Notifications',
+    'aria-label': unread ? `Notifications, ${unread} unread` : 'Notifications',
+    title: unread ? `Notifications, ${unread} unread` : 'Notifications',
+    onClick: () => M.notificationsModal(refreshUnread)
+  }, icon('bell'), unread > 0 && h('span', { class: 'badge' }, unread > 9 ? '9+' : unread));
+  controls.append(commandButton, notificationButton);
+
+  if (!cloud.user) {
+    controls.append(h('a', {
+      href: '#/login',
+      class: 'btn primary sm nav-sign-in',
+      'aria-label': 'Sign in with Google',
+      title: 'Sign in'
+    }, h('span', { class: 'google-g', 'aria-hidden': 'true' }, 'G'), h('span', { class: 'nav-sign-in-label' }, 'Sign In')));
+  }
+
+  const mobileToggle = h('button', {
+    class: 'nav-utility-btn menu-toggle',
+    type: 'button',
+    'aria-label': 'Toggle navigation menu',
+    'aria-expanded': String(open),
+    title: 'Menu',
+    onClick: () => {
+      hd.classList.toggle('nav-open');
+      mobileToggle.setAttribute('aria-expanded', String(hd.classList.contains('nav-open')));
+    }
+  }, icon('menu'));
+
   hd.append(h('div', { class: 'wrap nav' },
     h('a', {
-      href: '#/', class: 'brand', 'aria-label': 'Typing Panda — Practice', title: 'Open Practice session',
+      href: '#/',
+      class: 'brand-wordmark',
+      'aria-label': 'Typing Panda — Practice',
+      title: 'Go to Practice',
       onClick: e => {
         hd.classList.remove('nav-open');
         if (currentId === 'practice') {
@@ -49,17 +170,8 @@ function renderHeader() {
           window.scrollTo({ top: 0, behavior: settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
       }
-    },
-      h('img', { src: 'assets/typingpanda-wordmark-editorial-light.svg?v=20261222-logo', alt: 'Typing Panda', class: 'brand-wordmark-image brand-wordmark-light', draggable: 'false' }),
-      h('img', { src: 'assets/typingpanda-wordmark-editorial-dark.svg?v=20261222-logo', alt: '', class: 'brand-wordmark-image brand-wordmark-dark', draggable: 'false' })),
-    h('nav', { class: 'nav-links', 'aria-label': 'Main' }, link('/', 'Practice', 'practice'), link('/learn', 'Learn', 'learn'), link('/leaderboards', 'Leaderboards', 'leaderboards'), link('/about', 'About', 'about')),
-    h('div', { class: 'nav-end' },
-      cloud.user && cloud.profile && h('a', { href: '#/account', class: 'lvl', style: 'text-decoration:none', title: `${lv.xp} XP — ${lv.pct}% to next level` }, 'Lv ' + lv.level),
-      h('button', { class: 'icon-btn', 'aria-label': 'Command palette (Ctrl+K)', title: 'Commands (Ctrl+K)', onClick: openPalette }, '⌘'),
-      h('a', { href: '#/settings', class: 'icon-btn', 'aria-label': 'Settings', title: 'Settings' }, '⚙'),
-      !settings.hideNotif && h('button', { class: 'icon-btn', 'aria-label': `Notifications, ${unread} unread`, onClick: () => M.notificationsModal(refreshUnread) }, '🔔', unread > 0 && h('span', { class: 'badge' }, unread > 9 ? '9+' : unread)),
-      menu,
-      h('button', { class: 'icon-btn menu-toggle', 'aria-label': 'Toggle menu', onClick: () => hd.classList.toggle('nav-open') }, '☰'))));
+    }, 'TYPINGPANDA'),
+    nav, controls, mobileToggle));
   if (open) hd.classList.add('nav-open');
 }
 
