@@ -18,6 +18,22 @@ export function render(root) {
   const stage = h('div');
   root.append(wrap); wrap.append(cfg, stage);
   let typing = null, test = null, snapshot = null, showingResult = false, capsEl = null, soundBtn = null;
+  let focusIdleTimer = 0;
+
+  function clearTypingFocus() {
+    clearTimeout(focusIdleTimer);
+    focusIdleTimer = 0;
+    wrap.classList.remove('focus-mode-active');
+    document.body.classList.remove('typing-focus-active');
+  }
+
+  function showTypingFocus() {
+    if (!settings.focusMode) return;
+    wrap.classList.add('focus-mode-active');
+    document.body.classList.add('typing-focus-active');
+    clearTimeout(focusIdleTimer);
+    focusIdleTimer = setTimeout(clearTypingFocus, 1800);
+  }
 
   function buildConfig() {
     cfg.innerHTML = '';
@@ -118,7 +134,7 @@ export function render(root) {
   }
   function newTest(repeat) {
     if (typing) { typing.destroy(); typing = null; }
-    showingResult = false; wrap.classList.remove('focus-mode-active'); cfg.style.display = '';
+    showingResult = false; clearTypingFocus(); cfg.style.display = '';
     stage.innerHTML = '';
     stage.classList.remove('result-stage');
     if (repeat && snapshot) test = { ...snapshot, words: snapshot.words.slice() };
@@ -135,7 +151,8 @@ export function render(root) {
     typing = createTyping({
       mount, test, moreWords: test.limitMs ? (settings.mode === 'custom' ? () => test.base : moreWords) : null,
       onTarget: km ? km.highlight : null,
-      onStart: () => { if (settings.focusMode) wrap.classList.add('focus-mode-active'); },
+      onStart: showTypingFocus,
+      onActivity: showTypingFocus,
       onTick: l => live.tick(l),
       onFinish: (eng, info) => finish(eng, info)
     });
@@ -152,7 +169,7 @@ export function render(root) {
   }
 
   async function finish(eng, info) {
-    wrap.classList.remove('focus-mode-active');
+    clearTypingFocus();
     if (!eng.summary) return;
     const r = buildResult(eng, test, info.startedAt, info.focusLoss);
     if (!r.failed && settings.minWpm > 0 && r.wpm < settings.minWpm) r.failed = 'minWpm';
@@ -173,14 +190,27 @@ export function render(root) {
     if (showingResult) { if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') newTest(false); return; }
     if (typing && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== typing.input && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) typing.focus();
   }
-  const onMove = () => wrap.classList.remove('focus-mode-active');
   document.addEventListener('keydown', onKey);
   document.addEventListener('keyup', onKey);
-  wrap.addEventListener('mousemove', onMove);
   const onRestart = () => newTest(false);
   document.addEventListener('panda:restart', onRestart);
-  const off = onSettings(k => { if (NON_TEST.has(k)) { if (k === 'soundOn' && soundBtn) { soundBtn.textContent = settings.soundOn ? '🔊 sound on' : '🔇 sound off'; soundBtn.setAttribute('aria-pressed', String(!!settings.soundOn)); soundBtn.setAttribute('aria-label', settings.soundOn ? 'Turn sound off' : 'Turn sound on'); } return; } buildConfig(); if (!showingResult || k === '*' || k === 'mode') newTest(false); });
+  const off = onSettings(k => {
+    if (NON_TEST.has(k)) {
+      if (k === 'focusMode') {
+        if (settings.focusMode && typing && typing.engine.started && !typing.engine.ended) showTypingFocus();
+        else clearTypingFocus();
+      }
+      if (k === 'soundOn' && soundBtn) {
+        soundBtn.textContent = settings.soundOn ? '🔊 sound on' : '🔇 sound off';
+        soundBtn.setAttribute('aria-pressed', String(!!settings.soundOn));
+        soundBtn.setAttribute('aria-label', settings.soundOn ? 'Turn sound off' : 'Turn sound on');
+      }
+      return;
+    }
+    buildConfig();
+    if (!showingResult || k === '*' || k === 'mode') newTest(false);
+  });
   buildConfig(); newTest(false);
 
-  return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); document.removeEventListener('panda:restart', onRestart); off(); typing && typing.destroy(); };
+  return () => { clearTypingFocus(); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); document.removeEventListener('panda:restart', onRestart); off(); typing && typing.destroy(); };
 }
