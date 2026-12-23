@@ -279,7 +279,6 @@ cloud.onChange(async () => {
       await pullAndMerge();
       await migrateLocalResultsToCloud();
       cloud.refreshLeaderboardEntries().catch(e => console.warn('Leaderboard migration could not complete', e));
-      cloud.backfillActivityStats().catch(e => console.warn('Activity leaderboard backfill could not complete', e));
       flushPending();
       try { await cloud.loadApprovedQuotes(); } catch { /* optional */ }
       refreshUnread();
@@ -296,7 +295,6 @@ cloud.onChange(async () => {
     store.set('profileDone:' + cloud.user.uid, true);
     await pullAndMerge();
     await migrateLocalResultsToCloud();
-    cloud.backfillActivityStats().catch(e => console.warn('Activity leaderboard backfill could not complete', e));
     flushPending();
   }
 });
