@@ -59,6 +59,8 @@ function renderHeader() {
 
   // The account menu stays the single source of truth for profile and account actions.
   const profile = h('div', { class: 'nav-profile-wrap' });
+  let profilePopover = null;
+  let closeProfileMenu = null;
   if (cloud.user) {
     const profileButton = h('button', {
       class: 'nav-profile-trigger',
@@ -71,24 +73,71 @@ function renderHeader() {
       h('span', { class: 'nav-profile-label' }, 'Profile'), icon('chevron', 'nav-chevron'));
     profile.append(profileButton);
     const toggleProfile = () => {
-      const existing = profile.querySelector('.popover');
-      if (existing) { existing.remove(); profileButton.setAttribute('aria-expanded', 'false'); return; }
+      if (profilePopover) { closeProfileMenu && closeProfileMenu(); return; }
       const pop = h('div', { class: 'popover nav-profile-popover' },
         h('div', { class: 'who' }, cloud.profile ? '@' + cloud.profile.username : cloud.user.email),
         h('a', { href: '#/account' }, 'Account overview'),
         h('a', { href: '#/profile' + (cloud.profile ? '/' + cloud.profile.username : '') }, 'Public profile'),
         h('a', { href: '#/friends' }, 'Friends'),
         h('a', { href: '#/account-settings' }, 'Account settings'),
-        !settings.hideNotif && h('button', { type: 'button', onClick: () => { pop.remove(); M.notificationsModal(refreshUnread); } }, 'Notifications'),
-        h('button', { type: 'button', onClick: () => cloud.signOut().then(() => { stopSync(); toast('Signed out'); navigate('/'); }) }, 'Sign out'));
-      profile.append(pop);
+        !settings.hideNotif && h('button', { type: 'button', onClick: () => { closeProfileMenu && closeProfileMenu(); M.notificationsModal(refreshUnread); } }, 'Notifications'),
+        h('button', { type: 'button', onClick: () => { closeProfileMenu && closeProfileMenu(); cloud.signOut().then(() => { stopSync(); toast('Signed out'); navigate('/'); }); } }, 'Sign out'));
+      profilePopover = pop;
+      document.body.append(pop);
       profileButton.setAttribute('aria-expanded', 'true');
-      setTimeout(() => document.addEventListener('click', function closeProfile(ev) {
-        if (!profile.contains(ev.target) || ev.target.closest('a,button')) {
-          pop.remove(); profileButton.setAttribute('aria-expanded', 'false');
-          document.removeEventListener('click', closeProfile);
-        }
-      }), 0);
+
+      const positionProfileMenu = () => {
+        if (!pop.isConnected) return;
+        const rect = profileButton.getBoundingClientRect();
+        const gutter = 12;
+        const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const width = Math.min(260, Math.max(1, viewportWidth - gutter * 2));
+        const maxHeight = Math.max(1, viewportHeight - gutter * 2);
+
+        pop.style.position = 'fixed';
+        pop.style.width = width + 'px';
+        pop.style.minWidth = '0';
+        pop.style.maxWidth = 'calc(100vw - 24px)';
+        pop.style.maxHeight = maxHeight + 'px';
+        pop.style.overflowY = 'auto';
+        pop.style.overscrollBehavior = 'contain';
+        pop.style.zIndex = '1000';
+
+        const menuHeight = Math.min(pop.scrollHeight, maxHeight);
+        const left = Math.max(gutter, Math.min(rect.right - width, viewportWidth - width - gutter));
+        let top = rect.bottom + 8;
+        if (top + menuHeight > viewportHeight - gutter) top = rect.top - menuHeight - 8;
+        top = Math.max(gutter, Math.min(top, viewportHeight - menuHeight - gutter));
+
+        pop.style.left = left + 'px';
+        pop.style.right = 'auto';
+        pop.style.top = top + 'px';
+      };
+
+      positionProfileMenu();
+      window.addEventListener('resize', positionProfileMenu, { passive: true });
+      window.addEventListener('scroll', positionProfileMenu, true);
+
+      const dismiss = () => {
+        if (!pop.isConnected) return;
+        pop.remove();
+        if (profilePopover === pop) profilePopover = null;
+        profileButton.setAttribute('aria-expanded', 'false');
+        window.removeEventListener('resize', positionProfileMenu);
+        window.removeEventListener('scroll', positionProfileMenu, true);
+        if (closeProfileClick) document.removeEventListener('click', closeProfileClick);
+        if (closeProfileMenu === dismiss) closeProfileMenu = null;
+      };
+      closeProfileMenu = dismiss;
+
+      const closeProfileClick = ev => {
+        const target = ev.target;
+        if ((!profile.contains(target) && !pop.contains(target)) || target.closest?.('a,button')) dismiss();
+      };
+      setTimeout(() => {
+        if (pop.isConnected) document.addEventListener('click', closeProfileClick);
+      }, 0);
     };
   } else {
     profile.append(h('a', { href: '#/profile', class: 'nav-profile-link', title: 'Public profiles' }, icon('user'), h('span', { class: 'nav-profile-label' }, 'Profile')));
