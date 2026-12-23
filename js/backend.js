@@ -3,7 +3,7 @@
 import { firebaseConfig } from './firebase-config.js';
 import { store } from './util.js';
 import { cleanUsername, normalizeUsername, validUsername } from './username.js';
-import { leaderboardPeriodKeys, leaderboardScope, leaderboardEntryId, isBetterLeaderboardResult } from './leaderboard.js';
+import { leaderboardScope, leaderboardEntryId, isBetterLeaderboardResult } from './leaderboard.js';
 export { validUsername } from './username.js';
 
 const V = '10.14.1';
@@ -537,41 +537,8 @@ async function attachLeaderboardAvatars(rows) {
   return rows.map(row => ({ ...row, avatar: avatars.get(row.userId) || null }));
 }
 
-cloud.backfillActivityStats = async () => {
-  needUser();
-  const functionsModule = await import(CDN + 'firebase-functions.js');
-  const functions = functionsModule.getFunctions(appInstance);
-  const rebuild = functionsModule.httpsCallable(functions, 'backfillMyActivityStats');
-  return (await rebuild()).data;
-};
-
-cloud.getActivityLeaderboard = async ({ period = 'alltime', category = 'active', limit = 100 } = {}) => {
-  need();
-  // A signed-in viewer can ask the callable to backfill their own older
-  // sessions. Public viewers can still read the already-built public boards.
-  if (cloud.user) await cloud.backfillActivityStats();
-  const typed = category === 'typed';
-  const collectionName = period === 'daily' ? 'leaderboardDailyStats' : 'leaderboardStats';
-  const filters = [
-    F.where('public', '==', true),
-    F.where('publicProfile', '==', true)
-  ];
-  if (period === 'daily') filters.push(F.where('dayKey', '==', leaderboardPeriodKeys(Date.now()).dayKey));
-  const order = typed
-    ? [['wordsTyped', 'desc'], ['charactersTyped', 'desc'], ['keystrokes', 'desc'], ['activeSessions', 'desc'], ['userId', 'asc']]
-    : [['activeSeconds', 'desc'], ['activeDays', 'desc'], ['activeSessions', 'desc'], ['userId', 'asc']];
-  const sort = order.map(([field, direction]) => F.orderBy(field, direction));
-  const snap = await F.getDocs(F.query(
-    F.collection(db, collectionName),
-    ...filters,
-    ...sort,
-    F.limit(Math.max(1, Math.min(500, Number(limit) || 100)))
-  ));
-  const rows = snap.docs
-    .map(d => ({ ...d.data(), id: d.data().userId || d.id }))
-    .filter(row => Number(row.activeSessions) > 0);
-  return attachLeaderboardAvatars(rows);
-};
+// Activity community rankings are paused on the Firebase Spark plan. Their Cloud Functions
+// implementation remains in /functions for projects that intentionally enable Blaze billing.
 
 // ---------------- friends ----------------
 const pair = (a, b) => [a, b].sort().join('_');

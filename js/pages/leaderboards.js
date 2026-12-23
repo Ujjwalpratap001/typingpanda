@@ -32,7 +32,8 @@ export async function render(root, params, query) {
   root.append(h('section', { class: 'band band-hero', style: 'padding:2.4rem 0' },
     h('div', { class: 'wrap' },
       h('h1', {}, 'Leaderboards'),
-      h('p', {}, 'Celebrate consistent practice, typing volume and verified speed.'))));
+      h('p', {}, 'Compete on verified typing speed.'),
+      h('p', { class: 'muted' }, 'Free Spark mode: activity community rankings are paused because they need Cloud Functions.'))));
   const wrap = h('div', { class: 'wrap pad' });
   root.append(wrap);
   if (!cloud.enabled) return wrap.append(notConfigured());
@@ -42,7 +43,7 @@ export async function render(root, params, query) {
   if (!cloud.enabled) return wrap.append(notConfigured());
 
   const f = {
-    category: ['active', 'typed', 'speed'].includes(query.category) ? query.category : 'active',
+    category: 'speed',
     period: query.period || 'alltime',
     mode: query.mode || 'time',
     value: query.value || '60',
@@ -97,7 +98,7 @@ export async function render(root, params, query) {
       ? [['alltime', 'All-time'], ['weekly', 'This week'], ['daily', 'Today']]
       : [['alltime', 'All-time'], ['daily', 'Today']];
     const controls = [
-      sel('category', [['active', 'Most Active'], ['typed', 'Most Typed'], ['speed', 'Speed']], 'Category'),
+      sel('category', [['speed', 'Speed']], 'Category'),
       sel('period', periodOptions, 'Period')
     ];
 
@@ -157,30 +158,22 @@ export async function render(root, params, query) {
     out.innerHTML = '';
     out.append(h('div', { class: 'spinner', role: 'status' }));
     try {
-      if (f.category === 'speed') {
-        rows = await cloud.getLeaderboard({
-          period: f.period,
-          mode: f.mode,
-          value: f.value,
-          language: f.language,
-          difficulty: f.difficulty,
-          friendsOnly: f.friends,
-          limit: 100
-        });
-      } else {
-        rows = await cloud.getActivityLeaderboard({
-          period: f.period === 'daily' ? 'daily' : 'alltime',
-          category: f.category,
-          limit: 100
-        });
-      }
+      rows = await cloud.getLeaderboard({
+        period: f.period,
+        mode: f.mode,
+        value: f.value,
+        language: f.language,
+        difficulty: f.difficulty,
+        friendsOnly: f.friends,
+        limit: 100
+      });
       draw();
     } catch (error) {
       out.innerHTML = '';
       out.append(h('div', { class: 'card empty' },
         h('h3', {}, 'Could not load the leaderboard'),
         h('p', {}, cloud.errText(error)),
-        h('p', { class: 'muted' }, 'Activity boards need the Firebase Functions and Firestore indexes from the latest main branch deployment.'),
+        h('p', { class: 'muted' }, 'Check your connection and Firestore permissions, then try again.'),
         h('button', { class: 'btn primary', onClick: load }, 'Try again')));
     }
   }
