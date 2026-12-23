@@ -8,10 +8,10 @@ const routes = [
   [/^\/about$/, () => import('./pages/about.js?v=seo-about-copy-20261222'), 'about'],
   [/^\/settings$/, () => import('./pages/settings-page.js'), 'settings'],
   [/^\/login$/, () => import('./pages/login.js?leaderboard-fixes-20261219'), 'login'],
-  [/^\/account$/, () => import('./pages/account.js?account-dashboard-20261220'), 'account'],
+  [/^\/account$/, () => import('./pages/account.js?activity-365d-20261223'), 'account'],
   [/^\/account-settings$/, () => import('./pages/account-settings.js'), 'account'],
-  [/^\/profile$/, () => import('./pages/profile.js'), 'profile'],
-  [/^\/profile\/([^/]+)$/, () => import('./pages/profile.js'), 'profile'],
+  [/^\/profile$/, () => import('./pages/profile.js?activity-365d-20261223'), 'profile'],
+  [/^\/profile\/([^/]+)$/, () => import('./pages/profile.js?activity-365d-20261223'), 'profile'],
   [/^\/friends$/, () => import('./pages/friends.js'), 'friends']
 ];
 

@@ -112,92 +112,100 @@ export async function render(root) {
   const ok = results.filter(r => !r.failed).slice().sort((a, b) => a.createdAt - b.createdAt);
 
   const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const cutoff = new Date(today);
+  cutoff.setDate(cutoff.getDate() - 364);
+  const cutoffKey = dayKey(cutoff);
+  const todayKey = dayKey(today);
+  const gridStart = new Date(cutoff);
+  gridStart.setDate(gridStart.getDate() - gridStart.getDay());
+  const dayOffset = date => Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
+    Date.UTC(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate())) / 86400000);
+  const maxOffset = dayOffset(today);
+  const weekCount = Math.floor(maxOffset / 7) + 1;
 
-  // Annual typing activity and monthly contribution breakdown, placed directly below Performance Overview.
+  // Rolling 365-day typing activity. The final visible cell is always today.
   if (ok.length) {
-    // GitHub-style annual contribution graph.
-    const availableYears = [...new Set([now.getFullYear(), ...Object.keys(st.days).map(k => Number(k.slice(0, 4)))])].sort((a, b) => b - a);
+    const activityDays = Object.entries(st.days).filter(([key]) => key >= cutoffKey && key <= todayKey);
+    const totalTests = activityDays.reduce((sum, [, value]) => sum + Number(value.tests || 0), 0);
+    const totalWords = activityDays.reduce((sum, [, value]) => sum + Number(value.words || 0), 0);
+    const activeDays = activityDays.filter(([, value]) => Number(value.tests || 0) > 0).length;
     const calendar = h('section', { class: 'card activity-calendar-card', style: 'margin-top:1rem' });
     const calendarHead = h('div', { class: 'activity-calendar-head' });
     const calendarSummary = h('div', { class: 'activity-calendar-summary' });
-    const yearSelect = h('select', { class: 'activity-year-select', 'aria-label': 'Select activity year' },
-      availableYears.map(y => h('option', { value: String(y) }, 'Year: ' + y)));
-    const graphWrap = h('div', { class: 'activity-graph-scroll', tabindex: '0', 'aria-label': 'Scrollable annual typing activity graph' });
+    const periodLabel = h('span', { class: 'activity-period-label' }, 'Last 365 days');
+    const graphWrap = h('div', { class: 'activity-graph-scroll', tabindex: '0', 'aria-label': 'Scrollable typing activity graph for the last 365 days' });
     const feed = h('div', { class: 'activity-feed' });
-    calendarHead.append(h('div', {}, h('h3', {}, 'Typing activity'), calendarSummary), yearSelect);
+    calendarSummary.textContent = totalTests.toLocaleString() + ' typing tests · ' + totalWords.toLocaleString() + ' words typed · ' + activeDays + ' active days';
+    calendarHead.append(
+      h('div', {}, h('h3', {}, 'Typing activity'), calendarSummary),
+      periodLabel
+    );
     calendar.append(calendarHead, graphWrap,
       h('div', { class: 'activity-legend' }, h('span', {}, 'Less'), ...[0,1,2,3,4].map(level => h('i', { class: level ? 'l' + level : '' })), h('span', {}, 'More')),
-      h('div', { class: 'activity-feed-heading' }, h('h3', {}, 'Contribution activity'), h('span', { class: 'muted' }, 'Monthly breakdown')),
+      h('div', { class: 'activity-feed-heading' }, h('h3', {}, 'Contribution activity'), h('span', { class: 'muted' }, 'Last 365 days · monthly breakdown')),
       feed);
     wrap.append(calendar);
 
-    function drawAnnualActivity(year) {
-      const startDate = new Date(year, 0, 1);
-      startDate.setDate(startDate.getDate() - startDate.getDay());
-      const endDate = new Date(year, 11, 31);
-      const weekCount = Math.floor((endDate - startDate) / 86400000 / 7) + 1;
-      const yearDays = Object.entries(st.days).filter(([key]) => key.startsWith(year + '-'));
-      const totalTests = yearDays.reduce((sum, [, value]) => sum + (value.tests || 0), 0);
-      const totalWords = yearDays.reduce((sum, [, value]) => sum + (value.words || 0), 0);
-      const activeDays = yearDays.filter(([, value]) => value.tests > 0).length;
-      calendarSummary.textContent = totalTests.toLocaleString() + ' typing tests · ' + totalWords.toLocaleString() + ' words typed · ' + activeDays + ' active days';
-      graphWrap.innerHTML = '';
-
-      const monthLabels = h('div', { class: 'activity-month-labels', style: 'grid-template-columns:repeat(' + weekCount + ', 13px)' });
-      for (let month = 0; month < 12; month++) {
-        const first = new Date(year, month, 1);
-        const week = Math.floor((first - startDate) / 86400000 / 7);
-        monthLabels.append(h('span', { style: 'grid-column:' + (week + 1) }, first.toLocaleDateString(undefined, { month: 'short' })));
-      }
-      const graphBody = h('div', { class: 'activity-graph-body' });
-      const weekdayLabels = h('div', { class: 'activity-weekday-labels' });
-      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach((day, index) => weekdayLabels.append(h('span', {}, [1,3,5].includes(index) ? day : '')));
-      const grid = h('div', { class: 'activity-year-grid', style: 'grid-template-columns:repeat(' + weekCount + ', 13px)' });
-      const todayKey = dayKey(now);
-      for (let offset = 0; offset < weekCount * 7; offset++) {
-        const date = new Date(startDate); date.setDate(startDate.getDate() + offset);
-        const key = dayKey(date), inYear = date.getFullYear() === year;
-        const entry = inYear ? (st.days[key] || {}) : {};
-        const tests = entry.tests || 0, words = entry.words || 0;
-        const count = tests;
-        const level = count ? Math.min(4, Math.ceil(count / 2)) : 0;
-        const week = Math.floor(offset / 7), weekday = date.getDay();
-        const cell = h('span', {
-          class: 'activity-year-cell' + (level ? ' l' + level : '') + (!inYear ? ' outside-year' : ''),
-          title: inYear ? (tests + ' typing tests · ' + words.toLocaleString() + ' words on ' + date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) : '',
-          'aria-label': inYear ? (tests + ' typing tests and ' + words + ' words on ' + key) : '',
-          style: 'grid-column:' + (week + 1) + ';grid-row:' + (weekday + 1) + ';--cell-index:' + offset
-        });
-        grid.append(cell);
-      }
-      graphBody.append(weekdayLabels, grid);
-      graphWrap.append(monthLabels, graphBody);
-
-      const monthRows = [];
-      for (let month = 11; month >= 0; month--) {
-        const prefix = year + '-' + String(month + 1).padStart(2, '0');
-        const entries = yearDays.filter(([key]) => key.startsWith(prefix));
-        const tests = entries.reduce((sum, [, value]) => sum + (value.tests || 0), 0);
-        const words = entries.reduce((sum, [, value]) => sum + (value.words || 0), 0);
-        const active = entries.filter(([, value]) => value.tests > 0).length;
-        const best = ok.filter(r => new Date(r.createdAt).getFullYear() === year && new Date(r.createdAt).getMonth() === month).reduce((max, r) => Math.max(max, r.wpm || 0), 0);
-        if (tests) monthRows.push({ month, tests, words, active, best });
-      }
-      feed.innerHTML = '';
-      if (!monthRows.length) feed.append(h('p', { class: 'muted activity-empty' }, 'No typing activity recorded for ' + year + ' yet. Complete a test and your activity will appear here.'));
-      monthRows.forEach(row => {
-        const label = new Date(year, row.month, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-        feed.append(h('article', { class: 'activity-feed-month' },
-          h('div', {}, h('strong', {}, label), h('small', {}, row.active + ' active days')),
-          h('div', { class: 'activity-feed-stats' },
-            h('span', {}, row.tests.toLocaleString() + ' tests'),
-            h('span', {}, row.words.toLocaleString() + ' words'),
-            h('span', {}, row.best ? 'Best ' + formatSpeed(row.best) : '—'))));
-      });
+    const monthLabels = h('div', { class: 'activity-month-labels', style: 'grid-template-columns:repeat(' + weekCount + ', 13px)' });
+    monthLabels.append(h('span', { style: 'grid-column:1' }, cutoff.toLocaleDateString(undefined, { month: 'short' })));
+    for (let monthStart = new Date(cutoff.getFullYear(), cutoff.getMonth() + 1, 1); monthStart <= today; monthStart.setMonth(monthStart.getMonth() + 1)) {
+      const week = Math.floor(dayOffset(monthStart) / 7);
+      monthLabels.append(h('span', { style: 'grid-column:' + (week + 1) }, monthStart.toLocaleDateString(undefined, { month: 'short' })));
     }
-    yearSelect.value = String(now.getFullYear());
-    yearSelect.addEventListener('change', () => drawAnnualActivity(Number(yearSelect.value)));
-    drawAnnualActivity(now.getFullYear());
+
+    const graphBody = h('div', { class: 'activity-graph-body' });
+    const weekdayLabels = h('div', { class: 'activity-weekday-labels' });
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach((day, index) => weekdayLabels.append(h('span', {}, [1,3,5].includes(index) ? day : '')));
+    const grid = h('div', { class: 'activity-year-grid', style: 'grid-template-columns:repeat(' + weekCount + ', 13px)' });
+    for (let offset = 0; offset <= maxOffset; offset++) {
+      const date = new Date(gridStart);
+      date.setDate(gridStart.getDate() + offset);
+      if (date < cutoff) continue;
+      const key = dayKey(date);
+      const entry = st.days[key] || {};
+      const tests = Number(entry.tests || 0), words = Number(entry.words || 0);
+      const level = tests ? Math.min(4, Math.ceil(tests / 2)) : 0;
+      const week = Math.floor(offset / 7), weekday = date.getDay();
+      const isToday = key === todayKey;
+      grid.append(h('span', {
+        class: 'activity-year-cell' + (level ? ' l' + level : '') + (isToday ? ' today' : ''),
+        title: (isToday ? 'Today · ' : '') + tests + ' typing tests · ' + words.toLocaleString() + ' words on ' + date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+        'aria-label': tests + ' typing tests and ' + words + ' words on ' + key + (isToday ? ', today' : ''),
+        style: 'grid-column:' + (week + 1) + ';grid-row:' + (weekday + 1) + ';--cell-index:' + offset
+      }));
+    }
+    graphBody.append(weekdayLabels, grid);
+    graphWrap.append(monthLabels, graphBody);
+
+    const firstMonth = new Date(cutoff.getFullYear(), cutoff.getMonth(), 1);
+    const monthRows = [];
+    for (let cursor = new Date(today.getFullYear(), today.getMonth(), 1); cursor >= firstMonth; cursor.setMonth(cursor.getMonth() - 1)) {
+      const prefix = cursor.getFullYear() + '-' + String(cursor.getMonth() + 1).padStart(2, '0');
+      const nextMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+      const nextMonthKey = dayKey(nextMonth);
+      const rangeStartKey = prefix === cutoffKey.slice(0, 7) ? cutoffKey : dayKey(cursor);
+      const entries = activityDays.filter(([key]) => key.startsWith(prefix) && key >= rangeStartKey && key <= todayKey);
+      const tests = entries.reduce((sum, [, value]) => sum + Number(value.tests || 0), 0);
+      const words = entries.reduce((sum, [, value]) => sum + Number(value.words || 0), 0);
+      const active = entries.filter(([, value]) => Number(value.tests || 0) > 0).length;
+      const best = ok.filter(result => {
+        const key = dayKey(new Date(result.createdAt));
+        return key >= rangeStartKey && key < nextMonthKey && key <= todayKey;
+      }).reduce((max, result) => Math.max(max, result.wpm || 0), 0);
+      if (tests) monthRows.push({ month: cursor.getMonth(), year: cursor.getFullYear(), tests, words, active, best });
+    }
+    feed.innerHTML = '';
+    if (!monthRows.length) feed.append(h('p', { class: 'muted activity-empty' }, 'No typing activity recorded in the last 365 days yet. Complete a test and your activity will appear here.'));
+    monthRows.forEach(row => {
+      const label = new Date(row.year, row.month, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      feed.append(h('article', { class: 'activity-feed-month' },
+        h('div', {}, h('strong', {}, label), h('small', {}, row.active + ' active days')),
+        h('div', { class: 'activity-feed-stats' },
+          h('span', {}, row.tests.toLocaleString() + ' tests'),
+          h('span', {}, row.words.toLocaleString() + ' words'),
+          h('span', {}, row.best ? 'Best ' + formatSpeed(row.best) : '—'))));
+    });
   }
   if (ok.length) {
     const rec = ok.slice(-60);

@@ -64,7 +64,30 @@ async function profile(wrap, name) {
     stats.append(h('div', { class: 'grid g4' }, tile(formatSpeed(st.bestWpm), 'best ' + unitLabel()), tile(fmt(st.bestAcc, 1) + '%', 'best accuracy'), tile(st.tests, 'public tests'), tile(fmt(st.typingTime / 60, 1) + ' min', 'typing time'), tile(st.currentStreak + ' days', 'current streak')));
     const best = {}; res.filter(r => r.validationStatus === 'valid').forEach(r => { const k = r.mode + ' ' + r.modeValue; if (!best[k] || r.wpm > best[k].wpm) best[k] = r; });
     stats.append(h('div', { class: 'card', style: 'margin-top:1rem' }, h('h3', {}, 'Personal bests'), h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Test', unitLabel(), 'Accuracy', 'Date'].map(x => h('th', {}, x)))), h('tbody', {}, Object.entries(best).sort((a, b) => b[1].wpm - a[1].wpm).map(([k, r]) => h('tr', {}, h('td', {}, k), h('td', {}, formatSpeed(r.wpm)), h('td', {}, r.accuracy.toFixed(1) + '%'), h('td', {}, fmtDate(r.createdAt)))))))));
-    if (u.showActivity !== false) { const heat = h('div', { class: 'heat' }), now = new Date(), start = new Date(now); start.setDate(start.getDate() - 26 * 7 + 1); start.setDate(start.getDate() - start.getDay()); for (let x = new Date(start); x <= now; x.setDate(x.getDate() + 1)) { const v = st.days[dayKey(x)]; const n = v ? v.tests : 0; heat.append(h('i', { class: n ? 'l' + Math.min(4, Math.ceil(n / 2)) : '', title: `${dayKey(x)}: ${n} tests` })); } stats.append(h('div', { class: 'card', style: 'margin-top:1rem' }, h('h3', {}, 'Activity'), heat)); }
+    if (u.showActivity !== false) {
+      const heat = h('div', { class: 'heat', 'aria-label': 'Typing activity for the last 365 days' });
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const start = new Date(today);
+      start.setDate(start.getDate() - 364);
+      const todayKey = dayKey(today);
+      // Keep calendar weekdays aligned, but do not render dates before the range or after today.
+      for (let blank = 0; blank < start.getDay(); blank++) heat.append(h('span', { class: 'heat-empty', 'aria-hidden': 'true' }));
+      for (let date = new Date(start); date <= today; date.setDate(date.getDate() + 1)) {
+        const key = dayKey(date);
+        const value = st.days[key];
+        const tests = value ? Number(value.tests || 0) : 0;
+        const isToday = key === todayKey;
+        heat.append(h('i', {
+          class: (tests ? 'l' + Math.min(4, Math.ceil(tests / 2)) : '') + (isToday ? ' today' : ''),
+          title: (isToday ? 'Today · ' : '') + key + ': ' + tests + ' tests'
+        }));
+      }
+      stats.append(h('div', { class: 'card', style: 'margin-top:1rem' },
+        h('h3', {}, 'Activity'),
+        h('p', { class: 'muted', style: 'margin:.2rem 0 .65rem' }, 'Last 365 days · today is the final day'),
+        heat));
+    }
     try { const lb = await cloud.getLeaderboard({ period: 'alltime', mode: 'time', value: 60, language: 'english' }); const i = lb.findIndex(r => r.userId === u.uid); stats.append(h('div', { class: 'card', style: 'margin-top:1rem' }, h('b', {}, 'Leaderboard (all-time, 60s English): '), i >= 0 ? `#${i + 1} with ${formatSpeed(lb[i].wpm)} ${unitLabel()}` : 'not in the top 100')); } catch { /* optional */ }
   } catch (e) { stats.innerHTML = ''; stats.append(h('p', { class: 'field-err' }, cloud.errText(e))); }
 }
