@@ -75,7 +75,7 @@ function mergeCharStats(cs) {
   store.set('charStats', all);
 }
 
-// Full "finish a test" pipeline: validate -> records -> save locally -> save to cloud (queued if offline).
+// Full "finish a test" pipeline: validate -> records -> save locally -> save to cloud (queued if sync fails).
 export async function saveFinishedResult(r) {
   r.personalBest = false;
   const pb = checkPB(r);
@@ -90,14 +90,25 @@ export async function saveFinishedResult(r) {
 }
 
 export async function uploadResult(r) {
-  try { await cloud.saveResult(r); removePending(r.id); }
-  catch (e) {
+  try {
+    await cloud.saveResult(r);
+    removePending(r.id);
+  } catch (e) {
     if (isPermissionDenied(e)) {
       removePending(r.id);
       toast('Cloud rejected this result. It remains on this device and will not be retried.', 'err');
+      return;
+    }
+
+    addPending(r);
+    // Do not label every Firestore failure as "offline": indexes, configuration,
+    // quota and service errors can happen while the browser is connected.
+    if (navigator.onLine === false) {
+      toast('Offline — result saved on this device and will upload when you reconnect.', 'err');
     } else {
-      addPending(r);
-      toast('Offline — result saved on this device and will upload later', 'err');
+      const reason = cloud.errText ? cloud.errText(e) : (e?.message || 'Unknown cloud error');
+      toast('Could not sync to cloud: ' + reason + '. Result saved on this device; it will retry.', 'err');
+      console.warn('Typing Panda result sync failed while browser reports online:', e);
     }
   }
 }
