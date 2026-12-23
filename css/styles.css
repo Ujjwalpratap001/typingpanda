@@ -4208,7 +4208,22 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
 }
 .nav-avatar { width: 25px; height: 25px; flex: 0 0 25px; }
 .nav-profile-trigger .nav-chevron { width: 14px; height: 14px; opacity: .75; }
-.nav-profile-popover { top: calc(100% + 8px); right: 0; min-width: 218px; }
+.nav-profile-popover {
+  position: fixed;
+  top: 12px;
+  right: auto;
+  left: 12px;
+  width: min(260px, calc(100vw - 24px));
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  z-index: 1000;
+}
+.nav-profile-popover .who { overflow-wrap: anywhere; }
 .nav-divider {
   display: inline-block;
   width: 1px;
