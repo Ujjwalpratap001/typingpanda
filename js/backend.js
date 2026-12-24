@@ -3,7 +3,7 @@
 import { firebaseConfig } from './firebase-config.js';
 import { store } from './util.js';
 import { cleanUsername, normalizeUsername, validUsername } from './username.js';
-import { leaderboardScope, leaderboardEntryId, isBetterLeaderboardResult } from './leaderboard.js';
+import { leaderboardPeriodKeys, leaderboardScope, leaderboardEntryId, isBetterLeaderboardResult } from './leaderboard.js';
 export { validUsername } from './username.js';
 
 const V = '10.14.1';
@@ -503,7 +503,7 @@ cloud.getLeaderboard = async ({ period, mode, value, language, difficulty = 'any
       F.where('difficulty', '==', diff)
     ];
     if (users) filters.unshift(F.where('userId', 'in', users));
-    tasks.push(F.getDocs(F.query(C, ...filters, F.orderBy('wpm', 'desc'), F.limit(users ? 30 : limit))));
+    tasks.push(F.getDocs(F.query(C, ...filters, F.orderBy('wpm', 'desc'), F.orderBy('accuracy', 'desc'), F.orderBy('createdAt', 'desc'), F.limit(users ? 30 : limit))));
   }
   const snapshots = await Promise.all(tasks);
   const bestByUser = new Map();
