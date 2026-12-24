@@ -486,9 +486,26 @@ cloud.getLeaderboard = async ({ period, mode, value, language, difficulty = 'any
     if (!friendChunks.length) return [];
   }
 
-  // Each difficulty has one best entry per user. Fetching the top N from each
-  // difficulty is sufficient to calculate the global top N for "Any" without
-  // one user's repeat results crowding out other users.
+  // Read every matching entry in pages so the final in-memory ranking can
+  // apply all tie-breakers (WPM, accuracy, then newest result) without asking
+  // Firestore for a composite index beyond the existing WPM index.
+  const fetchEntries = async filters => {
+    const docs = [];
+    const pageSize = 500;
+    let cursor = null;
+    while (true) {
+      const page = await F.getDocs(F.query(
+        C, ...filters, F.orderBy('wpm', 'desc'),
+        ...(cursor ? [F.startAfter(cursor)] : []),
+        F.limit(pageSize)
+      ));
+      docs.push(...page.docs);
+      if (page.docs.length < pageSize) break;
+      cursor = page.docs[page.docs.length - 1];
+    }
+    return docs;
+  };
+
   const tasks = [];
   for (const diff of difficulties) for (const users of friendChunks) {
     const filters = [
@@ -503,11 +520,11 @@ cloud.getLeaderboard = async ({ period, mode, value, language, difficulty = 'any
       F.where('difficulty', '==', diff)
     ];
     if (users) filters.unshift(F.where('userId', 'in', users));
-    tasks.push(F.getDocs(F.query(C, ...filters, F.orderBy('wpm', 'desc'), F.orderBy('accuracy', 'desc'), F.orderBy('createdAt', 'desc'), F.limit(users ? 30 : limit))));
+    tasks.push(fetchEntries(filters));
   }
   const snapshots = await Promise.all(tasks);
   const bestByUser = new Map();
-  for (const snap of snapshots) for (const d of snap.docs) {
+  for (const docs of snapshots) for (const d of docs) {
     const entry = { ...d.data(), id: d.data().resultId };
     entry.createdAt = ms(entry.createdAt);
     const old = bestByUser.get(entry.userId);

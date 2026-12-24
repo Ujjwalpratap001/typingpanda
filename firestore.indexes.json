@@ -153,14 +153,6 @@
         {
           "fieldPath": "wpm",
           "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "accuracy",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "createdAt",
-          "order": "DESCENDING"
         }
       ]
     },
@@ -210,14 +202,6 @@
         },
         {
           "fieldPath": "wpm",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "accuracy",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "createdAt",
           "order": "DESCENDING"
         }
       ]
