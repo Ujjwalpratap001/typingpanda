@@ -12,4 +12,6 @@ assert.equal(id, 'daily~2026-12-14~time~60~english~expert~uid:1');
 assert.equal(isBetterLeaderboardResult({ wpm: 90, accuracy: 98 }, { wpm: 89, accuracy: 99 }), true);
 assert.equal(isBetterLeaderboardResult({ wpm: 89, accuracy: 98 }, { wpm: 90, accuracy: 99 }), false);
 assert.equal(isBetterLeaderboardResult({ wpm: 90, accuracy: 99 }, { wpm: 90, accuracy: 98 }), true);
+assert.equal(isBetterLeaderboardResult({ wpm: 90, accuracy: 99, createdAt: 2 }, { wpm: 90, accuracy: 99, createdAt: 1 }), true);
+assert.equal(isBetterLeaderboardResult({ wpm: 90, accuracy: 99, createdAt: 1 }, { wpm: 90, accuracy: 99, createdAt: 2 }), false);
 console.log('Leaderboard helper tests passed.');
