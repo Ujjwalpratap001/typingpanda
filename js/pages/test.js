@@ -17,15 +17,7 @@ export function render(root) {
   const cfg = h('div', { class: 'config-bar', role: 'toolbar', 'aria-label': 'Test configuration' });
   const stage = h('div');
   root.append(wrap);
-  const intro = h('section', {
-    class: 'home-seo-intro',
-    style: 'max-width:900px;margin:0 auto 1.25rem;padding:1.25rem 1.5rem;text-align:center'
-  },
-    h('h1', { style: 'margin:.15rem 0 .65rem' }, 'Typing Panda - Free Typing Practice'),
-    h('p', { class: 'muted', style: 'max-width:800px;margin:0 auto 1rem' }, 'Typing Panda is a free, browser-based typing practice website for students, beginners, and anyone who wants to type with more confidence. Choose a timed typing test, practise with words, quotes, or your own text, and review your words per minute (WPM) and accuracy when you finish. New typists can follow guided touch-typing lessons, while regular learners can use progress tools and leaderboards to stay motivated. No account is needed to start practising.'),
-    h('h2', { style: 'font-size:1.2rem;margin:.6rem 0 0' }, 'Start a free typing test')
-  );
-  wrap.append(intro, cfg, stage);
+  wrap.append(cfg, stage);
   let typing = null, test = null, snapshot = null, showingResult = false, capsEl = null, soundBtn = null;
   let focusIdleTimer = 0;
 
@@ -227,11 +219,6 @@ export function render(root) {
   });
   buildConfig(); newTest(false);
 
-  root.append(h('section', { class: 'band band-light' },
-    h('div', { class: 'wrap', style: 'max-width:900px;text-align:center' },
-      h('h2', {}, 'Learn touch typing at your own pace'),
-      h('p', { class: 'muted' }, 'Build accurate finger habits with guided lessons that progress from the home row to words, sentences, and paragraphs. After each test, use your WPM and accuracy results to decide what to practise next.'),
-      h('a', { href: '#/learn', class: 'btn primary' }, 'Explore beginner typing lessons'))));
 
   return () => { clearTypingFocus(); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); document.removeEventListener('panda:restart', onRestart); off(); typing && typing.destroy(); };
 }
