@@ -1,36 +1,28 @@
 # 🐼 Typing Panda
 
-🌐 **[Open Typing Panda — Live Website](https://typing-panda.web.app/)**
+🌐 **[Open Typing Panda — Live Website](https://ujjwalpratap001.github.io/typingpanda/)**
 
 A free typing-practice website with a **Premium Editorial** visual identity: Slate Navy `#17232F`, Warm Orange `#FF7043`, and Soft Off-White `#F5F4EE`. Classic, Glassmorphism, Pastel, and other colour themes remain available.
-Plain HTML + CSS + JavaScript (ES modules) — **no build step**. Optional Firebase for accounts, cloud sync, leaderboards and friends.
+Plain HTML + CSS + JavaScript (ES modules) — **no build step**. Firebase powers optional accounts, cloud sync, leaderboards and friends.
 
-## 1. Deploy this repository with Firebase Hosting
+## 1. Website hosting (GitHub Pages)
 
-The project is plain HTML, CSS and JavaScript. The repository root is the Hosting public directory, so there is **no npm install or build step**. Firebase Hosting is configured in `firebase.json` for the existing `typing-panda` project.
+**Live URL:** https://ujjwalpratap001.github.io/typingpanda/
 
-Live URL: https://typing-panda.web.app/
+The site is published from this repository's `main` branch and root folder. There is no npm install or build step. To check or change the publishing source, open **Repository Settings → Pages** and confirm the deployment source is set to the `main` branch and `/` (root) folder.
 
-### One-time GitHub automatic deployment setup
-
-1. Install the Firebase CLI: `npm install -g firebase-tools`.
-2. From this repository folder, run `firebase login`.
-3. Make sure Hosting is initialized for project `typing-panda`. If it is not, run `firebase init hosting`, select the existing project, use `.` as the public directory, and keep the existing `index.html` and `404.html` files.
-4. Run `firebase init hosting:github` and select **UjjwalPratap001/typingpanda** with **main** as the live deployment branch.
-5. The Firebase CLI creates the GitHub Actions workflow files and adds the deployment service-account key to the repository as the `FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA` secret. Commit and push the generated `.github/workflows/` files if the CLI has not pushed them already.
-
-After this one-time setup, every push to `main` automatically deploys the latest site to Firebase Hosting. Pull requests can use Firebase preview URLs before merging.
-
-Manual deployment, when needed: `firebase deploy --only hosting`.
+Every push to `main` updates the GitHub Pages site. The `404.html` file handles client-side routes such as Learn, About and profile pages when a route is opened directly or refreshed.
 
 To run locally without deploying: `python3 -m http.server 8000` in this folder, then open http://localhost:8000 (ES modules need HTTP, not `file://`).
 
-## 2. Turn on accounts, leaderboards, friends (Firebase)
+## 2. Firebase backend (accounts, leaderboards and friends)
 
-1. Create a Firebase project → add a **Web app** → copy its config into `js/firebase-config.js` (these keys are public identifiers, not secrets).
-2. **Authentication → Sign-in method**: enable Email/Password, Google, (GitHub optional — needs a GitHub OAuth app). Add your Pages domain under **Authorized domains**.
-3. **Firestore Database → Create database.** Open the **Rules** tab, paste `firestore.rules`, Publish.
-4. **Indexes:** import `firestore.indexes.json` (Firebase CLI: `firebase deploy --only firestore:indexes`) — or just open the site, and click the index link Firestore prints in the browser console the first time a page needs one.
+Firebase is used for backend services; it is not the canonical public website URL.
+
+1. The existing Firebase project is `typing-panda`. Keep its web configuration in `js/firebase-config.js`.
+2. **Authentication → Sign-in method**: enable Email/Password and Google (GitHub optional — needs a GitHub OAuth app). Add `ujjwalpratap001.github.io` to Firebase Authentication's **Authorized domains**.
+3. **Firestore Database → Rules**: the project's existing rules are in `firestore.rules`. Do not replace them unless you intentionally change the backend security model.
+4. **Indexes:** import `firestore.indexes.json` (Firebase CLI: `firebase deploy --only firestore:indexes`) — or open the site and follow the index link Firestore prints in the browser console when a page first needs one.
 5. Quotes: approved community quotes live in the `quotes` collection (add documents with `text, author, source, language, approvalStatus: "approved"`). Submissions arrive in `quoteSubmissions`, reports in `reports` — review them in the Firebase console.
 6. Optional: set `supportEmail` / `repoUrl` in `js/site-config.js`.
 
