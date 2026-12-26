@@ -13,6 +13,8 @@ The site is published from this repository's `main` branch and root folder. Ther
 
 Every push to `main` updates the GitHub Pages site. The `404.html` file handles client-side routes such as Learn, About and profile pages when a route is opened directly or refreshed.
 
+The existing `.github/workflows/project-checks.yml` workflow also deploys a secondary Firebase Hosting copy and reapplies the checked-in Firestore rules on pushes to `main`. GitHub Pages remains the canonical public URL; the Firebase configuration and rules are separate from this SEO work and are left unchanged.
+
 To run locally without deploying: `python3 -m http.server 8000` in this folder, then open http://localhost:8000 (ES modules need HTTP, not `file://`).
 
 ## 2. Firebase backend (accounts, leaderboards and friends)
