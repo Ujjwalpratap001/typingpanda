@@ -52,3 +52,15 @@ Engine unit tests: `node tests/engine.test.mjs`.
 - Speed boards continue to show each user's best valid result for the selected test settings. XP, level, streaks and achievements remain derived from stored results.
 - Cloud Functions use Node.js 22. Deploying them requires a Firebase project on the **Blaze (pay-as-you-go) plan**, billing enabled, and a GitHub Actions secret named FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA with deployment permissions.
 - Result validation is enforced by client checks and Firestore Security Rules, but rules cannot catch every cheat. The active-time metric is a key-event heuristic, not perfect human-presence detection.
+
+## 👨‍💻 Developer
+
+**Typing Panda** is an independent free online typing practice and typing-speed improvement project, designed and developed by **Ujjwal Pratap Singh (Ujjwal Pratap)**.
+
+Made with ❤️ by [**Ujjwal Pratap**](https://github.com/UjjwalPratap001), a B.Tech Computer Science and Engineering student at **GLA University**.
+
+- **Developer:** [Ujjwal Pratap Singh on GitHub](https://github.com/UjjwalPratap001)
+- **Project:** [Typing Panda — Free Online Typing Practice](https://typing-panda.web.app/)
+- **Source Code:** [Typing Panda GitHub Repository](https://github.com/UjjwalPratap001/typingpanda)
+
+Building Typing Panda to help students and typing learners practise regularly, improve typing speed and accuracy, and track their progress.
