@@ -1,28 +1,26 @@
 # 🐼 Typing Panda
 
-🌐 **[Open Typing Panda — Live Website](https://ujjwalpratap001.github.io/typingpanda/)**
+🌐 **[Open Typing Panda — Live Website](https://typing-panda.web.app/)**
 
 A free typing-practice website with a **Premium Editorial** visual identity: Slate Navy `#17232F`, Warm Orange `#FF7043`, and Soft Off-White `#F5F4EE`. Classic, Glassmorphism, Pastel, and other colour themes remain available.
 Plain HTML + CSS + JavaScript (ES modules) — **no build step**. Firebase powers optional accounts, cloud sync, leaderboards and friends.
 
-## 1. Website hosting (GitHub Pages)
+## 1. Website hosting (Firebase Hosting, canonical domain)
 
-**Live URL:** https://ujjwalpratap001.github.io/typingpanda/
+**Live URL (canonical):** https://typing-panda.web.app/
 
-The site is published from this repository's `main` branch and root folder. There is no npm install or build step. To check or change the publishing source, open **Repository Settings → Pages** and confirm the deployment source is set to the `main` branch and `/` (root) folder.
+The canonical public website is Firebase Hosting at https://typing-panda.web.app/ — every push to `main` auto-deploys there via the GitHub Actions workflow (`.github/workflows/project-checks.yml`). The GitHub Pages copy (ujjwalpratap001.github.io/typingpanda) is only a mirror; all canonical/OG/sitemap URLs point to typing-panda.web.app so search engines index one domain. There is no npm install or build step.
 
-Every push to `main` updates the GitHub Pages site. The `404.html` file handles client-side routes such as Learn, About and profile pages when a route is opened directly or refreshed.
-
-The existing `.github/workflows/project-checks.yml` workflow also deploys a secondary Firebase Hosting copy and reapplies the checked-in Firestore rules on pushes to `main`. GitHub Pages remains the canonical public URL; the Firebase configuration and rules are separate from this SEO work and are left unchanged.
+Every push to `main` updates the Firebase Hosting site (and the GitHub Pages mirror). The `404.html` file handles client-side routes such as Learn, About and profile pages when a route is opened directly or refreshed.
 
 To run locally without deploying: `python3 -m http.server 8000` in this folder, then open http://localhost:8000 (ES modules need HTTP, not `file://`).
 
 ## 2. Firebase backend (accounts, leaderboards and friends)
 
-Firebase is used for backend services; it is not the canonical public website URL.
+Firebase Hosting serves the canonical public website (https://typing-panda.web.app/); Firebase also powers the backend services below.
 
 1. The existing Firebase project is `typing-panda`. Keep its web configuration in `js/firebase-config.js`.
-2. **Authentication → Sign-in method**: enable Email/Password and Google (GitHub optional — needs a GitHub OAuth app). Add `ujjwalpratap001.github.io` to Firebase Authentication's **Authorized domains**.
+2. **Authentication → Sign-in method**: enable Email/Password and Google (GitHub optional — needs a GitHub OAuth app). Add `typing-panda.web.app` (and `ujjwalpratap001.github.io` for the mirror) to Firebase Authentication's **Authorized domains**.
 3. **Firestore Database → Rules**: the project's existing rules are in `firestore.rules`. Do not replace them unless you intentionally change the backend security model.
 4. **Indexes:** import `firestore.indexes.json` (Firebase CLI: `firebase deploy --only firestore:indexes`) — or open the site and follow the index link Firestore prints in the browser console when a page first needs one.
 5. Quotes: approved community quotes live in the `quotes` collection (add documents with `text, author, source, language, approvalStatus: "approved"`). Submissions arrive in `quoteSubmissions`, reports in `reports` — review them in the Firebase console.

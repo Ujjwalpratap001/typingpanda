@@ -17,8 +17,8 @@ const routes = [
 
 const PAGE_SEO = {
   practice: {
-    title: 'Typing Panda - Free Typing Practice for Beginners',
-    description: 'Typing Panda is a free typing practice site for beginners, with timed typing tests, live WPM and accuracy tracking to help you build speed and confidence.'
+    title: 'Typing Panda – Free Online Typing Test, Speed Test & Practice',
+    description: 'Typing Panda is a free online typing test and practice website. Check your typing speed (WPM) and accuracy, learn touch typing with guided lessons, and track your progress — no sign-up needed to start.'
   },
   learn: {
     title: 'Learn Touch Typing Online | Typing Panda',
@@ -34,8 +34,8 @@ const PAGE_SEO = {
   }
 };
 const DEFAULT_SEO = {
-  title: 'Typing Panda - Free Typing Practice for Beginners',
-  description: 'Typing Panda is a free typing practice site for beginners, with timed typing tests, live WPM and accuracy tracking to help you build speed and confidence.'
+  title: 'Typing Panda – Free Online Typing Test, Speed Test & Practice',
+  description: 'Typing Panda is a free online typing test and practice website. Check your typing speed (WPM) and accuracy, learn touch typing with guided lessons, and track your progress — no sign-up needed to start.'
 };
 function applyPageSEO(id) {
   const meta = PAGE_SEO[id] || DEFAULT_SEO;
