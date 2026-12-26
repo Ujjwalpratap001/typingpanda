@@ -133,7 +133,7 @@ export function renderResult(root, r, ctx = {}) {
       h('p', { class: 'muted' }, 'Speed, accuracy, and key-by-key consistency across the test.')));
   }
   const adSlot = h('a', { class: 'result-ad-slot', href: 'https://ap-creativestudio.vercel.app/', target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Visit AP Creative Studio — advertisement' },
-    h('img', { src: 'assets/ap-creative-studio-recovered.jpg', alt: 'AP Creative Studio — Turn Your Ideas Into Impact. Portfolio websites, professional resumes, poster design and business websites.' }));
+    h('img', { src: 'assets/ap-creative-studio-recovered.jpg', alt: 'AP Creative Studio — Turn Your Ideas Into Impact. Portfolio websites, professional resumes, poster design and business websites.', loading: 'lazy', decoding: 'async', style: 'display:block;max-width:100%;height:auto' }));
   details.append(adSlot);
   return { savedBtn };
 }
