@@ -9,19 +9,19 @@
 </p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/ujjwalpratap624604">
+  <a href="https://www.linkedin.com/in/ujjwalpratap624604" target="_blank" rel="noopener noreferrer">
     <img src="https://camo.githubusercontent.com/a82f8937018c39f84e48c2ac89e46c11e6a7c065633e9c1d9f4799384916fb81/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c494e4b4544494e2d464f4c4c4f575f554a4a57414c2d3041363643323f7374796c653d666f722d7468652d6261646765266c6f676f3d6c696e6b6564696e266c6f676f436f6c6f723d7768697465" alt="Follow Ujjwal Pratap on LinkedIn" />
   </a>
-  <a href="https://leetcode.com/u/ujjavalpratap/">
+  <a href="https://leetcode.com/u/ujjavalpratap/" target="_blank" rel="noopener noreferrer">
     <img src="https://camo.githubusercontent.com/725bb7fd8f5964d1e7787d78d9646ca4dc1be7c11a15b1795b3dcd8ddee4a618/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c454554434f44452d564945575f50524f46494c452d4646413131363f7374796c653d666f722d7468652d6261646765266c6f676f3d6c656574636f6465266c6f676f436f6c6f723d626c61636b" alt="Ujjwal Pratap on LeetCode" />
   </a>
-  <a href="https://github.com/UjjwalPratap001">
+  <a href="https://github.com/UjjwalPratap001" target="_blank" rel="noopener noreferrer">
     <img src="https://camo.githubusercontent.com/658cff91c119d66a8101e98d3218b9d74ab3b017ff94720571bfded53414f2ba/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4749544855422d564945575f50524f46494c452d3138313731373f7374796c653d666f722d7468652d6261646765266c6f676f3d676974687562266c6f676f436f6c6f723d7768697465" alt="Ujjwal Pratap on GitHub" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://typing-panda.web.app/"><strong>🌐 Visit Typing Panda</strong></a>
+  <a href="https://typing-panda.web.app/" target="_blank" rel="noopener noreferrer"><strong>🌐 Visit Typing Panda</strong></a>
 </p>
 
 ---
