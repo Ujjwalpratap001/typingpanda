@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://typing-panda.web.app/sitemap.xml
+Sitemap: https://ujjwalpratap001.github.io/typingpanda/sitemap.xml
