@@ -1,36 +1,74 @@
 # 🐼 Typing Panda
 
 <p align="center">
-  <strong>Created & developed by Ujjwal Pratap Singh</strong><br/>
-  B.Tech Computer Science & Engineering Student · GLA University
+  Made with ❤️ by<br/>
+  <strong>Created & Developed by Ujjwal Pratap Singh</strong><br/>
+  Second-year B.Tech Computer Science & Engineering Student<br/>
+  GLA University, Mathura<br/>
+  <strong>4,000+ LinkedIn Followers</strong>
 </p>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/ujjwalpratap624604">
-    <img src="https://img.shields.io/badge/LINKEDIN-FOLLOW_UJJWAL-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="Follow Ujjwal Pratap on LinkedIn" />
+    <img src="https://camo.githubusercontent.com/a82f8937018c39f84e48c2ac89e46c11e6a7c065633e9c1d9f4799384916fb81/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c494e4b4544494e2d464f4c4c4f575f554a4a57414c2d3041363643323f7374796c653d666f722d7468652d6261646765266c6f676f3d6c696e6b6564696e266c6f676f436f6c6f723d7768697465" alt="Follow Ujjwal Pratap on LinkedIn" />
   </a>
   <a href="https://leetcode.com/u/ujjavalpratap/">
-    <img src="https://img.shields.io/badge/LEETCODE-VIEW_PROFILE-FFA116?style=for-the-badge&logo=leetcode&logoColor=black" alt="Ujjwal Pratap on LeetCode" />
+    <img src="https://camo.githubusercontent.com/725bb7fd8f5964d1e7787d78d9646ca4dc1be7c11a15b1795b3dcd8ddee4a618/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c454554434f44452d564945575f50524f46494c452d4646413131363f7374796c653d666f722d7468652d6261646765266c6f676f3d6c656574636f6465266c6f676f436f6c6f723d626c61636b" alt="Ujjwal Pratap on LeetCode" />
   </a>
   <a href="https://github.com/UjjwalPratap001">
-    <img src="https://img.shields.io/badge/GITHUB-VIEW_PROFILE-181717?style=for-the-badge&logo=github&logoColor=white" alt="Ujjwal Pratap on GitHub" />
+    <img src="https://camo.githubusercontent.com/658cff91c119d66a8101e98d3218b9d74ab3b017ff94720571bfded53414f2ba/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4749544855422d564945575f50524f46494c452d3138313731373f7374796c653d666f722d7468652d6261646765266c6f676f3d676974687562266c6f676f436f6c6f723d7768697465" alt="Ujjwal Pratap on GitHub" />
   </a>
 </p>
 
 <p align="center">
   <a href="https://typing-panda.web.app/"><strong>🌐 Visit Typing Panda</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/UjjwalPratap001/typingpanda"><strong>💻 Explore the Source Code</strong></a>
-</p>
-
-<p align="center">
-  <em>Connect with the developer: follow on LinkedIn, explore coding solutions on LeetCode, and check out more projects on GitHub.</em>
 </p>
 
 ---
 
-A free typing-practice website with a **Premium Editorial** visual identity: Slate Navy `#17232F`, Warm Orange `#FF7043`, and Soft Off-White `#F5F4EE`. Classic, Glassmorphism, Pastel, and other colour themes remain available.
-Plain HTML + CSS + JavaScript (ES modules) — **no build step**. Firebase powers optional accounts, cloud sync, leaderboards and friends.
+## About Typing Panda
+
+**Typing Panda** is a free online typing practice platform designed to help learners build typing speed, accuracy, consistency, and confidence. It brings focused practice, structured lessons, performance insights, leaderboards, themes, and progress tracking together in one place.
+
+This project is shaped by hands-on typing experience, not just code. After thousands of typing-test attempts and hours at the keyboard, **Ujjwal Pratap Singh** understands how WPM, raw speed, accuracy, consistency, test flow, and useful feedback affect the learning experience. That first-hand perspective helped shape Typing Panda into a platform built around focused practice and measurable improvement.
+
+## The Typing Journey Behind the Project
+
+### Practice history
+
+| Typing milestone | Personal record |
+|:--|--:|
+| Tests started | **3,541** |
+| Tests completed | **2,565** |
+| Time spent typing | **64h 05m 59s** |
+| Estimated words typed | **32,834** |
+| Estimated key presses | **~197,004** |
+
+### Speed, accuracy & consistency
+
+| Performance metric | Personal best | Overall average | Last 10 tests |
+|:--|--:|--:|--:|
+| WPM | **98** | 60 | 64 |
+| Raw WPM | **100** | 67 | 71 |
+| Accuracy | **100%** | 94% | 96% |
+| Consistency | **94%** | 69% | 72% |
+
+### Another practice-session snapshot
+
+| Session metric | Result |
+|:--|--:|
+| Tests started | **1,428** |
+| Tests completed | **1,000 (70%)** |
+| Typing time | **10h 36m 48s** |
+| Restarts per completed test | **0.4** |
+
+**Keystroke estimate:** approximately 197,004 key presses, calculated from 32,834 estimated words × 6 keystrokes per word (five characters plus a space). This is an estimate, not an exact device-recorded count.
+
+## Design & Technology
+
+Typing Panda has a **Premium Editorial** visual identity built around Slate Navy `#17232F`, Warm Orange `#FF7043`, and Soft Off-White `#F5F4EE`. Classic, Glassmorphism, Pastel, and other colour themes are also available.
+
+Built with plain **HTML, CSS, and JavaScript (ES modules)** — no build step required. Firebase powers optional accounts, cloud sync, leaderboards, and friends.
 
 ## 1. Website hosting (Firebase Hosting, canonical domain)
 
@@ -56,12 +94,15 @@ Firebase Hosting serves the canonical public website (https://typing-panda.web.a
 No environment variables are used — everything is in `js/firebase-config.js` and `js/site-config.js`.
 
 ## Routes
+
 `/#/` practice · `/#/learn` (`?lesson=home-1`) · `/#/leaderboards` (filters kept in the URL) · `/#/about` · `/#/settings` · `/#/login` · `/#/account` · `/#/account-settings` · `/#/profile` · `/#/profile/:username` · `/#/friends` · plus `terms-of-service.html`, `privacy-policy.html`, `security-policy.html`.
 
 ## Firestore collections
+
 `users` (public basics) · `profileDetails` (bio/social, readable only if profile is public) · `usernames` (uniqueness) · `results` · `resultEvents` (keystroke data for replay) · `leaderboardEntries` (speed bests) · `leaderboardStats` / `leaderboardDailyStats` (server-maintained activity totals) · `leaderboardProcessedSessions` / `activityBackfillState` (idempotency markers) · `userSettings` · `friends` · `notifications` · `quotes` · `quoteSubmissions` · `quoteRatings` · `reports`.
 
 ## Project layout
+
 ```
 index.html  404.html  css/styles.css
 js/engine.js        typing engine (no DOM; replayable from events)   js/typing-ui.js  typing surface
@@ -73,6 +114,7 @@ js/backend.js       Firebase wrapper (inactive until configured)     js/pages/* 
 Engine unit tests: `node tests/engine.test.mjs`.
 
 ## Activity leaderboards and data integrity
+
 - **Most Active** ranks valid typing sessions by active typing time. Active time is estimated from consecutive recorded key events no more than 2 seconds apart; idle gaps are excluded and the total is capped by the test duration.
 - **Most Typed** ranks valid sessions by accumulated words, characters and keystrokes. Both activity boards offer daily and all-time views and are maintained by server-side Cloud Functions. Client accounts cannot write aggregate leaderboard documents.
 - Cloud Functions backfill older eligible Firestore results once per account and process new sessions idempotently. Historical result documents remain the source of truth for the account activity heatmap.
