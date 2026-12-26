@@ -28,21 +28,21 @@
 
 ## About Typing Panda
 
-**Typing Panda** is a free online typing practice platform designed to help learners build typing speed, accuracy, consistency, and confidence. It brings focused practice, structured lessons, performance insights, leaderboards, themes, and progress tracking together in one place.
+**Typing Panda** is a free online platform for improving typing speed, accuracy, and consistency.  
+It offers focused typing practice, structured lessons, performance insights, leaderboards, and progress tracking.  
+Its goal is to make daily typing practice simple, engaging, and measurable.
 
-This project is shaped by hands-on typing experience, not just code. After thousands of typing-test attempts and hours at the keyboard, **Ujjwal Pratap Singh** understands how WPM, raw speed, accuracy, consistency, test flow, and useful feedback affect the learning experience. That first-hand perspective helped shape Typing Panda into a platform built around focused practice and measurable improvement.
+## About Ujjwal Pratap
 
-## The Typing Journey Behind the Project
+**Ujjwal Pratap Singh** is a second-year B.Tech Computer Science & Engineering student at **GLA University, Mathura**, and the creator and developer of Typing Panda.  
+With thousands of hands-on typing attempts, he brings practical experience with WPM, raw speed, accuracy, consistency, and the details that make a typing experience genuinely useful.
 
-### Practice history
+- **Tests completed:** 2,565
+- **Time spent typing:** 64h 05m 59s
+- **Estimated words typed:** 32,834
+- **Estimated key presses:** ~197,004
 
-| Typing milestone | Personal record |
-|:--|--:|
-| Tests started | **3,541** |
-| Tests completed | **2,565** |
-| Time spent typing | **64h 05m 59s** |
-| Estimated words typed | **32,834** |
-| Estimated key presses | **~197,004** |
+*Key presses are estimated as 32,834 words × 6 keystrokes per word (five characters plus a space); this is an estimate, not an exact device-recorded count.*
 
 ### Speed, accuracy & consistency
 
