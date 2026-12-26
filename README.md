@@ -1,6 +1,33 @@
 # 🐼 Typing Panda
 
-🌐 **[Open Typing Panda — Live Website](https://typing-panda.web.app/)**
+<p align="center">
+  <strong>Created & developed by Ujjwal Pratap Singh</strong><br/>
+  B.Tech Computer Science & Engineering Student · GLA University
+</p>
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/ujjwalpratap624604">
+    <img src="https://img.shields.io/badge/LINKEDIN-FOLLOW_UJJWAL-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="Follow Ujjwal Pratap on LinkedIn" />
+  </a>
+  <a href="https://leetcode.com/u/ujjavalpratap/">
+    <img src="https://img.shields.io/badge/LEETCODE-VIEW_PROFILE-FFA116?style=for-the-badge&logo=leetcode&logoColor=black" alt="Ujjwal Pratap on LeetCode" />
+  </a>
+  <a href="https://github.com/UjjwalPratap001">
+    <img src="https://img.shields.io/badge/GITHUB-VIEW_PROFILE-181717?style=for-the-badge&logo=github&logoColor=white" alt="Ujjwal Pratap on GitHub" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://typing-panda.web.app/"><strong>🌐 Visit Typing Panda</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/UjjwalPratap001/typingpanda"><strong>💻 Explore the Source Code</strong></a>
+</p>
+
+<p align="center">
+  <em>Connect with the developer: follow on LinkedIn, explore coding solutions on LeetCode, and check out more projects on GitHub.</em>
+</p>
+
+---
 
 A free typing-practice website with a **Premium Editorial** visual identity: Slate Navy `#17232F`, Warm Orange `#FF7043`, and Soft Off-White `#F5F4EE`. Classic, Glassmorphism, Pastel, and other colour themes remain available.
 Plain HTML + CSS + JavaScript (ES modules) — **no build step**. Firebase powers optional accounts, cloud sync, leaderboards and friends.
@@ -52,15 +79,3 @@ Engine unit tests: `node tests/engine.test.mjs`.
 - Speed boards continue to show each user's best valid result for the selected test settings. XP, level, streaks and achievements remain derived from stored results.
 - Cloud Functions use Node.js 22. Deploying them requires a Firebase project on the **Blaze (pay-as-you-go) plan**, billing enabled, and a GitHub Actions secret named FIREBASE_SERVICE_ACCOUNT_TYPING_PANDA with deployment permissions.
 - Result validation is enforced by client checks and Firestore Security Rules, but rules cannot catch every cheat. The active-time metric is a key-event heuristic, not perfect human-presence detection.
-
-## 👨‍💻 Developer
-
-**Typing Panda** is an independent free online typing practice and typing-speed improvement project, designed and developed by **Ujjwal Pratap Singh (Ujjwal Pratap)**.
-
-Made with ❤️ by [**Ujjwal Pratap**](https://github.com/UjjwalPratap001), a B.Tech Computer Science and Engineering student at **GLA University**.
-
-- **Developer:** [Ujjwal Pratap Singh on GitHub](https://github.com/UjjwalPratap001)
-- **Project:** [Typing Panda — Free Online Typing Practice](https://typing-panda.web.app/)
-- **Source Code:** [Typing Panda GitHub Repository](https://github.com/UjjwalPratap001/typingpanda)
-
-Building Typing Panda to help students and typing learners practise regularly, improve typing speed and accuracy, and track their progress.
