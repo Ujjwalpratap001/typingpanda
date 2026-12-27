@@ -18,10 +18,30 @@ const FAQ = [
 const card = (t, ...c) => h('div', { class: 'card' }, h('h3', {}, t), ...c);
 
 export async function render(root) {
-  root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap' }, h('span', { class: 'pill' }, 'About'), h('h1', { style: 'margin-top:.8rem' }, 'About Typing Panda'), h('p', {}, 'Practice. Improve. Type Faster. Typing Panda is a free, distraction-free online typing platform with timed tests, quotes, code, a beginner-friendly Learn mode and in-depth result analysis.'), h('a', { href: '#/', class: 'btn primary' }, 'Start typing'))));
+  root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap' },
+    h('span', { class: 'pill' }, 'Welcome to Typing Panda'),
+    h('h1', { style: 'margin-top:.8rem' }, 'Practice. Improve. Type Faster.'),
+    h('p', {}, 'Your free space to learn touch typing, practise your speed, track your progress and compete with typists. Start as a guest — no sign-up needed.'),
+    h('a', { href: '#/', class: 'btn primary' }, 'Start typing'))));
+
+  root.append(h('section', { class: 'band band-dark home-hub' }, h('div', { class: 'wrap' },
+    h('div', { class: 'home-hub-heading' }, h('span', { class: 'pill' }, 'Explore Typing Panda'), h('h2', {}, 'Everything you need to become a better typist'), h('p', { class: 'muted' }, 'Choose where you want to begin. Your next step is just one click away.')),
+    h('div', { class: 'home-hub-grid' },
+      h('a', { href: '#/learn', class: 'card home-hub-card' },
+        h('div', {}, h('span', { class: 'home-hub-icon', 'aria-hidden': 'true' }, '📘'), h('span', { class: 'home-hub-kicker' }, 'BUILD YOUR FOUNDATION'), h('h2', {}, 'Learn'), h('p', {}, 'Learn touch typing step by step with guided lessons, home-row practice, finger guidance and structured courses.')),
+        h('span', { class: 'home-hub-action' }, 'Explore lessons →')),
+      h('a', { href: '#/', class: 'card home-hub-card' },
+        h('div', {}, h('span', { class: 'home-hub-icon', 'aria-hidden': 'true' }, '⌨️'), h('span', { class: 'home-hub-kicker' }, 'GET BETTER EVERY DAY'), h('h2', {}, 'Practice'), h('p', {}, 'Take a free typing speed test, practise with words or quotes, and track your live WPM, accuracy and consistency.')),
+        h('span', { class: 'home-hub-action' }, 'Start practising →')),
+      h('a', { href: '#/leaderboards', class: 'card home-hub-card' },
+        h('div', {}, h('span', { class: 'home-hub-icon', 'aria-hidden': 'true' }, '🏆'), h('span', { class: 'home-hub-kicker' }, 'CHALLENGE YOURSELF'), h('h2', {}, 'Leaderboard'), h('p', {}, 'Compare your typing results with the community, follow top typists and stay motivated to improve.')),
+        h('span', { class: 'home-hub-action' }, 'View leaderboard →')),
+      h('a', { href: '#home-about', class: 'card home-hub-card', onClick: e => { e.preventDefault(); document.getElementById('home-about')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+        h('div', {}, h('span', { class: 'home-hub-icon', 'aria-hidden': 'true' }, '🐼'), h('span', { class: 'home-hub-kicker' }, 'GET TO KNOW US'), h('h2', {}, 'About'), h('p', {}, 'Discover the idea behind Typing Panda, how typing speed is measured, platform features, statistics and FAQs.')),
+        h('span', { class: 'home-hub-action' }, 'About Typing Panda ↓'))))));
 
 
-  root.append(h('section', { class: 'band band-light' }, h('div', { class: 'wrap', style: 'max-width:900px' },
+  root.append(h('section', { class: 'band band-light', id: 'home-about' }, h('div', { class: 'wrap', style: 'max-width:900px' },
     h('h2', {}, 'Typing Panda ke bare mein'),
     h('p', { class: 'muted' }, 'Typing Panda ek free typing practice website hai jo students, beginners aur office workers ko online typing practice aur free typing speed test deti hai. Yahan aap bina signup ke apni typing speed (WPM) aur accuracy check kar sakte ho.'),
     h('p', { class: 'muted' }, 'Hamara goal hai ki typing practice simple, fast aur sabke liye free rahe. Typing Panda (TypingPanda) par aap daily practice karke apni typing speed aur accuracy dono improve kar sakte ho.'),
