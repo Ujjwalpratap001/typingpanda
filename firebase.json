@@ -66,6 +66,44 @@
           }
         ]
       }
+    ],
+    "cleanUrls": true,
+    "redirects": [
+      {
+        "source": "/home",
+        "destination": "/",
+        "type": 301
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/login",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/settings",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/account",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/account-settings",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/friends",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/profile",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/profile/**",
+        "destination": "/app.html"
+      }
     ]
   }
 }
