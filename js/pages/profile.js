@@ -1,5 +1,5 @@
 import { h, toast, copyText, debounce, dayKey, fmt, fmtDate } from '../util.js';
-import { cloud, validUsername } from '../backend.js?leaderboard-fixes-20261219';
+import { cloud, validUsername } from '../backend.js';
 import { navigate } from '../router.js';
 import { notConfigured } from './login.js';
 import { computeStats } from '../results.js';

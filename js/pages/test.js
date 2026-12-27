@@ -2,12 +2,13 @@
 import { h, modalState, toast } from '../util.js';
 import { settings, setSetting, setMany, onSettings, formatSpeed, unitLabel } from '../settings.js';
 import { buildTest, moreWords, getWordset, getFavs } from '../textgen.js';
-import { createTyping } from '../typing-ui.js?progress-sync-6f01a102';
+import { createTyping } from '../typing-ui.js';
 import { makeKeymap } from '../keymap.js';
 import { buildResult, saveFinishedResult } from '../results.js';
 import { renderResult } from '../result-view.js';
 import { FUNBOX } from '../data.js';
 import * as M from '../modals.js';
+import { track } from '../analytics.js';
 
 const NON_TEST = new Set(['volume', 'soundOn', 'clickSound', 'errorSound', 'timerWarn', 'theme', 'bgUrl', 'bgOpacity', 'bgBlur', 'cBg', 'cText', 'cSub', 'cMain', 'cErr', 'reduceMotion', 'decimals', 'speedUnit', 'showCharts', 'hideNotif', 'hideTips', 'hideAverage', 'saveResults', 'quickRestart', 'focusMode', 'hideCaps', 'hideOutOfFocus']);
 const TIPS = ['Press Tab to restart instantly.', 'Ctrl+K opens the command palette.', 'Accuracy first — speed follows.', 'Try Zen mode to warm up without a timer.', 'Alt+P toggles punctuation, Alt+N toggles numbers.', 'Use Learn mode to build proper finger habits.', 'Save your favourite setups as presets.'];
@@ -135,8 +136,24 @@ export function render(root) {
 
     row.append(h('div', { class: 'lv word-count-lv' }, counter, h('small', {}, 'words completed')));
     wordCounter.update(0);
-
-    const tick = live => wordCounter.update(live.words);
+    const mkStat = (show, label) => {
+      if (!show) return null;
+      const v = h('span', {}, '0');
+      row.append(h('div', { class: 'lv' }, v, h('small', {}, label)));
+      return v;
+    };
+    const timerEl = settings.timerStyle !== 'none' ? mkStat(true, test.limitMs != null ? 'seconds left' : 'seconds') : null;
+    if (timerEl && test.limitMs != null) timerEl.textContent = String(Math.ceil(test.limitMs / 1000));
+    const wpmEl = mkStat(settings.showWpm, unitLabel().toLowerCase());
+    const accEl = mkStat(settings.showAcc, 'accuracy %');
+    const errEl = mkStat(settings.showErrors, 'errors');
+    const tick = (live, t) => {
+      wordCounter.update(live.words);
+      if (timerEl) timerEl.textContent = test.limitMs != null ? String(Math.max(0, Math.ceil((test.limitMs - t) / 1000))) : String(Math.floor(t / 1000));
+      if (wpmEl) wpmEl.textContent = formatSpeed(live.wpm);
+      if (accEl) accEl.textContent = live.acc.toFixed(0);
+      if (errEl) errEl.textContent = String(live.errors);
+    };
     return { row, tick };
   }
   function newTest(repeat) {
@@ -158,9 +175,9 @@ export function render(root) {
     typing = createTyping({
       mount, test, moreWords: test.limitMs ? (settings.mode === 'custom' ? () => test.base : moreWords) : null,
       onTarget: km ? km.highlight : null,
-      onStart: showTypingFocus,
+      onStart: () => { showTypingFocus(); track('test_start', { mode: settings.mode }); },
       onActivity: showTypingFocus,
-      onTick: l => live.tick(l),
+      onTick: (l, t) => live.tick(l, t),
       onFinish: (eng, info) => finish(eng, info)
     });
     soundBtn = h('button', { class: 'opt', type: 'button', 'aria-pressed': settings.soundOn, 'aria-label': settings.soundOn ? 'Turn sound off' : 'Turn sound on', onClick: () => setSetting('soundOn', !settings.soundOn) }, settings.soundOn ? '🔊 sound on' : '🔇 sound off');
@@ -169,7 +186,8 @@ export function render(root) {
       h('button', { class: 'opt', onClick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => toast('Full screen is not available here', 'err')) }, '⛶ full screen'),
       soundBtn,
       h('button', { class: 'opt', onClick: () => M.focusModal() }, 'focus mode'),
-      h('button', { class: 'opt', onClick: () => M.shortcutsModal() }, '⌨ shortcuts'));
+      h('button', { class: 'opt', onClick: () => M.shortcutsModal() }, '⌨ shortcuts'),
+      test.zen && h('button', { class: 'opt', onClick: () => typing && typing.finishNow(), 'aria-label': 'Finish zen test' }, '✓ finish'));
     stage.append(controls);
     if (!settings.hideTips) stage.append(h('div', { class: 'tip' }, '💡 ' + TIPS[Math.floor(Math.random() * TIPS.length)]));
     typing.focus();
@@ -182,6 +200,7 @@ export function render(root) {
     if (!r.failed && settings.minWpm > 0 && r.wpm < settings.minWpm) r.failed = 'minWpm';
     if (!r.failed && settings.minAcc > 0 && r.accuracy < settings.minAcc) r.failed = 'minAcc';
     if (!r.failed && r.duration < 1) { newTest(false); return; }
+    track('test_complete', { mode: r.mode, wpm_bucket: Math.floor(r.wpm / 10) * 10, accuracy: Math.round(r.accuracy) });
     const out = await saveFinishedResult(r);
     if (!wrap.isConnected) return;
     showingResult = true; cfg.style.display = 'none'; stage.innerHTML = ''; stage.classList.add('result-stage');
@@ -193,7 +212,11 @@ export function render(root) {
     if (modalState.open) return;
     if (e.getModifierState && capsEl && !settings.hideCaps) capsEl.textContent = e.getModifierState('CapsLock') ? '⇪ Caps Lock is on' : '';
     const q = settings.quickRestart;
-    if ((q === 'tab' && e.key === 'Tab') || (q === 'esc' && e.key === 'Escape')) { e.preventDefault(); newTest(false); return; }
+    if (e.type === 'keydown' && ((q === 'tab' && e.key === 'Tab') || (q === 'esc' && e.key === 'Escape'))) {
+      const ae = document.activeElement;
+      if (q === 'tab' && ae && ae !== typing?.input && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      e.preventDefault(); newTest(false); return;
+    }
     if (showingResult) { if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') newTest(false); return; }
     if (typing && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== typing.input && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) typing.focus();
   }

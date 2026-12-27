@@ -1,0 +1,3 @@
+# Typing Panda ads.txt
+# Replace the line below with your real AdSense line after approval:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

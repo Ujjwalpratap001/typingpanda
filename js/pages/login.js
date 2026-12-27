@@ -1,7 +1,8 @@
 import { h, toast, openModal } from '../util.js';
-import { cloud, validUsername } from '../backend.js?leaderboard-fixes-20261219';
+import { cloud, validUsername } from '../backend.js';
 import { cleanUsername } from '../username.js';
 import { navigate } from '../router.js';
+import { track } from '../analytics.js';
 
 export function notConfigured() {
   return h('div', { class: 'card auth-card' },
@@ -94,7 +95,7 @@ export async function render(root, p, query = {}) {
         google.textContent = 'Connecting to Google…';
         try {
           await cloud.signInProvider('google');
-          if (cloud.profile) navigate('/account');
+          if (cloud.profile) { track('login', { method: 'google' }); navigate('/account'); }
           else { notice = ''; draw('complete'); }
         } catch (e) {
           google.disabled = false;
@@ -137,7 +138,7 @@ export async function render(root, p, query = {}) {
       try {
         if (mode === 'login') {
           await cloud.signIn(email.value.trim(), password.querySelector('input').value);
-          if (cloud.profile) navigate('/account');
+          if (cloud.profile) { track('login', { method: 'email' }); navigate('/account'); }
           else draw('complete');
         } else {
           const username = cleanUsername(usernameInput.value);
@@ -148,6 +149,7 @@ export async function render(root, p, query = {}) {
             if (pass.length < 6) throw new Error('Password must be at least 6 characters.');
             if (pass !== confirmPassword.querySelector('input').value) throw new Error('Passwords do not match.');
             if (!terms.checked) throw new Error('Please accept the Terms and Privacy Policy.');
+            track('sign_up', { method: 'email' });
             const result = await cloud.signUp(email.value.trim(), pass, username, username);
             if (result.verificationSent === false) {
               toast('Account created, but the verification email could not be sent. You can resend it from Account Settings.', 'err');
@@ -163,7 +165,12 @@ export async function render(root, p, query = {}) {
           navigate('/account');
         }
       } catch (e) {
-        if (cloud.user && !cloud.profile && mode !== 'complete') {
+        if (cloud.user && cloud.profileError) {
+          // Profile load failed (transient): never route an existing user to
+          // username creation, which could overwrite their profile.
+          error.textContent = cloud.errText(e) + ' Your profile could not be loaded. Please retry — your account is safe.';
+          setBusy(form, false, 'Please wait…');
+        } else if (cloud.user && !cloud.profile && mode !== 'complete') {
           notice = cloud.errText(e) + ' Your account exists; choose an available username to finish setup.';
           pendingUsername = cleanUsername(usernameInput?.value || pendingUsername);
           draw('complete');

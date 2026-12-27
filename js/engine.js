@@ -94,6 +94,7 @@ export class TypingEngine {
       const dt = this.prevKeyT == null ? null : ev.t - this.prevKeyT;
       if (dt != null && dt < 2000) { cs.ms += dt; cs.n++; }
     }
+    if (!ok && this.o.failOn === 'letter') { this.cur += ev.ch; this.finish(ev.t, 'letter'); return true; }
     if (!ok && this.o.stopOnError === 'letter') return true;                       // counted, not accepted
     if (!ok && exp === undefined && this.cur.length >= w.length + this.o.maxExtra) return true;
     this.cur += ev.ch;
@@ -113,6 +114,7 @@ export class TypingEngine {
     ev.e = ' ';
     if (!zen && this.o.strictSpace && this.cur.length < w.length) { this.wrongKeys++; ev.ok = 0; return true; }
     const ok = zen || this.same(this.cur, w);
+    if (!ok && this.o.failOn === 'word') { this.wrongKeys++; ev.ok = 0; this._commit(ev.t, false); this.finish(ev.t, 'word'); return true; }
     if (!ok && this.o.stopOnError === 'word') { this.wrongKeys++; ev.ok = 0; return true; }
     ev.ok = ok ? 1 : 0;
     if (ok) this.correctKeys++; else this.wrongKeys++;

@@ -4535,3 +4535,14 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
   .home-hub-card { min-height: 225px; }
 }
 
+
+/* Fix phase 2026-12-27: ad label/house ad inside the existing result slot */
+.result-ad-slot { flex-direction: column; }
+.ad-label { display:block; font:600 .62rem var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--sub); text-align:center; padding:.3rem 0; }
+.house-ad { text-decoration:none; color:inherit; }
+.house-ad-body { display:flex; flex-direction:column; gap:.6rem; align-items:center; justify-content:center; text-align:center; flex:1; padding:1rem; font:600 .85rem var(--font-body); color:var(--sub); }
+.house-ad-body b { font:800 1.5rem var(--font-head); color:var(--main); }
+.house-ad-cta { color:var(--main); font-weight:800; }
+.history-unavailable { margin-bottom:1rem; }
+.test-page .live-row .lv small { white-space: nowrap; }
+.test-page .live-row .lv { display:flex; align-items:baseline; gap:.35em; }

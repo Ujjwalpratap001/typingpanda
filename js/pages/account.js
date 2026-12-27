@@ -1,6 +1,6 @@
 // Account / statistics dashboard. Uses cloud results when signed in, otherwise this device's results.
 import { h, fmt, fmtDate, download, confirmModal, toast, dayKey, store, esc } from '../util.js';
-import { cloud } from '../backend.js?leaderboard-fixes-20261219';
+import { cloud } from '../backend.js';
 import { loadAllResults, computeStats, xpFor, xpForLevel, deleteLocalResult } from '../results.js';
 import { chart } from '../charts.js';
 import { ACHIEVEMENTS } from '../data.js';
@@ -34,6 +34,12 @@ export async function render(root) {
   await cloud.ready;
   const results = await loadAllResults();
   root.innerHTML = '';
+  if (loadAllResults.cloudError) {
+    root.append(h('div', { class: 'card history-unavailable', role: 'alert' },
+      h('b', {}, 'Cloud history unavailable. '),
+      h('span', { class: 'muted' }, 'Showing results saved on this device only — your account history is not deleted. '),
+      h('button', { class: 'btn sm', onClick: () => location.reload() }, 'Retry')));
+  }
   const st = computeStats(results), signed = !!(cloud.user && cloud.profile);
   const name = signed ? cloud.profile.displayName || cloud.profile.username : 'Guest';
   const friendCount = signed ? h('span', { class: 'account-friend-count' }, 'Loading friends…') : null;

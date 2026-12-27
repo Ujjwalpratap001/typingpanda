@@ -1,17 +1,19 @@
 // App shell: header, footer, global shortcuts, cloud wiring.
 import { $, h, store, toast, debounce, modalState } from './util.js';
 import { settings, setSetting, applySettings, onSettings } from './settings.js';
-import { resolve, navigate } from './router.js?seo-clean-routes-20261227';
-import { cloud } from './backend.js?leaderboard-fixes-20261219';
+import { resolve, navigate } from './router.js';
+import { cloud } from './backend.js';
 import { levelInfo, flushPending, migrateLocalResultsToCloud } from './results.js';
 import { getLocalNotifs, notifBus, seedWelcome } from './notify.js';
 import { pullAndMerge, stopSync } from './sync.js';
 import { openPalette } from './commands.js';
 import * as M from './modals.js';
 import { site } from './site-config.js';
+import { initAnalytics } from './analytics.js';
 import { DEFAULT_AVATAR } from './avatar.js';
 
 applySettings();
+initAnalytics();
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => settings.theme === 'auto' && applySettings());
 seedWelcome();
 
@@ -228,14 +230,14 @@ function renderHeader() {
 function renderFooter() {
   $('#footer').append(h('div', { class: 'wrap row spread' },
     h('div', {}, h('b', { style: 'color:#fff;font-family:var(--font-head)' }, 'Typing Panda'), ' — Practice. Improve. Type Faster.'),
-    h('div', {}, h('a', { href: 'terms-of-service.html' }, 'Terms'), h('a', { href: 'privacy-policy.html' }, 'Privacy'), h('a', { href: 'security-policy.html' }, 'Security'),
+    h('div', {}, h('a', { href: '/terms-of-service' }, 'Terms'), h('a', { href: '/privacy-policy' }, 'Privacy'), h('a', { href: '/security-policy' }, 'Security'),
       h('a', { href: '#', onClick: e => { e.preventDefault(); M.shortcutsModal(); } }, 'Shortcuts'), h('a', { href: '#', onClick: e => { e.preventDefault(); M.contactModal(); } }, 'Contact'),
       h('a', { href: '#', onClick: e => { e.preventDefault(); M.cookieModal(); } }, 'Cookies'), h('a', { href: '#', onClick: e => { e.preventDefault(); M.versionModal(); } }, 'v' + site.version))));
 }
 
 function cookieBar() {
   if (store.get('cookieAck')) return;
-  const bar = h('div', { class: 'cookie-bar', role: 'region', 'aria-label': 'Storage notice' }, h('span', {}, 'This site stores your settings and results in your browser. No ads or tracking cookies.'),
+  const bar = h('div', { class: 'cookie-bar', role: 'region', 'aria-label': 'Storage notice' }, h('span', {}, 'This site stores your settings and results in your browser and uses analytics cookies. It may show labelled advertisements.'),
     h('button', { class: 'btn sm', onClick: () => M.cookieModal() }, 'Details'), h('button', { class: 'btn sm primary', onClick: () => { store.set('cookieAck', true); bar.remove(); } }, 'OK'));
   document.body.append(bar);
 }

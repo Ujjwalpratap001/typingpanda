@@ -1,5 +1,5 @@
 import { h, debounce } from '../util.js';
-import { cloud } from '../backend.js?leaderboard-fixes-20261219';
+import { cloud } from '../backend.js';
 import { notConfigured } from './login.js';
 import { setQuery } from '../router.js';
 import { formatSpeed, unitLabel } from '../settings.js';

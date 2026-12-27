@@ -4,7 +4,7 @@ import { settings } from './settings.js';
 import { getWordset } from './textgen.js';
 import { addNotif } from './notify.js';
 import { ACHIEVEMENTS } from './data.js';
-import { cloud } from './backend.js?leaderboard-fixes-20261219';
+import { cloud } from './backend.js';
 import { validateResult, isPermissionDenied } from './result-validation.js';
 import { leaderboardPeriodKeys } from './leaderboard.js';
 
@@ -114,9 +114,13 @@ export async function uploadResult(r) {
 }
 const addPending = r => { const p = store.get('pending', []); if (!p.find(x => x.id === r.id)) { p.push(r); store.set('pending', p.slice(-20)); } };
 const removePending = id => store.set('pending', store.get('pending', []).filter(x => x.id !== id));
+export const pendingBelongsTo = (r, uid) => !r.localOwnerUid || r.localOwnerUid === uid;
 export async function flushPending() {
   if (!cloud.user) return;
   for (const r of [...store.get('pending', [])]) {
+    // Never upload another account's queued result into this account.
+    // Guest (null-owner) items follow the existing guest-migration intent.
+    if (!pendingBelongsTo(r, cloud.user.uid)) continue;
     try {
       await cloud.saveResult(r);
       removePending(r.id);
@@ -164,7 +168,14 @@ export async function loadAllResults() {
   if (cloud.user) {
     try {
       await migrateLocalResultsToCloud();
-      const cloudResults = await cloud.getResults();
+      let cloudResults;
+      try { cloudResults = await cloud.getResults(); }
+      catch (orderedError) {
+        // Missing composite index must not hide history: retry unordered.
+        console.warn('Ordered history query failed, retrying unordered:', orderedError);
+        cloudResults = await cloud.getResultsUnordered();
+      }
+      loadAllResults.cloudError = null;
       const merged = new Map(cloudResults.map(result => [result.id, result]));
       const uid = cloud.user.uid;
       for (const local of getLocalResults()) {
@@ -176,7 +187,8 @@ export async function loadAllResults() {
       }
       return [...merged.values()].sort((a, b) => b.createdAt - a.createdAt);
     } catch (e) {
-      toast('Could not load cloud results: ' + (e.message || e), 'err');
+      loadAllResults.cloudError = e;
+      toast('Cloud history unavailable — showing results saved on this device. Please retry.', 'err');
       return getLocalResults().filter(result => !result.localOwnerUid || result.localOwnerUid === cloud.user.uid);
     }
   }

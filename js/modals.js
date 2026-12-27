@@ -3,7 +3,7 @@ import { h, openModal, confirmModal, promptModal, store, toast, uid, copyText, d
 import { settings, setSetting, setMany, resetSettings, exportSettings, importSettings, resetTheme, DEFAULTS } from './settings.js';
 import { WORDSETS, FUNBOX, quoteLen } from './data.js';
 import { allQuotes, getFavs, toggleFav } from './textgen.js';
-import { cloud } from './backend.js?leaderboard-fixes-20261219';
+import { cloud } from './backend.js';
 import { site } from './site-config.js';
 import { requestSync } from './sync.js';
 import { getLocalNotifs, markLocalRead } from './notify.js';
@@ -50,7 +50,7 @@ export function cookieModal() {
   openModal({
     title: 'Cookie & storage preferences',
     content: h('div', {}, h('p', {}, 'Typing Panda uses your browser’s local storage for settings, recent results, presets and lesson progress. If you sign in, Firebase also uses its own storage to keep you signed in.'),
-      h('p', { class: 'muted' }, 'No advertising or analytics cookies are used by this site.')),
+      h('p', { class: 'muted' }, 'We use Google Analytics cookies to understand usage. Labelled advertisements may be shown; if Google AdSense is enabled, Google and its partners may use cookies to serve ads based on your visits. You can opt out of personalised ads in Google Ads Settings.')),
     actions: [{ label: 'Close' }, { label: 'Clear local data', kind: 'danger', close: false, onClick: async () => { if (await confirmModal('Clear local data?', 'This deletes settings, recent results, presets and progress stored on this device.', 'Clear')) { store.keys().forEach(k => localStorage.removeItem(k)); location.reload(); } } }]
   });
 }

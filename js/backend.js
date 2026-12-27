@@ -447,6 +447,11 @@ cloud.getResults = async (n = Infinity) => {
   }
   return results;
 };
+cloud.getResultsUnordered = async () => {
+  const uid = needUser();
+  const page = await F.getDocs(F.query(F.collection(db, 'results'), F.where('userId', '==', uid), F.limit(500)));
+  return page.docs.map(fromDoc).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+};
 cloud.getResultEvents = async id => { need(); const d = await F.getDoc(F.doc(db, 'resultEvents', id)); return d.exists() ? JSON.parse(d.data().data) : null; };
 cloud.deleteResult = async id => {
   needUser();

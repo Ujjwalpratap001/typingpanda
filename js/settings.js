@@ -149,7 +149,7 @@ export function applySettings() {
     r.style.setProperty('--main', s.cMain); r.style.setProperty('--caret', s.cMain); r.style.setProperty('--err', s.cErr);
     document.body.style.backgroundImage = 'none';
   } else { custom.forEach(p => r.style.removeProperty(p)); document.body.style.backgroundImage = ''; }
-  r.style.setProperty('--fs', s.fontSize + 'px');
+  r.style.setProperty('--fs', 'min(' + s.fontSize + 'px, 6.5vw)');
   r.style.setProperty('--font-mono', `'${s.font}', ui-monospace, Menlo, Consolas, monospace`);
   r.style.setProperty('--tw', { narrow: '760px', normal: '1000px', wide: '1240px', full: '96vw' }[s.width]);
   r.style.setProperty('--lines', s.lines);
