@@ -22,18 +22,19 @@ export async function render(root) {
 
 
   root.append(h('section', { class: 'band band-light' }, h('div', { class: 'wrap', style: 'max-width:900px' },
-    h('h2', {}, 'Free online typing test and practice'),
-    h('p', { class: 'muted' }, 'Typing Panda is a free online typing practice website that helps you measure and improve your typing speed, words per minute (WPM), and accuracy. Start a typing test in your browser, practise at your own pace, and review your performance when you finish.'),
-    h('h3', { style: 'margin-top:1.4rem' }, 'Practice and improve with Typing Panda'),
-    h('p', { class: 'muted' }, 'Choose a timed test, practise with quotes, or use your own text. Typing Panda also includes guided touch-typing lessons and tools to help you build consistent keyboard skills.'),
+    h('h2', {}, 'Typing Panda ke bare mein'),
+    h('p', { class: 'muted' }, 'Typing Panda ek free typing practice website hai jo students, beginners aur office workers ko online typing practice aur free typing speed test deti hai. Yahan aap bina signup ke apni typing speed (WPM) aur accuracy check kar sakte ho.'),
+    h('p', { class: 'muted' }, 'Hamara goal hai ki typing practice simple, fast aur sabke liye free rahe. Typing Panda (TypingPanda) par aap daily practice karke apni typing speed aur accuracy dono improve kar sakte ho.'),
+    h('h3', { style: 'margin-top:1.4rem' }, 'Free typing test aur daily typing practice'),
+    h('p', { class: 'muted' }, 'Chahe aap free typing test for students dhoondh rahe ho, typing practice for beginners shuru karna chahte ho, ya apna WPM check karna chahte ho — Typing Panda par aap online typing test de sakte ho aur result mein speed ke saath accuracy bhi dekh sakte ho.'),
     h('ul', { style: 'padding-left:1.35rem;line-height:1.9' },
-      h('li', {}, 'Free online typing tests with time and word-count options.'),
-      h('li', {}, 'Live typing speed, WPM, accuracy, and detailed result analysis.'),
-      h('li', {}, 'Touch-typing lessons for beginners, from the home row to paragraphs.'),
-      h('li', {}, 'Quotes, custom text, personal progress, and leaderboards.')),
+      h('li', {}, 'Free typing speed test with live WPM and accuracy tracking.'),
+      h('li', {}, '1-minute typing test free, along with other timed test options.'),
+      h('li', {}, 'Daily typing practice for beginners, students and regular typists.'),
+      h('li', {}, 'Typing practice without signup — start as a guest, no account required.')),
     h('h3', { style: 'margin-top:1.4rem' }, 'How to use the typing speed test'),
-    h('p', { class: 'muted' }, 'Choose a test mode and duration on the Practice page, then start typing the words shown. When the test ends, review your WPM and accuracy to see how you performed. WPM means words per minute; a common calculation treats five correctly typed characters as one word.'),
-    h('p', { class: 'muted' }, 'Learning touch typing? Open ', h('a', { href: '#/learn' }, 'Typing Panda Learn mode'), ' for guided lessons, or ', h('a', { href: '#/' }, 'start a free typing test'), ' to practise right away.')
+    h('p', { class: 'muted' }, 'Practice page par test mode aur duration choose karein, phir screen par dikhaye gaye words type karein. Test khatam hone par apna WPM aur accuracy review karein. WPM ka matlab words per minute hota hai; aam taur par har five correctly typed characters ko one word maana jata hai.'),
+    h('p', { class: 'muted' }, 'Touch typing seekh rahe hain? Guided lessons ke liye ', h('a', { href: '#/learn' }, 'Typing Panda Learn mode'), ' open karein, ya abhi ', h('a', { href: '#/' }, 'free typing test start karein'), '.')
   )));
 
   root.append(h('section', { class: 'band band-dark' }, h('div', { class: 'wrap' }, h('h2', {}, 'Why typing speed matters'), h('div', { class: 'grid g3', style: 'margin-top:1rem' },
