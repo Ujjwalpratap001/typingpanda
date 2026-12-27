@@ -74,9 +74,9 @@ Built with plain **HTML, CSS, and JavaScript (ES modules)** — no build step re
 
 **Live URL (canonical):** https://typing-panda.web.app/
 
-The canonical public website is Firebase Hosting at https://typing-panda.web.app/ — every push to `main` auto-deploys there via the GitHub Actions workflow (`.github/workflows/project-checks.yml`). The GitHub Pages copy (ujjwalpratap001.github.io/typingpanda) is only a mirror; all canonical/OG/sitemap URLs point to typing-panda.web.app so search engines index one domain. There is no npm install or build step.
+The canonical public website is Firebase Hosting at https://typing-panda.web.app/. Every push to `main` runs the project checks and automatically deploys the site to Firebase Hosting through `.github/workflows/project-checks.yml`. The GitHub Pages copy is a legacy mirror; Firebase Hosting is the preferred public URL. There is no npm install or build step.
 
-Every push to `main` updates the Firebase Hosting site (and the GitHub Pages mirror). The `404.html` file handles client-side routes such as Learn, About and profile pages when a route is opened directly or refreshed.
+The canonical site uses clean URLs with page-specific HTML metadata: `/` (Home), `/practice`, `/learn`, `/leaderboards` and `/about`. Firebase Hosting serves a separate HTML entry point for each indexable page and routes account-only pages to a `noindex` application shell. The GitHub Pages mirror retains hash-route compatibility.
 
 To run locally without deploying: `python3 -m http.server 8000` in this folder, then open http://localhost:8000 (ES modules need HTTP, not `file://`).
 
@@ -95,7 +95,7 @@ No environment variables are used — everything is in `js/firebase-config.js` a
 
 ## Routes
 
-`/#/` practice · `/#/learn` (`?lesson=home-1`) · `/#/leaderboards` (filters kept in the URL) · `/#/about` · `/#/settings` · `/#/login` · `/#/account` · `/#/account-settings` · `/#/profile` · `/#/profile/:username` · `/#/friends` · plus `terms-of-service.html`, `privacy-policy.html`, `security-policy.html`.
+`/` Home · `/practice` Practice · `/learn` (lesson selection in query parameters) · `/leaderboards` (filters kept in the URL) · `/about` About · `/settings` · `/login` · `/account` · `/account-settings` · `/profile` · `/profile/:username` · `/friends` · plus `terms-of-service.html`, `privacy-policy.html`, `security-policy.html`.
 
 ## Firestore collections
 
