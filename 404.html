@@ -4,14 +4,19 @@
 <meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-  // GitHub Pages serves this file for unknown paths such as /settings or /profile/ujjwal.
-  // We turn the path into a hash route and open the app, so every URL works on refresh.
+  // GitHub Pages has no rewrite rules, so route its clean-looking paths back into the app.
+  // Firebase Hosting serves this file as a real 404 and keeps the helpful message below.
   (function () {
-    var host = location.hostname, parts = location.pathname.split('/').filter(Boolean);
-    var base = host.endsWith('github.io') && parts.length ? '/' + parts.shift() : '';
+    if (!location.hostname.endsWith('github.io')) return;
+    var parts = location.pathname.split('/').filter(Boolean);
+    var base = parts.length ? '/' + parts.shift() : '';
     var route = '/' + parts.join('/');
     var known = /^\/(home|practice|learn|leaderboards|about|settings|login|account|account-settings|profile|friends)(\/|$)/.test(route);
     location.replace(base + '/index.html#' + (known ? route : '/404') + location.search);
   })();
 </script></head>
-<body style="background:#050D2E;color:#fff;font-family:sans-serif;padding:2rem">Redirecting…</body></html>
+<body style="background:#050D2E;color:#fff;font-family:sans-serif;padding:2rem">
+  <h1>Page not found</h1>
+  <p>The page you requested does not exist on Typing Panda.</p>
+  <p><a href="/" style="color:#C6FF00">Go to Typing Panda Home</a></p>
+</body></html>
