@@ -5,9 +5,9 @@ const routes = [
   [/^\/$/, () => import('./pages/test.js?v=seo-copy-move-20261222'), 'practice'],
   [/^\/learn$/, () => import('./pages/learn.js'), 'learn'],
   [/^\/leaderboards$/, () => import('./pages/leaderboards.js'), 'leaderboards'],
-  [/^\\/home$/, () => import('./pages/about.js?v=home-hub-20261227'), 'home'],
+  [/^\/home$/, () => import('./pages/about.js?v=home-hub-20261227'), 'home'],
   // Keep the previous About URL working for bookmarks and older links.
-  [/^\\/about$/, () => import('./pages/about.js?v=home-hub-20261227'), 'home'],
+  [/^\/about$/, () => import('./pages/about.js?v=home-hub-20261227'), 'home'],
   [/^\/settings$/, () => import('./pages/settings-page.js'), 'settings'],
   [/^\/login$/, () => import('./pages/login.js?leaderboard-fixes-20261219'), 'login'],
   [/^\/account$/, () => import('./pages/account.js?activity-365d-20261223'), 'account'],
