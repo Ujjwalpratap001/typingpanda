@@ -36,7 +36,8 @@ function renderHeader() {
       bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
       command: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7m-3.5-3.5h7"/>',
       menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>'
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+      home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/>'
     };
     return h('span', { class: 'nav-icon ' + extra, 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || '') + '</svg>' });
   };
@@ -47,7 +48,7 @@ function renderHeader() {
     onClick: () => hd.classList.remove('nav-open')
   }, icon(glyph), h('span', {}, label));
   const nav = h('nav', { class: 'nav-links', 'aria-label': 'Main navigation' },
-    link('/about', 'About', 'about', 'info'),
+    link('/home', 'Home', 'home', 'home'),
     link('/', 'Practice', 'practice', 'keyboard'),
     link('/learn', 'Learn', 'learn', 'book'),
     link('/leaderboards', 'Leaderboard', 'leaderboards', 'trophy'));
@@ -207,15 +208,14 @@ function renderHeader() {
 
   hd.append(h('div', { class: 'wrap nav' },
     h('a', {
-      href: '#/',
+      href: '#/home',
       class: 'brand-wordmark',
-      'aria-label': 'Typing Panda — Practice',
-      title: 'Go to Practice',
+      'aria-label': 'Typing Panda — Home',
+      title: 'Go to Home',
       onClick: e => {
         hd.classList.remove('nav-open');
-        if (currentId === 'practice') {
+        if (currentId === 'home') {
           e.preventDefault();
-          document.dispatchEvent(new Event('panda:restart'));
           window.scrollTo({ top: 0, behavior: settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
       }
