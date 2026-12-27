@@ -47,10 +47,10 @@ function renderHeader() {
     onClick: () => hd.classList.remove('nav-open')
   }, icon(glyph), h('span', {}, label));
   const nav = h('nav', { class: 'nav-links', 'aria-label': 'Main navigation' },
+    link('/about', 'About', 'about', 'info'),
     link('/', 'Practice', 'practice', 'keyboard'),
     link('/learn', 'Learn', 'learn', 'book'),
-    link('/leaderboards', 'Leaderboard', 'leaderboards', 'trophy'),
-    link('/about', 'About', 'about', 'info'));
+    link('/leaderboards', 'Leaderboard', 'leaderboards', 'trophy'));
   const controls = h('div', { class: 'nav-end' });
 
   if (cloud.user && cloud.profile) {
