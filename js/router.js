@@ -25,8 +25,8 @@ const PAGE_SEO = {
     description: 'Learn touch typing with guided beginner lessons, home-row exercises, finger guidance and paragraph practice on Typing Panda.'
   },
   about: {
-    title: 'About Typing Panda | Features, Lessons & FAQs',
-    description: 'Discover Typing Panda, a free online typing test and practice platform. Explore typing modes, touch-typing lessons, WPM scoring, progress tools and FAQs.'
+    title: 'About Typing Panda | Free Typing Test & Practice',
+    description: 'About Typing Panda: take a free typing test, check WPM and accuracy, and build daily typing skills with beginner-friendly online practice — no sign-up needed.'
   },
   leaderboards: {
     title: 'Typing Leaderboards | Typing Panda',
