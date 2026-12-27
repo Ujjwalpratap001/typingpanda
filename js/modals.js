@@ -205,7 +205,7 @@ export function practiceWordsModal(title, words) {
   const uniq = [...new Set(words)];
   if (!uniq.length) { toast('Nothing to practise here — nice!'); return; }
   const reps = h('select', {}, [1, 3, 5].map(n => h('option', { value: n }, n + '×')));
-  openModal({ title, content: h('div', {}, h('div', {}, uniq.slice(0, 60).map(w => h('span', { class: 'chip' }, w))), h('label', { class: 'f' }, 'Repeat each list'), reps), actions: [{ label: 'Copy words', close: false, onClick: () => copyText(uniq.join(' ')) }, { label: 'Start practice', kind: 'primary', onClick: () => { let t = []; for (let i = 0; i < +reps.value; i++) t = t.concat([...uniq].sort(() => Math.random() - 0.5)); setMany({ mode: 'custom', customText: t.join(' '), customLimit: 'text' }); navigate('/'); } }] });
+  openModal({ title, content: h('div', {}, h('div', {}, uniq.slice(0, 60).map(w => h('span', { class: 'chip' }, w))), h('label', { class: 'f' }, 'Repeat each list'), reps), actions: [{ label: 'Copy words', close: false, onClick: () => copyText(uniq.join(' ')) }, { label: 'Start practice', kind: 'primary', onClick: () => { let t = []; for (let i = 0; i < +reps.value; i++) t = t.concat([...uniq].sort(() => Math.random() - 0.5)); setMany({ mode: 'custom', customText: t.join(' '), customLimit: 'text' }); navigate('/practice'); } }] });
 }
 export function funboxModal() {
   const list = h('div', { class: 'cmd-list' }, FUNBOX.map(f => h('button', { class: 'cmd' + (settings.funbox === f.id ? ' sel' : ''), onClick: () => { setSetting('funbox', f.id); toast(f.id === 'none' ? 'Funbox off' : 'Funbox: ' + f.name + ' (not ranked)'); box.close(); } }, h('span', {}, f.name, h('br'), h('small', {}, f.desc)), f.id !== 'none' && h('span', { class: 'pill exp' }, 'experimental'))));
