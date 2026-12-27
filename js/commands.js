@@ -8,12 +8,12 @@ import { FUNBOX } from './data.js';
 
 function list() {
   const t = (title, run, hint = '') => ({ title, run, hint });
-  const onTest = f => () => { f(); navigate('/'); };
+  const onTest = f => () => { f(); navigate('/practice'); };
   const cmds = [
-    t('Go to Practice', () => navigate('/')), t('Go to Learn', () => navigate('/learn')), t('Go to Leaderboards', () => navigate('/leaderboards')),
+    t('Go to Home', () => navigate('/')), t('Go to Practice', () => navigate('/practice')), t('Go to Learn', () => navigate('/learn')), t('Go to Leaderboards', () => navigate('/leaderboards')),
     t('Go to About', () => navigate('/about')), t('Open Settings', () => navigate('/settings')), t('Open Account', () => navigate(cloud.user ? '/account' : '/login')),
     t('Open Friends', () => navigate('/friends')), t('Search profiles', () => navigate('/profile')), t('Login / Register', () => navigate('/login')),
-    t('Start a new test', () => { navigate('/'); document.dispatchEvent(new Event('panda:restart')); }, 'Tab'),
+    t('Start a new test', () => { navigate('/practice'); document.dispatchEvent(new Event('panda:restart')); }, 'Tab'),
     t('Mode: time', onTest(() => setSetting('mode', 'time'))), t('Mode: words', onTest(() => setSetting('mode', 'words'))), t('Mode: quote', onTest(() => setSetting('mode', 'quote'))),
     t('Mode: zen', onTest(() => setSetting('mode', 'zen'))), t('Mode: custom text…', () => M.customTextModal()),
     ...[15, 30, 60, 120].map(n => t(`Select ${n} seconds`, onTest(() => setMany({ mode: 'time', time: n })))),
