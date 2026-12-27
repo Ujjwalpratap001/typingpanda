@@ -104,6 +104,7 @@
         "source": "/profile/**",
         "destination": "/app.html"
       }
-    ]
+    ],
+    "trailingSlash": false
   }
 }
