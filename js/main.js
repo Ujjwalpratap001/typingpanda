@@ -1,7 +1,7 @@
 // App shell: header, footer, global shortcuts, cloud wiring.
 import { $, h, store, toast, debounce, modalState } from './util.js';
 import { settings, setSetting, applySettings, onSettings } from './settings.js';
-import { resolve, navigate } from './router.js?home-hub-20261227';
+import { resolve, navigate } from './router.js?seo-clean-routes-20261227';
 import { cloud } from './backend.js?leaderboard-fixes-20261219';
 import { levelInfo, flushPending, migrateLocalResultsToCloud } from './results.js';
 import { getLocalNotifs, notifBus, seedWelcome } from './notify.js';
@@ -15,7 +15,7 @@ applySettings();
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => settings.theme === 'auto' && applySettings());
 seedWelcome();
 
-let cloudUnread = 0, currentId = 'practice';
+let cloudUnread = 0, currentId = 'home';
 const initials = () => ((cloud.profile && cloud.profile.username) || (cloud.user && (cloud.user.displayName || cloud.user.email)) || '?')[0].toUpperCase();
 
 function renderHeader() {
@@ -49,9 +49,10 @@ function renderHeader() {
   }, icon(glyph), h('span', {}, label));
   const nav = h('nav', { class: 'nav-links', 'aria-label': 'Main navigation' },
     link('/home', 'Home', 'home', 'home'),
-    link('/', 'Practice', 'practice', 'keyboard'),
+    link('/practice', 'Practice', 'practice', 'keyboard'),
     link('/learn', 'Learn', 'learn', 'book'),
-    link('/leaderboards', 'Leaderboard', 'leaderboards', 'trophy'));
+    link('/leaderboards', 'Leaderboard', 'leaderboards', 'trophy'),
+    link('/about', 'About', 'about', 'info'));
   const controls = h('div', { class: 'nav-end' });
 
   if (cloud.user && cloud.profile) {
