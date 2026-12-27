@@ -5,7 +5,9 @@ const routes = [
   [/^\/$/, () => import('./pages/test.js?v=seo-copy-move-20261222'), 'practice'],
   [/^\/learn$/, () => import('./pages/learn.js'), 'learn'],
   [/^\/leaderboards$/, () => import('./pages/leaderboards.js'), 'leaderboards'],
-  [/^\/about$/, () => import('./pages/about.js?v=seo-about-copy-20261222'), 'about'],
+  [/^\\/home$/, () => import('./pages/about.js?v=home-hub-20261227'), 'home'],
+  // Keep the previous About URL working for bookmarks and older links.
+  [/^\\/about$/, () => import('./pages/about.js?v=home-hub-20261227'), 'home'],
   [/^\/settings$/, () => import('./pages/settings-page.js'), 'settings'],
   [/^\/login$/, () => import('./pages/login.js?leaderboard-fixes-20261219'), 'login'],
   [/^\/account$/, () => import('./pages/account.js?activity-365d-20261223'), 'account'],
@@ -24,9 +26,9 @@ const PAGE_SEO = {
     title: 'Learn Touch Typing Online | Typing Panda',
     description: 'Learn touch typing with guided beginner lessons, home-row exercises, finger guidance and paragraph practice on Typing Panda.'
   },
-  about: {
-    title: 'About Typing Panda | Free Typing Test & Practice',
-    description: 'About Typing Panda: take a free typing test, check WPM and accuracy, and build daily typing skills with beginner-friendly online practice — no sign-up needed.'
+  home: {
+    title: 'Typing Panda Home | Free Typing Test, Practice & Learn',
+    description: 'Welcome to Typing Panda — learn touch typing, take a free online typing test, check WPM and accuracy, and compare results on the leaderboard. Start practising without sign-up.'
   },
   leaderboards: {
     title: 'Typing Leaderboards | Typing Panda',
