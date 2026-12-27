@@ -21,7 +21,11 @@
 </p>
 
 <p align="center">
-  <a href="https://typing-panda.web.app/" target="_blank" rel="noopener noreferrer"><strong>🌐 Visit Typing Panda</strong></a>
+  <a href="https://typing-panda.web.app/" target="_blank" rel="noopener noreferrer"><strong>Home</strong></a> ·
+  <a href="https://typing-panda.web.app/practice" target="_blank" rel="noopener noreferrer"><strong>Practice</strong></a> ·
+  <a href="https://typing-panda.web.app/learn" target="_blank" rel="noopener noreferrer"><strong>Learn</strong></a> ·
+  <a href="https://typing-panda.web.app/leaderboards" target="_blank" rel="noopener noreferrer"><strong>Leaderboard</strong></a> ·
+  <a href="https://typing-panda.web.app/about" target="_blank" rel="noopener noreferrer"><strong>About</strong></a>
 </p>
 
 ---
