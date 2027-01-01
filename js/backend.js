@@ -219,7 +219,7 @@ cloud.signInProvider = async name => {
   need();
   if (name !== 'google' && name !== 'github') throw new Error('This sign-in provider is not supported.');
   const provider = name === 'google' ? new A.GoogleAuthProvider() : new A.GithubAuthProvider();
-  const mobileBrowser = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const mobileBrowser = typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   cloud.redirecting = false;
   if (mobileBrowser) {
     cloud.redirecting = true;
