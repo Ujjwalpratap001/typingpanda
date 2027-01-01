@@ -51,7 +51,7 @@ export async function render(root, p, query = {}) {
   }
 
   let mode = cloud.user && !cloud.profile ? 'complete' : (query.mode === 'register' ? 'register' : 'login');
-  let notice = '';
+  let notice = cloud.authError ? cloud.errText(cloud.authError) : '';
   let pendingUsername = '';
   let checkTimer = null;
   let checkVersion = 0;
