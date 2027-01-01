@@ -24,12 +24,21 @@ const lower = normalizeUsername;
 const ms = t => (t && t.toMillis ? t.toMillis() : t || 0);
 const clean = o => JSON.parse(JSON.stringify(o));
 
-async function loadProfile() {
-  const uid = cloud.user.uid;
+async function loadProfile(uid = cloud.user?.uid) {
+  if (!uid) throw new Error('No authenticated account is available.');
   const snap = await F.getDoc(F.doc(db, 'users', uid));
-  cloud.profile = snap.exists() ? snap.data() : null;
-  cloud.details = null;
-  if (cloud.profile) { const d = await F.getDoc(F.doc(db, 'profileDetails', uid)); cloud.details = d.exists() ? d.data() : {}; }
+  const profile = snap.exists() ? snap.data() : null;
+  let details = null;
+  if (profile) {
+    const detailSnap = await F.getDoc(F.doc(db, 'profileDetails', uid));
+    details = detailSnap.exists() ? detailSnap.data() : {};
+  }
+  // Never let a slower request for an old account overwrite the active session.
+  if (cloud.user?.uid === uid) {
+    cloud.profile = profile;
+    cloud.details = details;
+  }
+  return { profile, details };
 }
 
 async function init() {
@@ -38,18 +47,34 @@ async function init() {
   A = authM; F = fsM;
   appInstance = appM.initializeApp(firebaseConfig);
   auth = A.getAuth(appInstance); db = F.getFirestore(appInstance);
+  // Consume OAuth redirect results on mobile browsers and popup-fallback sessions.
+  try { await A.getRedirectResult(auth); }
+  catch (e) { cloud.authError = e; console.error('OAuth redirect sign-in failed', e); }
+
   await new Promise(res => {
     let first = true;
+    let stateVersion = 0;
     A.onAuthStateChanged(auth, async u => {
+      const version = ++stateVersion;
       cloud.user = u ? { uid: u.uid, email: u.email, emailVerified: u.emailVerified, displayName: u.displayName, providers: u.providerData.map(p => p.providerId) } : null;
       cloud.profile = null;
       cloud.details = null;
       cloud.profileLoaded = false;
       cloud.profileError = null;
       if (u) {
-        try { await loadProfile(); }
-        catch (e) { console.error('Could not load user profile', e); cloud.error = e; cloud.profileError = e; }
+        try {
+          const loaded = await loadProfile(u.uid);
+          if (version !== stateVersion) return;
+          cloud.profile = loaded.profile;
+          cloud.details = loaded.details;
+        } catch (e) {
+          if (version !== stateVersion) return;
+          console.error('Could not load user profile', e);
+          cloud.error = e;
+          cloud.profileError = e;
+        }
       }
+      if (version !== stateVersion) return;
       cloud.profileLoaded = true;
       cloud.emit();
       if (first) { first = false; res(); }
@@ -64,12 +89,27 @@ cloud.waitForProfile = async uid => {
     if (cloud.profileError) throw cloud.profileError;
     return cloud.profile;
   }
-  await new Promise(resolve => {
-    const stop = cloud.onChange(() => {
-      if (cloud.user?.uid === uid && cloud.profileLoaded) { stop(); resolve(); }
+  await new Promise((resolve, reject) => {
+    let settled = false;
+    let stop = () => {};
+    let timer;
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      stop();
+      clearTimeout(timer);
+      if (error) reject(error); else resolve();
+    };
+    timer = setTimeout(() => finish(new Error('Sign-in succeeded, but your profile is taking too long to load. Please retry.')), 15000);
+    stop = cloud.onChange(() => {
+      if (cloud.user?.uid === uid && cloud.profileLoaded) finish(cloud.profileError || null);
+      else if (cloud.profileLoaded && cloud.user?.uid && cloud.user.uid !== uid) {
+        finish(new Error('The active account changed during sign-in. Please try again.'));
+      }
     });
+    // Close the race where the auth observer finished just before this listener was attached.
+    if (cloud.user?.uid === uid && cloud.profileLoaded) finish(cloud.profileError || null);
   });
-  if (cloud.profileError) throw cloud.profileError;
   return cloud.profile;
 };
 
@@ -179,9 +219,25 @@ cloud.signInProvider = async name => {
   need();
   if (name !== 'google' && name !== 'github') throw new Error('This sign-in provider is not supported.');
   const provider = name === 'google' ? new A.GoogleAuthProvider() : new A.GithubAuthProvider();
-  const cred = await A.signInWithPopup(auth, provider);
-  await cloud.waitForProfile(cred.user.uid);
-  return cred;
+  const mobileBrowser = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  cloud.redirecting = false;
+  if (mobileBrowser) {
+    cloud.redirecting = true;
+    await A.signInWithRedirect(auth, provider);
+    return null;
+  }
+  try {
+    const cred = await A.signInWithPopup(auth, provider);
+    await cloud.waitForProfile(cred.user.uid);
+    return cred;
+  } catch (e) {
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) {
+      cloud.redirecting = true;
+      await A.signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw e;
+  }
 };
 cloud.linkProvider = async name => { needUser(); await A.linkWithPopup(auth.currentUser, name === 'google' ? new A.GoogleAuthProvider() : new A.GithubAuthProvider()); cloud.user.providers = auth.currentUser.providerData.map(p => p.providerId); cloud.emit(); };
 cloud.unlinkProvider = async id => { needUser(); if (auth.currentUser.providerData.length < 2) throw new Error('You need at least one sign-in method.'); await A.unlink(auth.currentUser, id); cloud.user.providers = auth.currentUser.providerData.map(p => p.providerId); cloud.emit(); };
@@ -191,7 +247,7 @@ cloud.signOut = async () => { need(); await A.signOut(auth); };
 cloud.changePassword = async (oldPw, newPw) => { needUser(); const u = auth.currentUser; await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, oldPw)); await A.updatePassword(u, newPw); };
 cloud.changeEmail = async (pw, email) => { needUser(); const u = auth.currentUser; await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pw)); await A.verifyBeforeUpdateEmail(u, email); };
 cloud.errText = e => {
-  const m = { 'auth/invalid-credential': 'Wrong email or password.', 'auth/user-not-found': 'No account with that email.', 'auth/wrong-password': 'Wrong email or password.', 'auth/email-already-in-use': 'That email already has an account.', 'auth/weak-password': 'Password must be at least 6 characters.', 'auth/invalid-email': 'That email address looks invalid.', 'auth/popup-closed-by-user': 'Sign-in window was closed.', 'auth/too-many-requests': 'Too many attempts. Try again later.', 'auth/network-request-failed': 'Network error. Check your connection.', 'auth/requires-recent-login': 'For safety, sign out and sign in again, then retry.', 'auth/account-exists-with-different-credential': 'This email already uses a different sign-in method.', 'permission-denied': 'Permission denied by security rules. Please retry or contact support.', 'unavailable': 'Firebase is temporarily unavailable. Check your connection and retry.', 'deadline-exceeded': 'The request timed out. Please retry.', 'failed-precondition': 'This operation needs an additional Firebase index or configuration. Please contact support.', 'resource-exhausted': 'Too many requests. Please wait and retry.' };
+  const m = { 'auth/invalid-credential': 'Wrong email or password.', 'auth/user-not-found': 'No account with that email.', 'auth/wrong-password': 'Wrong email or password.', 'auth/email-already-in-use': 'That email already has an account.', 'auth/weak-password': 'Password must be at least 6 characters.', 'auth/invalid-email': 'That email address looks invalid.', 'auth/popup-closed-by-user': 'Sign-in window was closed.', 'auth/too-many-requests': 'Too many attempts. Try again later.', 'auth/network-request-failed': 'Network error. Check your connection.', 'auth/requires-recent-login': 'For safety, sign out and sign in again, then retry.', 'auth/account-exists-with-different-credential': 'This email already uses a different sign-in method. Try the provider you originally used.', 'auth/unauthorized-domain': 'This website domain is not authorized in Firebase Authentication. Please contact Typing Panda support.', 'auth/operation-not-allowed': 'This sign-in method is currently disabled. Please contact Typing Panda support.', 'auth/popup-blocked': 'Your browser blocked the sign-in popup. Please retry.', 'auth/web-storage-unsupported': 'Your browser privacy settings blocked the sign-in session. Try allowing site storage or using another browser.', 'auth/invalid-api-key': 'Firebase authentication is misconfigured. Please contact Typing Panda support.', 'auth/invalid-app-credential': 'Google sign-in could not verify this website. Please try again or use email sign-in.', 'permission-denied': 'Permission denied by security rules. Please retry or contact support.', 'unavailable': 'Firebase is temporarily unavailable. Check your connection and retry.', 'deadline-exceeded': 'The request timed out. Please retry.', 'failed-precondition': 'This operation needs an additional Firebase index or configuration. Please contact support.', 'resource-exhausted': 'Too many requests. Please wait and retry.' };
   return m[e.code] || e.message || 'Something went wrong.';
 };
 
