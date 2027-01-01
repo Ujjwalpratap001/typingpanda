@@ -95,6 +95,7 @@ export async function render(root, p, query = {}) {
         google.textContent = 'Connecting to Google…';
         try {
           await cloud.signInProvider('google');
+          if (cloud.redirecting) return;
           if (cloud.profile) { track('login', { method: 'google' }); navigate('/account'); }
           else { notice = ''; draw('complete'); }
         } catch (e) {
