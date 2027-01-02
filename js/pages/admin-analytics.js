@@ -61,7 +61,7 @@ export async function render(root) {
 
       insights.append(
         h('article', { class: 'card tp-admin-stat' }, h('h2', {}, 'Average accuracy'), h('strong', {}, fmt(data.averageAccuracy30d) + '%'), h('p', { class: 'muted' }, 'Calculated from ' + fmt(data.averageSampleSize) + ' recent tests.')),
-        h('article', { class: 'card tp-admin-stat' }, h('h2', {}, 'Visitor analytics'), h('p', {}, 'Unique visitors and live active users are measured in Google Analytics, not inferred from Firestore typing tests.'), h('a', { href: 'https://analytics.google.com/analytics/web/#/p/', target: '_blank', rel: 'noopener noreferrer' }, 'View GA4 Realtime ↗'))
+        h('article', { class: 'card tp-admin-stat' }, h('h2', {}, 'Visitor analytics'), h('p', {}, 'Unique visitors and live active users are measured in Google Analytics, not inferred from Firestore typing tests.'), h('a', { href: 'https://analytics.google.com/analytics/web/#/realtime', target: '_blank', rel: 'noopener noreferrer' }, 'View GA4 Realtime ↗'))
       );
       status.textContent = 'Updated ' + new Date(data.generatedAt).toLocaleString('en-IN') + '. Dashboard access is restricted to the owner account.';
       if (data.sampleCapped) status.textContent += ' Chart averages use the latest 1,000 public results.';
