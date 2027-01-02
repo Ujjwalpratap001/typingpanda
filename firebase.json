@@ -98,6 +98,22 @@
     ],
     "rewrites": [
       {
+        "source": "/practice",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/learn",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/leaderboards",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/about",
+        "destination": "/app.html"
+      },
+      {
         "source": "/login",
         "destination": "/app.html"
       },
