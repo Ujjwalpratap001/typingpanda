@@ -4546,3 +4546,30 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
 .history-unavailable { margin-bottom:1rem; }
 .test-page .live-row .lv small { white-space: nowrap; }
 .test-page .live-row .lv { display:flex; align-items:baseline; gap:.35em; }
+
+/* Private owner analytics dashboard */
+.tp-admin { max-width: 1180px; }
+.tp-admin-head,.tp-admin-chart-head { display:flex;align-items:flex-start;justify-content:space-between;gap:20px; }
+.tp-admin-kicker { color:var(--main);font:700 11px var(--font-mono);letter-spacing:.14em; }
+.tp-admin-head h1 { margin:8px 0 4px;font-size:clamp(30px,5vw,48px); }
+.tp-admin-head p { margin:0 0 22px; }
+.tp-admin-status { font-size:13px;margin:0 0 16px; }
+.tp-admin-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px; }
+.tp-admin-stat { min-width:0;padding:20px;display:flex;flex-direction:column;gap:8px; }
+.tp-admin-stat strong { font:800 clamp(26px,3vw,38px) var(--font-head);color:var(--main); }
+.tp-admin-stat small { color:var(--sub);font-size:11px; }
+.tp-admin-stat h2,.tp-admin-chart h2,.tp-admin-links h2 { margin:0;font-size:17px; }
+.tp-admin-chart { margin-top:16px;padding:22px; }
+.tp-admin-chart-head { align-items:center; }
+.tp-admin-chart-head p { margin:5px 0 0;font-size:12px; }
+.tp-admin-chart-head>strong { font-size:24px;color:var(--main); }
+.tp-admin-bars { height:150px;display:grid;grid-template-columns:repeat(30,minmax(2px,1fr));align-items:end;gap:4px;margin-top:24px;border-bottom:1px solid var(--card-b); }
+.tp-admin-bar-wrap { height:100%;display:flex;align-items:flex-end;min-width:0; }
+.tp-admin-bar { display:block;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--main),var(--accent)); }
+.tp-admin-chart-axis { display:flex;justify-content:space-between;color:var(--sub);font-size:11px;margin-top:8px; }
+.tp-admin-grid-two { margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tp-admin-links { margin-top:16px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px; }
+.tp-admin-links a,.tp-admin-stat a { color:var(--main);font-weight:700; }
+.tp-admin-links p { margin:0;font-size:12px; }
+@media(max-width:850px){.tp-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){.tp-admin-head{flex-direction:column}.tp-admin-grid-two{grid-template-columns:1fr}.tp-admin-stat{padding:16px}.tp-admin-bars{gap:2px;height:110px}}
