@@ -4837,3 +4837,233 @@ input::placeholder, textarea::placeholder { color: var(--sub); opacity: .85; }
   .account-page .stat-glass .account-stat-value { font-size: clamp(1.15rem, 5.4vw, 1.5rem); }
   .account-page .stat-glass .account-stat-label { white-space: normal; }
 }
+
+/* ===== Account dashboard premium glass redesign (v1.0.78) =====
+   Deep navy glassmorphism matching the approved dashboard image:
+   glowing avatar ring, golden trophy journey card, glass stat cards.
+   Pure CSS/SVG data-URIs only — no binary or copyrighted images. */
+body:has(.account-page) {
+  background-color: #050b1d;
+  background-image:
+    radial-gradient(760px 420px at 12% -6%, rgba(59,130,246,.20), transparent 65%),
+    radial-gradient(680px 400px at 88% 0%, rgba(168,85,247,.16), transparent 65%),
+    radial-gradient(560px 360px at 55% 22%, rgba(245,197,66,.07), transparent 65%);
+}
+.account-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 1.9rem 0 1.7rem; color: #fff;
+  background:
+    radial-gradient(620px 340px at 8% 0%, rgba(59,130,246,.34), transparent 62%),
+    radial-gradient(560px 320px at 92% -10%, rgba(168,85,247,.30), transparent 62%),
+    radial-gradient(460px 300px at 52% 115%, rgba(245,197,66,.14), transparent 65%),
+    linear-gradient(115deg, #060d24 0%, #0a1736 55%, #0d1d42 100%);
+  border-bottom: 1px solid rgba(147,197,253,.16);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.05), 0 18px 44px rgba(2,6,20,.45);
+}
+.account-hero::after {
+  display: block; content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(340px 200px at 30% 110%, rgba(56,189,248,.16), transparent 70%),
+    radial-gradient(300px 190px at 74% -20%, rgba(217,70,239,.14), transparent 70%);
+}
+.account-hero-inner { position: relative; z-index: 1; gap: 1.4rem; align-items: center; }
+.account-hero .account-profile-row { gap: 1.05rem; }
+.account-hero .avatar.lg {
+  width: 96px; height: 96px; border-radius: 50%;
+  border: 3px solid rgba(196,181,253,.9);
+  box-shadow:
+    0 0 0 4px rgba(10,18,44,.9),
+    0 0 0 7px rgba(168,85,247,.55),
+    0 0 34px rgba(168,85,247,.55),
+    0 0 58px rgba(59,130,246,.35),
+    0 14px 30px rgba(0,0,0,.45);
+}
+.account-hero .account-profile-name {
+  font-size: clamp(2rem, 3.6vw, 2.6rem); font-weight: 850; letter-spacing: -.04em;
+  text-shadow: 0 2px 18px rgba(59,130,246,.35);
+}
+.account-hero .account-profile-meta { gap: .8rem; font-size: .95rem; color: rgba(219,234,254,.78); }
+.account-hero .account-profile-username { color: rgba(191,219,254,.92); font-weight: 700; }
+.account-hero .account-friends-link { color: rgba(226,238,255,.9); font-weight: 700; }
+.account-hero .account-friends-link:hover { color: #fff; text-shadow: 0 0 12px rgba(147,197,253,.8); }
+.account-hero .btn.account-settings-btn, .account-hero .btn:not(.primary) {
+  padding: .8rem 1.35rem; border-radius: 14px; font-weight: 750; color: #fff;
+  border: 1px solid rgba(191,219,254,.38);
+  background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 26px rgba(2,6,20,.4), 0 0 22px rgba(99,102,241,.18);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.account-hero .btn.account-settings-btn:hover, .account-hero .btn:not(.primary):hover {
+  transform: translateY(-2px); border-color: rgba(216,180,254,.65);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 14px 32px rgba(2,6,20,.45), 0 0 30px rgba(168,85,247,.32);
+}
+
+/* Journey / level card: glass panel, blurred golden trophy watermark */
+.account-hero .level-progress-panel,
+:root[data-ui-style="glass"] .account-hero .level-progress-panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: min(440px, 100%); min-width: 280px;
+  padding: 1.15rem 1.3rem 1.05rem; border-radius: 20px;
+  border: 1px solid rgba(147,197,253,.42);
+  background:
+    radial-gradient(320px 200px at 100% 0%, rgba(245,197,66,.16), transparent 62%),
+    radial-gradient(300px 200px at 0% 100%, rgba(59,130,246,.20), transparent 62%),
+    linear-gradient(145deg, rgba(30,48,96,.72), rgba(10,20,48,.78) 55%, rgba(16,28,64,.72));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 26px rgba(99,102,241,.12),
+    0 22px 48px rgba(2,6,20,.5), 0 0 34px rgba(99,102,241,.22), 0 0 46px rgba(245,197,66,.10);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  transform: none;
+}
+.account-hero .level-progress-panel::before,
+:root[data-ui-style="glass"] .account-hero .level-progress-panel::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: 240px; height: 240px; right: -52px; top: 50%; transform: translateY(-52%) rotate(6deg);
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23f5c542' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path d='M55 22h90v44a45 45 0 0 1-90 0z' fill='%23f5c542' fill-opacity='.16'/><path d='M55 34H26a30 30 0 0 0 34 30M145 34h29a30 30 0 0 1-34 30M100 111v30M66 168h68M78 141h44l6 27H72z'/><path d='M100 42l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z' fill='%23f5c542' fill-opacity='.35'/></svg>") center/contain no-repeat;
+  opacity: .5; filter: blur(2.2px) brightness(.92) saturate(1.15);
+}
+.account-hero .level-progress-panel::after,
+:root[data-ui-style="glass"] .account-hero .level-progress-panel::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0;
+  width: auto; height: auto; right: auto; bottom: auto; border-radius: inherit; filter: none;
+  background: linear-gradient(100deg, rgba(5,11,29,.55), rgba(5,11,29,.12) 55%, rgba(5,11,29,.30));
+}
+.account-hero .level-progress-icon { display: none !important; }
+.account-hero .level-progress-kicker { color: rgba(191,219,254,.82); font-size: .68rem; letter-spacing: .18em; }
+.account-hero .level-progress-level {
+  color: #fff; font-size: 1.65rem; font-weight: 850;
+  text-shadow: 0 2px 16px rgba(59,130,246,.4);
+}
+.account-hero .level-progress-xp {
+  color: rgba(226,238,255,.92); font-size: .88rem; font-weight: 800;
+  padding: 0; border: 0; background: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  text-shadow: 0 1px 12px rgba(0,0,0,.6);
+}
+.account-hero .level-progress-track {
+  height: 13px; border-radius: 999px;
+  background: rgba(5,11,29,.62); border: 1px solid rgba(191,219,254,.28);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.55), 0 0 14px rgba(245,197,66,.14);
+}
+.account-hero .level-progress-track > i,
+:root[data-ui-style="glass"] .account-hero .level-progress-track > i {
+  background: linear-gradient(90deg, #f59e0b, #facc15 55%, #fde68a);
+  box-shadow: 0 0 12px rgba(250,204,21,.75), 0 0 26px rgba(245,158,11,.5), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.account-hero .level-progress-percent {
+  color: #facc15; font-size: 1.08rem; font-weight: 850;
+  text-shadow: 0 0 14px rgba(250,204,21,.55);
+}
+.account-hero .level-progress-bottom small { color: rgba(219,234,254,.85); font-size: .74rem; text-align: left; }
+.account-hero .level-progress-tag { display: none !important; }
+.account-hero .level-progress-footnote { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem; }
+
+/* Performance Overview glass panel + stronger accent stat cards */
+.account-page .account-stat-group {
+  border-radius: 20px; padding: 1.25rem;
+  border: 1px solid rgba(147,197,253,.20);
+  background:
+    radial-gradient(520px 260px at 6% 0%, rgba(59,130,246,.13), transparent 62%),
+    radial-gradient(520px 260px at 96% 100%, rgba(168,85,247,.11), transparent 62%),
+    linear-gradient(150deg, rgba(15,28,60,.92), rgba(7,15,36,.94));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 20px 46px rgba(2,6,20,.42);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+}
+.account-page .account-stat-group-title { color: #fff; font-size: 1.12rem; font-weight: 850; }
+.account-page .account-stat-group-note { color: rgba(191,219,254,.72); font-size: .82rem; }
+.account-page .account-stat-card.stat-glass {
+  min-height: 104px; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--stat-accent, #7dd3fc) 42%, transparent);
+  background:
+    radial-gradient(150px 100px at 50% 0%, color-mix(in srgb, var(--stat-accent, #7dd3fc) 22%, transparent), transparent 70%),
+    linear-gradient(150deg, #0d1c3f 0%, #08142e 58%, #0b1e42 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 12px 28px rgba(2,6,20,.42),
+    0 0 22px color-mix(in srgb, var(--stat-accent, #7dd3fc) 20%, transparent);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.account-page .account-stat-card.stat-glass::before {
+  opacity: .55; filter: blur(1.8px) brightness(.82) saturate(1.3);
+}
+.account-page .account-stat-card.stat-glass::after {
+  background: radial-gradient(78% 92% at 50% 44%, rgba(4,10,24,.66), rgba(4,10,24,.22) 72%, rgba(4,10,24,.5));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-page .account-stat-card.stat-glass:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--stat-accent, #7dd3fc) 72%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.2),
+      0 18px 36px rgba(2,6,20,.48),
+      0 0 34px color-mix(in srgb, var(--stat-accent, #7dd3fc) 38%, transparent);
+  }
+}
+.account-page .stat-kind-tests { --stat-accent: #60a5fa; }
+.account-page .stat-kind-time { --stat-accent: #38bdf8; }
+.account-page .stat-kind-avg { --stat-accent: #818cf8; }
+.account-page .stat-kind-best { --stat-accent: #f5c542; }
+.account-page .stat-kind-words { --stat-accent: #a78bfa; }
+.account-page .stat-kind-chars { --stat-accent: #c084fc; }
+.account-page .stat-kind-keys { --stat-accent: #e879f9; }
+.account-page .stat-kind-tests::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%2360a5fa' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><rect x='55' y='12' width='90' height='118' rx='12' fill='%2360a5fa' fill-opacity='.14'/><rect x='82' y='4' width='36' height='18' rx='6'/><path d='M72 48l10 10 18-20M72 82l10 10 18-20M72 112h56'/></svg>"); }
+.account-page .stat-kind-time::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><circle cx='100' cy='70' r='58' fill='%2338bdf8' fill-opacity='.12'/><circle cx='100' cy='70' r='46' stroke-opacity='.55'/><path d='M100 70V38M100 70l24 14M100 20v8M100 112v8M50 70h8M142 70h8'/></svg>"); }
+.account-page .stat-kind-avg::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%23818cf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M35 105a70 70 0 0 1 130 0' fill='%23818cf8' fill-opacity='.10'/><path d='M100 105L132 58'/><circle cx='100' cy='105' r='8'/><path d='M42 92l10 4M62 58l8 7M100 38v11M138 58l-8 7M158 92l-10 4'/></svg>"); }
+.account-page .stat-kind-best::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%23f5c542' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M65 18h70v34a35 35 0 0 1-70 0z' fill='%23f5c542' fill-opacity='.18'/><path d='M65 28H42a24 24 0 0 0 27 24M135 28h23a24 24 0 0 1-27 24M100 87v22M78 126h44M88 109h24l4 17H84z'/><path d='M100 34l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z' fill='%23f5c542' fill-opacity='.4'/></svg>"); }
+.account-page .stat-kind-words::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%23a78bfa' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M100 34C82 20 55 18 32 26v86c23-8 50-6 68 8 18-14 45-16 68-8V26c-23-8-50-6-68 8zM100 34v86' fill='%23a78bfa' fill-opacity='.12'/><path d='M48 48c14-4 28-3 40 4M48 70c14-4 28-3 40 4M112 52c12-7 26-8 40-4M112 74c12-7 26-8 40-4'/></svg>"); }
+.account-page .stat-kind-chars::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%23c084fc' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><g fill='%23c084fc' fill-opacity='.14'><rect x='28' y='24' width='30' height='30' rx='7'/><rect x='66' y='24' width='30' height='30' rx='7'/><rect x='104' y='24' width='30' height='30' rx='7'/><rect x='142' y='24' width='30' height='30' rx='7'/><rect x='28' y='62' width='30' height='30' rx='7'/><rect x='66' y='62' width='30' height='30' rx='7'/><rect x='104' y='62' width='30' height='30' rx='7'/><rect x='142' y='62' width='30' height='30' rx='7'/><rect x='28' y='100' width='30' height='30' rx='7'/><rect x='66' y='100' width='30' height='30' rx='7'/><rect x='104' y='100' width='30' height='30' rx='7'/><rect x='142' y='100' width='30' height='30' rx='7'/></g></svg>"); }
+.account-page .stat-kind-keys::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%23e879f9' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><rect x='18' y='34' width='164' height='74' rx='14' fill='%23e879f9' fill-opacity='.12'/><g fill='%23e879f9' fill-opacity='.18'><rect x='32' y='48' width='16' height='12' rx='3'/><rect x='56' y='48' width='16' height='12' rx='3'/><rect x='80' y='48' width='16' height='12' rx='3'/><rect x='104' y='48' width='16' height='12' rx='3'/><rect x='128' y='48' width='16' height='12' rx='3'/><rect x='152' y='48' width='16' height='12' rx='3'/><rect x='32' y='68' width='16' height='12' rx='3'/><rect x='56' y='68' width='16' height='12' rx='3'/><rect x='80' y='68' width='16' height='12' rx='3'/><rect x='104' y='68' width='16' height='12' rx='3'/><rect x='128' y='68' width='16' height='12' rx='3'/><rect x='152' y='68' width='16' height='12' rx='3'/><rect x='62' y='90' width='76' height='10' rx='5'/></g></svg>"); }
+
+/* Light themes: pale glass panels, dark hero text stays readable */
+[data-theme="light"] body:has(.account-page),
+:root[data-ui-style="pastel"] body:has(.account-page) {
+  background-color: #eef3fd;
+  background-image:
+    radial-gradient(720px 400px at 10% -6%, rgba(96,165,250,.22), transparent 65%),
+    radial-gradient(640px 380px at 90% 0%, rgba(192,132,252,.20), transparent 65%);
+}
+[data-theme="light"] .account-page .account-stat-group,
+:root[data-ui-style="pastel"] .account-page .account-stat-group {
+  border-color: rgba(37,99,235,.18);
+  background:
+    radial-gradient(520px 260px at 6% 0%, rgba(96,165,250,.18), transparent 62%),
+    radial-gradient(520px 260px at 96% 100%, rgba(192,132,252,.16), transparent 62%),
+    linear-gradient(150deg, rgba(255,255,255,.94), rgba(238,244,255,.94));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 18px 40px rgba(30,58,120,.14);
+}
+[data-theme="light"] .account-page .account-stat-group-title,
+:root[data-ui-style="pastel"] .account-page .account-stat-group-title { color: #0f1f3a; }
+[data-theme="light"] .account-page .account-stat-group-note,
+:root[data-ui-style="pastel"] .account-page .account-stat-group-note { color: #48607f; }
+[data-theme="light"] .account-page .account-stat-card.stat-glass,
+:root[data-ui-style="pastel"] .account-page .account-stat-card.stat-glass {
+  background:
+    radial-gradient(150px 100px at 50% 0%, color-mix(in srgb, var(--stat-accent, #60a5fa) 20%, transparent), transparent 70%),
+    linear-gradient(150deg, #f4f8ff 0%, #e4edfd 58%, #f7faff 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 10px 24px rgba(30,58,120,.13),
+    0 0 20px color-mix(in srgb, var(--stat-accent, #60a5fa) 18%, transparent);
+}
+[data-theme="light"] .account-page .account-stat-card.stat-glass::before,
+:root[data-ui-style="pastel"] .account-page .account-stat-card.stat-glass::before {
+  opacity: .42; filter: blur(1.8px) brightness(.72) saturate(1.45);
+}
+
+@media (max-width: 760px) {
+  .account-hero { padding: 1.4rem 0 1.25rem; }
+  .account-hero-inner { align-items: stretch; }
+  .account-hero .avatar.lg { width: 76px; height: 76px; }
+  .account-hero .level-progress-panel { width: 100%; min-width: 0; }
+  .account-hero .btn.account-settings-btn, .account-hero .btn:not(.primary) { width: 100%; text-align: center; }
+}
+@media (max-width: 520px) {
+  .account-page .account-stat-group { padding: .9rem; border-radius: 16px; }
+  .account-page .account-stat-card.stat-glass { min-height: 86px; }
+  .account-hero .account-profile-row { gap: .8rem; }
+  .account-hero .avatar.lg { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-hero .btn, .account-page .account-stat-card.stat-glass { transition: none !important; }
+}

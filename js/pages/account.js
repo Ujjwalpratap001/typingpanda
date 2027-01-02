@@ -75,7 +75,7 @@ export async function render(root) {
   root.append(h('section', { class: 'band band-hero account-hero' }, h('div', { class: 'wrap row spread account-hero-inner' },
     h('div', { class: 'row account-profile-row', style: 'flex-wrap:nowrap' }, h('img', { class: 'avatar lg', src: (signed && cloud.details && cloud.details.avatar) || DEFAULT_AVATAR, alt: 'Profile picture', style: 'object-fit:cover' }), h('div', { class: 'account-profile-identity' }, h('h1', { class: 'account-profile-name' }, name), profileMeta)),
     levelPanel,
-    h('div', { class: 'row' }, signed ? h('a', { class: 'btn', style: 'color:#fff;border-color:#fff55', href: '#/account-settings' }, 'Account settings') : h('a', { class: 'btn primary', href: '#/login' }, 'Sign in / Register')))));
+    h('div', { class: 'row' }, signed ? h('a', { class: 'btn account-settings-btn', href: '#/account-settings' }, 'Account settings') : h('a', { class: 'btn primary', href: '#/login' }, 'Sign in / Register')))));
   if (signed) {
     cloud.getFriends()
       .then(data => {
