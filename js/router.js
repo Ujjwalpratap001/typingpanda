@@ -132,7 +132,7 @@ function isAppPath(path) {
     clean === '/learn' || clean === '/leaderboards' || clean === '/about' ||
     clean === '/settings' || clean === '/login' || clean === '/account' ||
     clean === '/account-settings' || clean === '/friends' ||
-    clean === '/profile' || /^\/profile\/[^/]+$/.test(clean);
+    clean === '/profile' || clean === '/admin-analytics' || /^\/profile\/[^/]+$/.test(clean);
 }
 
 export const navigate = (path) => {
