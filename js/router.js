@@ -8,7 +8,7 @@ const CANONICAL_ORIGIN = 'https://typing-panda.web.app';
 const routes = [
   [/^\/$/, () => import('./pages/home.js?v=seo-clean-20261227'), 'home'],
   [/^\/home$/, () => import('./pages/home.js?v=seo-clean-20261227'), 'home'],
-  [/^\/practice$/, () => import('./pages/test.js?v=seo-clean-20261227'), 'practice'],
+  [/^\/practice$/, () => import('./pages/test.js?v=result-dashboard-1.0.72'), 'practice'],
   [/^\/learn$/, () => import('./pages/learn.js?v=seo-clean-20261227'), 'learn'],
   [/^\/leaderboards$/, () => import('./pages/leaderboards.js?v=seo-clean-20261227'), 'leaderboards'],
   [/^\/about$/, () => import('./pages/about.js?v=seo-clean-20261227'), 'about'],

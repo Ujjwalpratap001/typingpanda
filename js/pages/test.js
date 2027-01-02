@@ -5,7 +5,7 @@ import { buildTest, moreWords, getWordset, getFavs } from '../textgen.js';
 import { createTyping } from '../typing-ui.js';
 import { makeKeymap } from '../keymap.js';
 import { buildResult, saveFinishedResult } from '../results.js';
-import { renderResult } from '../result-view.js';
+import { renderResult } from '../result-view.js?v=result-dashboard-1.0.72';
 import { FUNBOX } from '../data.js';
 import * as M from '../modals.js';
 import { track } from '../analytics.js';
