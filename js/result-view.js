@@ -9,12 +9,25 @@ import { tagsModal, eventHistoryModal, practiceWordsModal } from './modals.js';
 import { cloud } from './backend.js';
 import { adSlot } from './ads.js';
 import { track } from './analytics.js';
+import { gradeForResult } from './result-grade.js';
 
 const FAIL = { word: 'Expert difficulty: a word was incorrect', letter: 'Master difficulty: a letter was incorrect', burst: 'A word was slower than your minimum burst', minWpm: 'Below your minimum WPM', minAcc: 'Below your minimum accuracy' };
 const modeLabel = r => ({ time: `time ${r.modeValue}s`, words: `${r.modeValue} words`, quote: `quote (${r.modeValue})`, zen: 'zen', custom: 'custom text' }[r.mode] || r.mode);
 
+function keystrokeStats(r) {
+  const events = Array.isArray(r.events) ? r.events : null;
+  const fallback = (Number(r.correctKeys) || 0) + (Number(r.wrongKeys) || 0);
+  return {
+    total: events ? events.length : fallback,
+    spaces: events ? events.filter(e => e && e[1] === 's').length : null,
+    corrections: events ? events.filter(e => e && (e[1] === 'b' || e[1] === 'w')).length : null
+  };
+}
+
 export function resultText(r) {
-  return `Typing Panda — ${formatSpeed(r.wpm)} ${unitLabel()} · ${r.accuracy.toFixed(0)}% accuracy · ${r.consistency.toFixed(0)}% consistency · ${modeLabel(r)}${r.punctuation ? ' · punctuation' : ''}${r.numbers ? ' · numbers' : ''} (raw ${formatSpeed(r.rawWpm)}, ${Number(r.duration).toFixed(2)}s)`;
+  const grade = gradeForResult(r), keys = keystrokeStats(r);
+  const spaces = keys.spaces == null ? 'spaces included' : `${keys.spaces} spaces included`;
+  return `Typing Panda — Grade ${grade.grade} (${grade.score}/100) · ${formatSpeed(r.wpm)} ${unitLabel()} · ${r.accuracy.toFixed(0)}% accuracy · ${r.consistency.toFixed(0)}% consistency · ${modeLabel(r)} · ${keys.total} keystrokes (${spaces})${r.punctuation ? ' · punctuation' : ''}${r.numbers ? ' · numbers' : ''} (raw ${formatSpeed(r.rawWpm)}, ${Number(r.duration).toFixed(2)}s)`;
 }
 
 function resultImage(r) {
@@ -28,6 +41,10 @@ function resultImage(r) {
   x.fillStyle = '#cdd7ff'; x.font = '700 34px Inter, sans-serif'; x.fillText(unitLabel(), 78, 392);
   x.fillStyle = '#fff'; x.font = '800 54px Manrope, Inter, sans-serif';
   [['accuracy', r.accuracy.toFixed(0) + '%'], ['raw', formatSpeed(r.rawWpm)], ['consistency', r.consistency.toFixed(0) + '%']].forEach(([k, v], i) => { x.fillStyle = '#fff'; x.font = '800 54px Manrope, Inter, sans-serif'; x.fillText(v, 70 + i * 270, 490); x.fillStyle = '#b9c6ff'; x.font = '600 24px Inter, sans-serif'; x.fillText(k, 70 + i * 270, 525); });
+  const grade = gradeForResult(r);
+  x.fillStyle = '#fff'; x.font = '700 28px Inter, sans-serif'; x.fillText('YOUR GRADE', 880, 220);
+  x.fillStyle = '#FFE28A'; x.font = '900 142px Manrope, Inter, sans-serif'; x.fillText(grade.grade, 860, 370);
+  x.fillStyle = '#fff'; x.font = '700 38px Inter, sans-serif'; x.fillText(`${grade.score}/100`, 880, 425);
   x.fillStyle = '#b9c6ff'; x.font = '600 26px Inter, sans-serif'; x.fillText(modeLabel(r) + ' · ' + getWordset(r.wordset).name, 70, 590);
   return c;
 }
@@ -41,15 +58,33 @@ export function renderResult(root, r, ctx = {}) {
     pb.first && !r.failed && h('span', { class: 'pb-badge' }, '★ First result for this test'),
     r.validationStatus !== 'valid' && h('span', { class: 'pill exp', style: 'margin-left:.4rem' }, r.validationStatus === 'experimental' ? 'funbox — not ranked' : r.validationStatus === 'unranked' ? 'not ranked' : 'flagged: ' + (r.flags || []).join(', ')));
   const stat = (v, l, flag) => h('div', {}, h('b', {}, v), h('span', {}, l + (flag ? ' ★' : '')));
+  const gradeInfo = gradeForResult(r);
+  const gradeCard = h('div', { class: 'result-grade-card grade-' + gradeInfo.key },
+    h('div', { class: 'result-grade-main' },
+      h('span', { class: 'result-grade-caption' }, 'YOUR GRADE'),
+      h('strong', { class: 'result-grade-letter' }, gradeInfo.grade),
+      h('span', { class: 'result-grade-message' }, gradeInfo.message)
+    ),
+    h('div', { class: 'result-grade-score' },
+      h('b', {}, gradeInfo.score + '/100'),
+      h('span', {}, 'Weighted average'),
+      h('small', {}, 'Speed 40% · Accuracy 40% · Consistency 20%')
+    )
+  );
   hero.append(badges, h('div', { class: 'result-top' },
     h('div', { class: 'big-wpm' }, formatSpeed(r.wpm), h('small', {}, unitLabel())),
     h('div', { class: 'mini-stats' },
       stat(r.accuracy.toFixed(d) + '%', 'accuracy', pb.acc),
       stat(formatSpeed(r.rawWpm), 'raw ' + unitLabel()),
-      stat(r.consistency.toFixed(d) + '%', 'consistency', pb.consistency))));
+      stat(r.consistency.toFixed(d) + '%', 'consistency', pb.consistency))), gradeCard);
   const sub = h('p', { class: 'result-subtitle muted' }, `${fmtDate(r.createdAt)} · ${modeLabel(r)} · ${Number(r.duration).toFixed(1)}s · ${getWordset(r.wordset).lang}${r.quote ? ` · “${r.quote.author}”, ${r.quote.source}` : ''}${r.difficulty !== 'normal' ? ' · ' + r.difficulty : ''}`);
+  const keyStats = keystrokeStats(r);
   const totalKeys = (Number(r.correctKeys) || 0) + (Number(r.wrongKeys) || 0);
   const wrongKeys = Number(r.wrongKeys) || 0;
+  const totalKeystrokes = keyStats.total;
+  const spaceKeys = keyStats.spaces;
+  const slow = (r.wordStats || []).filter(w => w.wpm > 0).sort((a, b) => a.wpm - b.wpm).slice(0, 10).map(w => w.target);
+  const wrong = (r.wordStats || []).filter(w => !w.ok && w.target).map(w => w.target);
   const speedGap = Math.max(0, Math.round(((Number(r.rawWpm) || 0) - (Number(r.wpm) || 0)) * 10) / 10);
   const timePerWord = r.wordsDone > 0 ? Number(r.duration) / r.wordsDone : 0;
   const bestPct = best && best.wpm > 0 ? Math.min(100, Math.max(0, (r.wpm / best.wpm) * 100)) : 0;
@@ -73,8 +108,8 @@ export function renderResult(root, r, ctx = {}) {
       `Raw pace: ${formatSpeed(r.rawWpm)} · net pace: ${formatSpeed(r.wpm)}. A smaller gap means more of your raw speed is becoming correct speed.`),
     insightCard('Average time per word', timePerWord > 0 ? timePerWord.toFixed(2) + 's' : '—',
       `${Number(r.wordsDone) || 0} completed words across ${Number(r.duration).toFixed(1)} seconds.`),
-    insightCard('Incorrect keystrokes', String(wrongKeys),
-      totalKeys ? `Out of ${totalKeys} total keystrokes in this test.` : 'No keystroke count was recorded.')
+    insightCard('Total keystrokes', totalKeystrokes.toLocaleString(),
+      `${spaceKeys == null ? 'Spacebar presses included' : spaceKeys + ' spacebar presses included'} · ${keyStats.corrections == null ? 'Corrections included when recorded' : keyStats.corrections + ' correction keys included'}.`)
   );
   if (best && best.wpm > 0) {
     const bestCopy = r.wpm >= best.wpm
@@ -145,7 +180,26 @@ export function renderResult(root, r, ctx = {}) {
   focus.append(focusGrid);
   insights.append(focus);
 
-  root.append(hero, sub, insights);
+  // words & error history
+  const ws = r.wordStats || [], panel = h('div'), tabs = h('div', { class: 'tabs' });
+  const missed = {}; (r.wordStats || []).forEach(w => { for (let i = 0; i < w.target.length; i++) if (w.typed[i] !== undefined && w.typed[i] !== w.target[i]) missed[w.target[i]] = (missed[w.target[i]] || 0) + 1; else if (w.typed[i] === undefined && w.typed.length < w.target.length && i >= w.typed.length) missed[w.target[i]] = (missed[w.target[i]] || 0) + 1; });
+  const views = {
+    Words: () => ws.map(w => h('span', { class: 'chip' + (w.ok ? '' : ' bad'), title: w.typed !== w.target ? 'typed: ' + w.typed : '' }, w.target || w.typed)),
+    Mistyped: () => (wrong.length ? ws.filter(w => !w.ok && w.target).map(w => h('span', { class: 'chip bad' }, `${w.target} → ${w.typed || '∅'}`)) : [h('p', { class: 'muted' }, 'No mistyped words.')]),
+    Slowest: () => slow.length ? (r.wordStats.filter(w => w.wpm > 0).sort((a, b) => a.wpm - b.wpm).slice(0, 12).map(w => h('span', { class: 'chip' }, `${w.target} · ${Math.round(w.wpm)}`))) : [h('p', { class: 'muted' }, 'No word timing data.')],
+    Characters: () => Object.keys(missed).length ? Object.entries(missed).sort((a, b) => b[1] - a[1]).map(([c, n]) => h('span', { class: 'chip bad' }, `${c} × ${n}`)) : [h('p', { class: 'muted' }, 'No missed characters.')]
+  };
+  const show = k => { panel.innerHTML = ''; panel.append(...views[k]()); [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
+  Object.keys(views).forEach(k => tabs.append(h('button', { class: 'opt', 'data-k': k, onClick: () => show(k) }, k)));
+  const copyRow = h('div', { class: 'row', style: 'margin-top:.8rem' },
+    h('button', { class: 'btn sm', onClick: () => copyText(ws.map(w => w.target).join(' ')) }, 'Copy all words'), h('button', { class: 'btn sm', onClick: () => copyText(wrong.join(' ')) }, 'Copy incorrect words'),
+    h('button', { class: 'btn sm', onClick: () => copyText(slow.join(' ')) }, 'Copy slow words'), h('button', { class: 'btn sm', onClick: () => copyText([...new Set([...wrong, ...slow])].join(' ')) }, 'Copy practice words'));
+  const wordHistoryCard = ws.length ? h('div', { class: 'card result-word-history' }, h('h3', {}, 'Words & error history'), tabs, panel, copyRow) : null;
+  if (wordHistoryCard) show('Words');
+
+  root.append(hero, sub);
+  if (wordHistoryCard) root.append(wordHistoryCard);
+  root.append(insights);
 
   // Keep the full result analysis visible; users should not need another click
   // to see the useful metrics, charts, word history, and result tools.
@@ -163,6 +217,8 @@ export function renderResult(root, r, ctx = {}) {
         ['Highest burst', formatSpeed(r.burst) + ' ' + unitLabel()],
         ['Words completed', String(r.wordsDone)],
         ['Characters typed', String(r.typedChars)],
+        ['Total keystrokes (incl. spaces)', String(totalKeystrokes)],
+        ['Spacebar presses', spaceKeys == null ? '—' : String(spaceKeys)],
         ['Correct / wrong / extra / missed', `${r.correctChars} / ${r.incorrectChars} / ${r.extraChars} / ${r.missedChars}`],
         ['Correct / wrong keystrokes', `${r.correctKeys} / ${r.wrongKeys}`],
         ['Language', getWordset(r.wordset).name]
@@ -172,8 +228,6 @@ export function renderResult(root, r, ctx = {}) {
 
   // Primary actions
   const bar = h('div', { class: 'result-actions result-primary-actions' });
-  const slow = (r.wordStats || []).filter(w => w.wpm > 0).sort((a, b) => a.wpm - b.wpm).slice(0, 10).map(w => w.target);
-  const wrong = (r.wordStats || []).filter(w => !w.ok && w.target).map(w => w.target);
   let savedBtn;
   bar.append(
     ctx.onNext && h('button', { class: 'btn primary', onClick: ctx.onNext }, 'Next test'),
@@ -220,21 +274,6 @@ export function renderResult(root, r, ctx = {}) {
     chart(c4, { labels: cs.map(x => x[0]), xTitle: 'letter', series: [{ name: 'Accuracy', data: cs.map(([, v]) => (v.h / (v.h + v.m)) * 100), color: '--main', kind: 'bars', unit: '%', digits: 0 }, { name: 'Avg ms', data: cs.map(([, v]) => (v.n ? v.ms / v.n : 0)), color: '#FFB35C', kind: 'dots', axis: 'r', digits: 0 }] });
   }
 
-  // words & error history
-  const ws = r.wordStats || [], panel = h('div'), tabs = h('div', { class: 'tabs' });
-  const missed = {}; (r.wordStats || []).forEach(w => { for (let i = 0; i < w.target.length; i++) if (w.typed[i] !== undefined && w.typed[i] !== w.target[i]) missed[w.target[i]] = (missed[w.target[i]] || 0) + 1; else if (w.typed[i] === undefined && w.typed.length < w.target.length && i >= w.typed.length) missed[w.target[i]] = (missed[w.target[i]] || 0) + 1; });
-  const views = {
-    Words: () => ws.map(w => h('span', { class: 'chip' + (w.ok ? '' : ' bad'), title: w.typed !== w.target ? 'typed: ' + w.typed : '' }, w.target || w.typed)),
-    Mistyped: () => (wrong.length ? ws.filter(w => !w.ok && w.target).map(w => h('span', { class: 'chip bad' }, `${w.target} → ${w.typed || '∅'}`)) : [h('p', { class: 'muted' }, 'No mistyped words.')]),
-    Slowest: () => slow.length ? (r.wordStats.filter(w => w.wpm > 0).sort((a, b) => a.wpm - b.wpm).slice(0, 12).map(w => h('span', { class: 'chip' }, `${w.target} · ${Math.round(w.wpm)}`))) : [h('p', { class: 'muted' }, 'No word timing data.')],
-    Characters: () => Object.keys(missed).length ? Object.entries(missed).sort((a, b) => b[1] - a[1]).map(([c, n]) => h('span', { class: 'chip bad' }, `${c} × ${n}`)) : [h('p', { class: 'muted' }, 'No missed characters.')]
-  };
-  const show = k => { panel.innerHTML = ''; panel.append(...views[k]()); [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
-  Object.keys(views).forEach(k => tabs.append(h('button', { class: 'opt', 'data-k': k, onClick: () => show(k) }, k)));
-  const copyRow = h('div', { class: 'row', style: 'margin-top:.8rem' },
-    h('button', { class: 'btn sm', onClick: () => copyText(ws.map(w => w.target).join(' ')) }, 'Copy all words'), h('button', { class: 'btn sm', onClick: () => copyText(wrong.join(' ')) }, 'Copy incorrect words'),
-    h('button', { class: 'btn sm', onClick: () => copyText(slow.join(' ')) }, 'Copy slow words'), h('button', { class: 'btn sm', onClick: () => copyText([...new Set([...wrong, ...slow])].join(' ')) }, 'Copy practice words'));
-  if (ws.length) { details.append(h('div', { class: 'card result-word-history' }, h('h3', {}, 'Words & error history'), tabs, panel, copyRow)); show('Words'); }
   if (hasMore) {
     more.prepend(h('div', { class: 'result-section-heading' },
       h('h3', {}, 'Performance trends'),
