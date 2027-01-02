@@ -4770,3 +4770,70 @@ input::placeholder, textarea::placeholder { color: var(--sub); opacity: .85; }
 :root[data-ui-style="pastel"] .typing-progress { --tp-progress-text:#76576F; --tp-progress-rail:rgba(181,45,115,.18); }
 :root[data-ui-style="editorial"][data-theme="light"] .typing-progress { --tp-progress-rail:rgba(38,52,66,.16); --tp-progress-flare:rgba(38,52,66,.55); }
 :root[data-ui-style="classic"][data-theme="light"] .typing-progress { --tp-progress-text:#52627E; --tp-progress-rail:rgba(15,31,58,.16); }
+
+/* ===== Performance Overview glass stat cards (v1.0.77) =====
+   Full-card blurred glass-object background; value text is the hero. */
+.account-page .account-stat-card.stat-glass {
+  position: relative; overflow: hidden; isolation: isolate;
+  justify-content: center; text-align: center;
+  background: linear-gradient(145deg, #0b1730 0%, #081226 55%, #0a1a38 100%);
+  border-color: rgba(125,211,252,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.account-page .account-stat-card.stat-glass::before {
+  content: ""; position: absolute; inset: -18%; z-index: -1;
+  background-repeat: no-repeat; background-position: center; background-size: 118% 118%;
+  opacity: .34; filter: blur(2.5px) brightness(.75) saturate(1.15);
+  transform: scale(1.06); pointer-events: none;
+}
+.account-page .account-stat-card.stat-glass::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(75% 90% at 50% 45%, rgba(4,10,24,.72), rgba(4,10,24,.28) 70%, rgba(4,10,24,.55));
+}
+.account-page .stat-glass .account-stat-copy { position: relative; min-width: 0; max-width: 100%; }
+.account-page .stat-glass .account-stat-value {
+  color: #fff; white-space: nowrap; overflow-wrap: normal;
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem); line-height: 1.05;
+  text-shadow: 0 2px 14px rgba(0,0,0,.65);
+}
+.account-page .stat-glass .account-stat-unit { font-size: .52em; font-weight: 700; letter-spacing: 0; }
+.account-page .stat-glass .account-stat-label {
+  color: rgba(226,238,255,.88); white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0,0,0,.7);
+}
+.account-page .stat-kind-tests::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><rect x='55' y='12' width='90' height='118' rx='12'/><rect x='82' y='4' width='36' height='18' rx='6'/><path d='M72 48l10 10 18-20M72 82l10 10 18-20M72 112h56'/></svg>"); }
+.account-page .stat-kind-time::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><circle cx='100' cy='70' r='58'/><circle cx='100' cy='70' r='46' stroke-opacity='.5'/><path d='M100 70V38M100 70l24 14M100 20v8M100 112v8M50 70h8M142 70h8'/></svg>"); }
+.account-page .stat-kind-avg::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M35 105a70 70 0 0 1 130 0'/><path d='M100 105L132 58'/><circle cx='100' cy='105' r='8'/><path d='M42 92l10 4M62 58l8 7M100 38v11M138 58l-8 7M158 92l-10 4'/></svg>"); }
+.account-page .stat-kind-best::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M65 18h70v34a35 35 0 0 1-70 0z'/><path d='M65 28H42a24 24 0 0 0 27 24M135 28h23a24 24 0 0 1-27 24M100 87v22M78 126h44M88 109h24l4 17H84z'/><path d='M100 34l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z'/></svg>"); }
+.account-page .stat-kind-words::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M100 34C82 20 55 18 32 26v86c23-8 50-6 68 8 18-14 45-16 68-8V26c-23-8-50-6-68 8zM100 34v86'/><path d='M48 48c14-4 28-3 40 4M48 70c14-4 28-3 40 4M112 52c12-7 26-8 40-4M112 74c12-7 26-8 40-4'/></svg>"); }
+.account-page .stat-kind-chars::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><rect x='28' y='24' width='30' height='30' rx='7'/><rect x='66' y='24' width='30' height='30' rx='7'/><rect x='104' y='24' width='30' height='30' rx='7'/><rect x='142' y='24' width='30' height='30' rx='7'/><rect x='28' y='62' width='30' height='30' rx='7'/><rect x='66' y='62' width='30' height='30' rx='7'/><rect x='104' y='62' width='30' height='30' rx='7'/><rect x='142' y='62' width='30' height='30' rx='7'/><rect x='28' y='100' width='30' height='30' rx='7'/><rect x='66' y='100' width='30' height='30' rx='7'/><rect x='104' y='100' width='30' height='30' rx='7'/><rect x='142' y='100' width='30' height='30' rx='7'/></svg>"); }
+.account-page .stat-kind-keys::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><rect x='18' y='34' width='164' height='74' rx='14'/><rect x='32' y='48' width='16' height='12' rx='3'/><rect x='56' y='48' width='16' height='12' rx='3'/><rect x='80' y='48' width='16' height='12' rx='3'/><rect x='104' y='48' width='16' height='12' rx='3'/><rect x='128' y='48' width='16' height='12' rx='3'/><rect x='152' y='48' width='16' height='12' rx='3'/><rect x='32' y='68' width='16' height='12' rx='3'/><rect x='56' y='68' width='16' height='12' rx='3'/><rect x='80' y='68' width='16' height='12' rx='3'/><rect x='104' y='68' width='16' height='12' rx='3'/><rect x='128' y='68' width='16' height='12' rx='3'/><rect x='152' y='68' width='16' height='12' rx='3'/><rect x='62' y='90' width='76' height='10' rx='5'/></svg>"); }
+
+/* Light themes: pale glass background, dark hero text. */
+[data-theme="light"] .account-page .account-stat-card.stat-glass,
+:root[data-ui-style="pastel"] .account-page .account-stat-card.stat-glass,
+:root[data-ui-style="editorial"][data-theme="light"] .account-page .account-stat-card.stat-glass,
+:root[data-ui-style="classic"][data-theme="light"] .account-page .account-stat-card.stat-glass {
+  background: linear-gradient(145deg, #eef4ff 0%, #e2ecfd 55%, #f4f8ff 100%);
+  border-color: rgba(37,99,235,.20);
+}
+[data-theme="light"] .account-page .account-stat-card.stat-glass::before,
+:root[data-ui-style="pastel"] .account-page .account-stat-card.stat-glass::before {
+  opacity: .30; filter: blur(2.5px) brightness(.62) saturate(1.5);
+}
+[data-theme="light"] .account-page .account-stat-card.stat-glass::after,
+:root[data-ui-style="pastel"] .account-page .account-stat-card.stat-glass::after {
+  background: radial-gradient(75% 90% at 50% 45%, rgba(255,255,255,.82), rgba(255,255,255,.38) 70%, rgba(255,255,255,.6));
+}
+[data-theme="light"] .account-page .stat-glass .account-stat-value,
+:root[data-ui-style="pastel"] .account-page .stat-glass .account-stat-value {
+  color: #0f1f3a; text-shadow: 0 1px 10px rgba(255,255,255,.85);
+}
+[data-theme="light"] .account-page .stat-glass .account-stat-label,
+:root[data-ui-style="pastel"] .account-page .stat-glass .account-stat-label {
+  color: #3d5170; text-shadow: 0 1px 8px rgba(255,255,255,.9);
+}
+@media (max-width: 520px) {
+  .account-page .stat-glass .account-stat-value { font-size: clamp(1.15rem, 5.4vw, 1.5rem); }
+  .account-page .stat-glass .account-stat-label { white-space: normal; }
+}

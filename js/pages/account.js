@@ -10,11 +10,17 @@ import { openModal } from '../util.js';
 import { DEFAULT_AVATAR } from '../avatar.js';
 
 const MODES = { time: 'time', words: 'words', quote: 'quote', zen: 'zen', custom: 'custom' };
-const statTile = (value, label, icon) => h('article', { class: 'account-stat-card' },
-  h('span', { class: 'account-stat-icon', 'aria-hidden': 'true' }, icon),
-  h('div', { class: 'account-stat-copy' },
-    h('div', { class: 'account-stat-value' }, value),
-    h('div', { class: 'account-stat-label' }, label)));
+const statTile = (value, label, kind) => {
+  const text = String(value);
+  const match = text.match(/^(.*?)(\s*[A-Za-z]+)$/);
+  const main = match ? match[1] : text;
+  const unit = match ? match[2].trim() : '';
+  return h('article', { class: 'account-stat-card stat-glass stat-kind-' + kind },
+    h('div', { class: 'account-stat-copy' },
+      h('div', { class: 'account-stat-value' }, main,
+        unit ? h('span', { class: 'account-stat-unit' }, ' ' + unit) : null),
+      h('div', { class: 'account-stat-label' }, label)));
+};
 
 const statGroup = (title, note, items) => h('section', { class: 'card account-stat-group' },
   h('div', { class: 'account-stat-group-head' },
@@ -105,13 +111,13 @@ export async function render(root) {
   if (!results.length) { wrap.append(h('div', { class: 'card empty' }, h('h3', {}, 'No tests yet'), h('p', {}, 'Finish a test and your statistics will appear here.'), h('a', { class: 'btn primary', href: '#/' }, 'Take a test'))); }
   const accountStats = h('section', { class: 'account-stats-dashboard', 'aria-label': 'Typing statistics' },
     statGroup('Performance Overview', 'Your complete typing performance', [
-      [st.tests, 'Tests completed', '⌨'],
-      [fmt(st.typingTime / 60, 1) + ' min', 'Typing time', '◷'],
-      [formatSpeed(st.avgWpm), 'Average ' + unitLabel(), '↗'],
-      [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), '★'],
-      [fmt(st.words), 'Words typed', 'Aa'],
-      [fmt(st.chars), 'Characters typed', '#'],
-      [fmt(st.keystrokes), 'Keystrokes', '⌨']
+      [st.tests, 'Tests completed', 'tests'],
+      [fmt(st.typingTime / 60, 1) + ' min', 'Typing time', 'time'],
+      [formatSpeed(st.avgWpm), 'Average ' + unitLabel(), 'avg'],
+      [formatSpeed(st.bestWpm), 'Best ' + unitLabel(), 'best'],
+      [fmt(st.words), 'Words typed', 'words'],
+      [fmt(st.chars), 'Characters typed', 'chars'],
+      [fmt(st.keystrokes), 'Keystrokes', 'keys']
     ]));
   wrap.append(accountStats);
 
