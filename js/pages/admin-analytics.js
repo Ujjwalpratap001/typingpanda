@@ -1,8 +1,8 @@
 import { cloud } from '../backend.js';
 import { h } from '../util.js';
-import { navigate } from '../router.js';
 
 const fmt = n => Number(n || 0).toLocaleString('en-IN');
+const OWNER_UID = '2dlOcSryMlOczFEHat5OMXtyQq62';
 const dateLabel = value => new Date(value + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
 export async function render(root) {
@@ -10,6 +10,11 @@ export async function render(root) {
   await cloud.ready;
   if (!cloud.user) {
     root.innerHTML = '<section class="wrap pad"><div class="card"><h1>Admin sign-in required</h1><p>Sign in with the authorized owner account to view private analytics.</p><a class="btn primary" href="/login">Sign in</a></div></section>';
+    return;
+  }
+
+  if (cloud.user.uid !== OWNER_UID) {
+    root.innerHTML = '<section class="wrap pad"><div class="card"><h1>Access denied</h1><p>This analytics dashboard is restricted to the site owner account.</p></div></section>';
     return;
   }
 
@@ -23,9 +28,9 @@ export async function render(root) {
   const insights = h('div', { class: 'tp-admin-grid tp-admin-grid-two' });
   const links = h('section', { class: 'card tp-admin-links' },
     h('h2', {}, 'Detailed reports'),
-    h('a', { href: 'https://analytics.google.com/analytics/web/#/p/', target: '_blank', rel: 'noopener noreferrer' }, 'Open Google Analytics ↗'),
+    h('a', { href: 'https://analytics.google.com/analytics/web/#/realtime', target: '_blank', rel: 'noopener noreferrer' }, 'Open GA4 Realtime ↗'),
     h('a', { href: 'https://search.google.com/search-console', target: '_blank', rel: 'noopener noreferrer' }, 'Open Google Search Console ↗'),
-    h('p', { class: 'muted' }, 'GA4 is the source for unique visitors, live users, traffic channels, countries and device reports.'));
+    h('p', { class: 'muted' }, 'Visitor counts, live users, acquisition channels, countries and devices are reported directly by GA4. Firestore metrics above count only public member profiles and public ranked results.'));
   shell.append(header, status, grid, chart, insights, links);
   root.replaceChildren(shell);
 
@@ -33,15 +38,13 @@ export async function render(root) {
     status.textContent = 'Loading secured Firebase metrics…';
     grid.replaceChildren(); chart.replaceChildren(); insights.replaceChildren();
     try {
-      const data = await cloud.getAdminAnalytics();
+      const data = await cloud.getSparkAnalytics();
       const cards = [
-        ['Registered accounts', data.registeredUsers, 'Firebase Authentication'],
-        ['Member profiles', data.profileCount, 'Completed profiles in Firestore'],
-        ['All typing tests', data.totalTests, 'Saved test records'],
-        ['Tests today', data.todayTests, 'Since local midnight (server timezone)'],
-        ['Last 7 days', data.tests7d, 'Completed test records'],
-        ['Last 30 days', data.tests30d, 'Completed test records'],
-        ['Valid ranked tests', data.validTests, 'Passed result validation'],
+        ['Member profiles', data.profileCount, 'Firestore user profiles'],
+        ['Public ranked tests', data.totalPublicTests, 'All-time · excludes private/guest tests'],
+        ['Tests today', data.todayTests, 'Public ranked results'],
+        ['Last 7 days', data.tests7d, 'Public ranked results'],
+        ['Last 30 days', data.tests30d, 'Public ranked results'],
         ['Average WPM', data.averageWpm30d, 'Recent 30-day sample']
       ];
       cards.forEach(([label, value, note]) => grid.append(h('article', { class: 'card tp-admin-stat' }, h('span', { class: 'muted' }, label), h('strong', {}, fmt(value)), h('small', {}, note))));
@@ -60,9 +63,10 @@ export async function render(root) {
         h('article', { class: 'card tp-admin-stat' }, h('h2', {}, 'Average accuracy'), h('strong', {}, fmt(data.averageAccuracy30d) + '%'), h('p', { class: 'muted' }, 'Calculated from ' + fmt(data.averageSampleSize) + ' recent tests.')),
         h('article', { class: 'card tp-admin-stat' }, h('h2', {}, 'Visitor analytics'), h('p', {}, 'Unique visitors and live active users are measured in Google Analytics, not inferred from Firestore typing tests.'), h('a', { href: 'https://analytics.google.com/analytics/web/#/p/', target: '_blank', rel: 'noopener noreferrer' }, 'View GA4 Realtime ↗'))
       );
-      status.textContent = 'Updated ' + new Date(data.generatedAt).toLocaleString('en-IN') + '. Data is private to the authorized owner account.';
+      status.textContent = 'Updated ' + new Date(data.generatedAt).toLocaleString('en-IN') + '. Dashboard access is restricted to the owner account.';
+      if (data.sampleCapped) status.textContent += ' Chart averages use the latest 1,000 public results.';
     } catch (error) {
-      status.textContent = error?.code === 'functions/permission-denied' ? 'Access denied. This account is not authorized for the private dashboard.' : (error.message || 'Could not load analytics.');
+      status.textContent = error?.code === 'permission-denied' ? 'Firestore rules blocked this public analytics query. Check the required indexes and public-result rules.' : (error.message || 'Could not load analytics.');
       grid.append(h('article', { class: 'card tp-admin-stat' }, h('h2', {}, 'Dashboard unavailable'), h('p', { class: 'muted' }, status.textContent)));
     }
   }
