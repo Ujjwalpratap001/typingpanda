@@ -819,7 +819,8 @@ cloud.getSparkAnalytics = async () => {
   const daily = Array.from({ length: 30 }, (_, i) => {
     const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - (29 - i));
     const next = new Date(day.getTime() + 86400000);
-    return { date: day.toISOString().slice(0, 10), tests: recent.filter(row => row.createdAtMs >= day.getTime() && row.createdAtMs < next.getTime()).length };
+    const date = [day.getFullYear(), String(day.getMonth() + 1).padStart(2, '0'), String(day.getDate()).padStart(2, '0')].join('-');
+    return { date, tests: recent.filter(row => row.createdAtMs >= day.getTime() && row.createdAtMs < next.getTime()).length };
   });
   return {
     generatedAt: new Date().toISOString(), profileCount: profileCountSnap.data().count || 0,
