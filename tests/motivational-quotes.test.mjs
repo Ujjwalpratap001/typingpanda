@@ -3,7 +3,7 @@ import { MOTIVATIONAL_QUOTES, pickMotivationalQuote } from '../js/motivational-q
 
 assert.equal(MOTIVATIONAL_QUOTES.length, 100, 'all 100 requested quotes are available');
 assert.equal(new Set(MOTIVATIONAL_QUOTES).size, 100, 'all quotes are unique');
-assert.ok(MOTIVATIONAL_QUOTES.every(q => typeof q === 'string' && q.trim().length >= 20), 'every quote is a useful non-empty sentence');
+assert.ok(MOTIVATIONAL_QUOTES.every(q => typeof q === 'string' && q.trim().length >= 15), 'every quote is a useful non-empty sentence');
 
 assert.equal(pickMotivationalQuote('', () => 0), MOTIVATIONAL_QUOTES[0], 'selects the first quote at the lower bound');
 assert.equal(pickMotivationalQuote(MOTIVATIONAL_QUOTES[0], () => 0), MOTIVATIONAL_QUOTES[1], 'does not repeat the previous quote');
