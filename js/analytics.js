@@ -9,7 +9,7 @@ export function initAnalytics() {
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', firebaseConfig.measurementId, { anonymize_ip: true });
+    window.gtag('config', firebaseConfig.measurementId, { anonymize_ip: true, send_page_view: false });
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(firebaseConfig.measurementId);
