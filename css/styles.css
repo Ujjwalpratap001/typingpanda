@@ -4180,8 +4180,17 @@ body.typing-focus-active .test-page > div:not(.config-bar) {
   color: #FF835C;
   font-size: .68rem;
   font-weight: 750;
+  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+  transition: color .16s ease, background .16s ease, border-color .16s ease;
 }
+.nav-level:hover {
+  color: #FF835C;
+  background: rgba(255,112,67,.08);
+  border-color: rgba(255,112,67,.48);
+}
+.nav-level:focus-visible { outline: 2px solid #FF7043; outline-offset: 3px; }
 .nav-profile-wrap { position: relative; display: inline-flex; align-items: center; }
 .nav-profile-trigger,
 .nav-profile-link {
