@@ -192,7 +192,7 @@ export function render(root) {
     stage.append(controls);
     if (!settings.hideTips) {
       lastMotivationalQuote = pickMotivationalQuote(lastMotivationalQuote);
-      stage.append(h('div', { class: 'tip', role: 'note', 'aria-label': 'Motivational quote' }, lastMotivationalQuote));
+      stage.append(h('div', { class: 'tip', role: 'note', 'aria-label': 'Motivational quote' }, '"' + lastMotivationalQuote + '"'));
     }
     typing.focus();
   }
