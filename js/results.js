@@ -7,6 +7,7 @@ import { ACHIEVEMENTS } from './data.js';
 import { cloud } from './backend.js';
 import { validateResult, isPermissionDenied } from './result-validation.js';
 import { leaderboardPeriodKeys } from './leaderboard.js';
+import { track } from './analytics.js';
 
 const r1 = n => Math.round(n * 10) / 10;
 
@@ -77,6 +78,7 @@ function mergeCharStats(cs) {
 
 // Full "finish a test" pipeline: validate -> records -> save locally -> save to cloud (queued if sync fails).
 export async function saveFinishedResult(r) {
+  track('typing_test_completed', { test_mode: String(r.mode || 'unknown'), duration_seconds: Math.round(Number(r.duration) || 0), wpm: Math.round(Number(r.wpm) || 0), accuracy: Math.round(Number(r.accuracy) || 0) });
   r.personalBest = false;
   const pb = checkPB(r);
   r.personalBest = pb.wpm && !pb.first;
