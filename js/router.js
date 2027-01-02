@@ -18,7 +18,8 @@ const routes = [
   [/^\/account-settings$/, () => import('./pages/account-settings.js'), 'account'],
   [/^\/profile$/, () => import('./pages/profile.js?activity-365d-20261223'), 'profile'],
   [/^\/profile\/([^/]+)$/, () => import('./pages/profile.js?activity-365d-20261223'), 'profile'],
-  [/^\/friends$/, () => import('./pages/friends.js'), 'friends']
+  [/^\/friends$/, () => import('./pages/friends.js'), 'friends'],
+  [/^\/admin-analytics$/, () => import('./pages/admin-analytics.js?v=admin-analytics-20270102'), 'admin-analytics']
 ];
 
 const PAGE_SEO = {
