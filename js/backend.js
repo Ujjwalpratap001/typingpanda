@@ -8,7 +8,7 @@ export { validUsername } from './username.js';
 
 const V = '10.14.1';
 const CDN = `https://www.gstatic.com/firebasejs/${V}/`;
-let A, F, auth, db, appInstance;
+let A, F, FN, auth, db, appInstance;
 const listeners = new Set();
 
 export const cloud = {
@@ -43,8 +43,8 @@ async function loadProfile(uid = cloud.user?.uid) {
 
 async function init() {
   if (!cloud.enabled) return;
-  const [appM, authM, fsM] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
-  A = authM; F = fsM;
+  const [appM, authM, fsM, fnM] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js'), import(CDN + 'firebase-functions.js')]);
+  A = authM; F = fsM; FN = fnM;
   appInstance = appM.initializeApp(firebaseConfig);
   auth = A.getAuth(appInstance); db = F.getFirestore(appInstance);
   // Consume OAuth redirect results on mobile browsers and popup-fallback sessions.
@@ -787,4 +787,14 @@ cloud.resetRecords = async () => {
   const uid = needUser();
   const q = await F.getDocs(F.query(F.collection(db, 'results'), F.where('userId', '==', uid)));
   await Promise.all(q.docs.map(d => F.updateDoc(d.ref, { personalBest: false })));
+};
+
+
+// ---------------- owner-only analytics ----------------
+cloud.getAdminAnalytics = async () => {
+  needUser();
+  if (!FN || !appInstance) throw new Error('Analytics service is still loading. Please retry.');
+  const callable = FN.httpsCallable(FN.getFunctions(appInstance), 'getAdminAnalytics');
+  const response = await callable({});
+  return response.data;
 };
