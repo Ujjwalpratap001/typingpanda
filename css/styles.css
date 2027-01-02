@@ -5067,3 +5067,45 @@ body:has(.account-page) {
 @media (prefers-reduced-motion: reduce) {
   .account-hero .btn, .account-page .account-stat-card.stat-glass { transition: none !important; }
 }
+
+
+/* ===== v1.0.79 practice motivation and final theme contrast fixes ===== */
+.test-page .tip.motivation-quote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  width: min(760px, 92vw);
+  margin: .85rem auto 0;
+  padding: .65rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--main) 24%, var(--card-b));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 76%, transparent);
+  color: var(--sub);
+  font-size: .9rem;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.5;
+}
+.test-page .motivation-quote-text { min-width: 0; }
+.test-page .motivation-quote-mark {
+  flex: none;
+  color: var(--main);
+  font: 800 1.5rem/1 var(--font-head);
+  font-style: normal;
+}
+:root[data-ui-style="editorial"][data-theme="light"] .brand-wordmark,
+:root[data-ui-style="classic"][data-theme="light"] .brand-wordmark {
+  color: var(--text);
+}
+:root[data-ui-style="editorial"][data-theme="light"] .brand-wordmark:focus-visible,
+:root[data-ui-style="classic"][data-theme="light"] .brand-wordmark:focus-visible {
+  outline-color: var(--main);
+}
+@media (max-width: 600px) {
+  .test-page .tip.motivation-quote {
+    width: 94vw;
+    padding: .6rem .7rem;
+    font-size: .82rem;
+  }
+}

@@ -7,11 +7,11 @@ import { makeKeymap } from '../keymap.js';
 import { buildResult, saveFinishedResult } from '../results.js';
 import { renderResult } from '../result-view.js?v=result-dashboard-1.0.74';
 import { FUNBOX } from '../data.js';
+import { pickMotivationalQuote } from '../motivational-quotes.js';
 import * as M from '../modals.js';
 import { track } from '../analytics.js';
 
 const NON_TEST = new Set(['volume', 'soundOn', 'clickSound', 'errorSound', 'timerWarn', 'theme', 'bgUrl', 'bgOpacity', 'bgBlur', 'cBg', 'cText', 'cSub', 'cMain', 'cErr', 'reduceMotion', 'decimals', 'speedUnit', 'showCharts', 'hideNotif', 'hideTips', 'hideAverage', 'saveResults', 'quickRestart', 'focusMode', 'hideCaps', 'hideOutOfFocus']);
-const TIPS = ['Press Tab to restart instantly.', 'Ctrl+K opens the command palette.', 'Accuracy first — speed follows.', 'Try Zen mode to warm up without a timer.', 'Alt+P toggles punctuation, Alt+N toggles numbers.', 'Use Learn mode to build proper finger habits.', 'Save your favourite setups as presets.'];
 
 export function render(root) {
   const wrap = h('div', { class: 'wrap test-page' });
@@ -21,6 +21,7 @@ export function render(root) {
   wrap.append(h('h1', { class: 'sr-only' }, 'Free Typing Speed Test Online — check your WPM and accuracy'), cfg, stage);
   let typing = null, test = null, snapshot = null, showingResult = false, capsEl = null, soundBtn = null;
   let focusIdleTimer = 0;
+  let lastMotivationalQuote = '';
 
   function clearTypingFocus() {
     clearTimeout(focusIdleTimer);
@@ -189,7 +190,13 @@ export function render(root) {
       h('button', { class: 'opt', onClick: () => M.shortcutsModal() }, '⌨ shortcuts'),
       test.zen && h('button', { class: 'opt', onClick: () => typing && typing.finishNow(), 'aria-label': 'Finish zen test' }, '✓ finish'));
     stage.append(controls);
-    if (!settings.hideTips) stage.append(h('div', { class: 'tip' }, '💡 ' + TIPS[Math.floor(Math.random() * TIPS.length)]));
+    if (!settings.hideTips) {
+      lastMotivationalQuote = pickMotivationalQuote(lastMotivationalQuote);
+      stage.append(h('div', { class: 'tip motivation-quote', role: 'note', 'aria-label': 'Motivational quote' },
+        h('span', { class: 'motivation-quote-mark', 'aria-hidden': 'true' }, '“'),
+        h('span', { class: 'motivation-quote-text' }, lastMotivationalQuote),
+        h('span', { class: 'motivation-quote-mark', 'aria-hidden': 'true' }, '”')));
+    }
     typing.focus();
   }
 

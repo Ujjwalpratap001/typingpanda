@@ -69,7 +69,7 @@ export const SCHEMA = [
   { key: 'cErr', cat: 'theme', label: 'Custom: errors', desc: '', type: 'color', def: '#F08091' },
   { key: '_resetTheme', cat: 'theme', label: 'Reset theme', desc: 'Restore the default Panda Night colours.', type: 'button' },
 
-  { key: 'hideTips', cat: 'hide', label: 'Hide tips', desc: '', type: 'toggle', def: false },
+  { key: 'hideTips', cat: 'hide', label: 'Hide motivational quote', desc: 'Hide the short reminder shown beneath the typing area.', type: 'toggle', def: false },
   { key: 'hideLive', cat: 'hide', label: 'Hide live statistics', desc: '', type: 'toggle', def: false },
   { key: 'hideNotif', cat: 'hide', label: 'Hide notification bell', desc: '', type: 'toggle', def: false },
   { key: 'hideOutOfFocus', cat: 'hide', label: 'Hide out-of-focus message', desc: '', type: 'toggle', def: false },

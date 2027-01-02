@@ -28,6 +28,7 @@ jobs:
           done
       - name: Run unit tests
         run: |
+          node --experimental-default-type=module tests/motivational-quotes.test.mjs
           node --experimental-default-type=module tests/result-grade.test.mjs
           node --experimental-default-type=module tests/engine.test.mjs
           node --experimental-default-type=module tests/username.test.mjs
