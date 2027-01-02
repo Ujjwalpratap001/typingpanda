@@ -16,5 +16,5 @@ export function markLocalRead(id) {
 export function seedWelcome() {
   if (store.get('welcomed')) return;
   store.set('welcomed', true);
-  addNotif({ type: 'system', title: 'Welcome to Typing Panda', message: 'Press Tab to restart, Ctrl+K for commands. Good luck!', link: '/about' });
+  addNotif({ type: 'system', title: 'Welcome to Typing Panda', message: 'Press Tab to restart. Good luck!', link: '/about' });
 }
