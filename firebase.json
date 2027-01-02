@@ -124,6 +124,10 @@
       {
         "source": "/profile/**",
         "destination": "/app.html"
+      },
+      {
+        "source": "/admin-analytics",
+        "destination": "/app.html"
       }
     ],
     "trailingSlash": false
