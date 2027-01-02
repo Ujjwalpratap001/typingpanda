@@ -1,14 +1,14 @@
 // App shell: header, footer, global shortcuts, cloud wiring.
 import { $, h, store, toast, debounce, modalState } from './util.js';
 import { settings, setSetting, applySettings, onSettings } from './settings.js';
-import { resolve, navigate } from './router.js?v=result-dashboard-1.0.73';
+import { resolve, navigate } from './router.js?v=result-dashboard-1.0.74';
 import { cloud } from './backend.js';
 import { levelInfo, flushPending, migrateLocalResultsToCloud } from './results.js';
 import { getLocalNotifs, notifBus, seedWelcome } from './notify.js';
 import { pullAndMerge, stopSync } from './sync.js';
 import { openPalette } from './commands.js';
 import * as M from './modals.js';
-import { site } from './site-config.js?v=result-dashboard-1.0.73';
+import { site } from './site-config.js?v=result-dashboard-1.0.74';
 import { initAnalytics } from './analytics.js';
 import { DEFAULT_AVATAR } from './avatar.js';
 

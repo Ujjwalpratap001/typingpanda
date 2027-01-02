@@ -3324,7 +3324,7 @@ body:has(.account-page) .site-header .icon-btn:hover { opacity: 1; }
 
 /* ===== Focused result screen ===== */
 .result-stage {
-  width: min(980px, 94vw);
+  width: min(1480px, 94vw);
   margin: 0 auto;
   padding: clamp(1rem, 3vw, 2rem) 0 3rem;
 }
