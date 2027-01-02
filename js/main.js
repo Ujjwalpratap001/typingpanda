@@ -229,7 +229,7 @@ function renderHeader() {
 
 function renderFooter() {
   $('#footer').append(h('div', { class: 'wrap row spread' },
-    h('div', {}, h('b', { style: 'color:#fff;font-family:var(--font-head)' }, 'Typing Panda'), ' — Practice. Improve. Type Faster.'),
+    h('div', {}, h('b', { class: 'footer-brand' }, 'Typing Panda'), ' — Practice. Improve. Type Faster.'),
     h('div', {}, h('a', { href: '/terms-of-service' }, 'Terms'), h('a', { href: '/privacy-policy' }, 'Privacy'), h('a', { href: '/security-policy' }, 'Security'),
       h('a', { href: '#', onClick: e => { e.preventDefault(); M.shortcutsModal(); } }, 'Shortcuts'), h('a', { href: '#', onClick: e => { e.preventDefault(); M.contactModal(); } }, 'Contact'),
       h('a', { href: '#', onClick: e => { e.preventDefault(); M.cookieModal(); } }, 'Cookies'), h('a', { href: '#', onClick: e => { e.preventDefault(); M.versionModal(); } }, 'v' + site.version))));
@@ -254,7 +254,7 @@ document.addEventListener('route', e => {
   $('#header').classList.remove('nav-open');
   // Route changes can happen just after OAuth completes. Never leave a signed-in
   // user without a profile on a protected account page.
-  if (cloud.user && cloud.profileLoaded && !cloud.profile && !cloud.profileError && !location.hash.startsWith('#/login')) {
+  if (cloud.user && cloud.profileLoaded && !cloud.profile && !cloud.profileError && location.pathname !== '/login' && !location.hash.startsWith('#/login')) {
     navigate('/login?mode=complete');
   }
 });
@@ -268,7 +268,7 @@ document.addEventListener('keydown', e => {
   if (e.altKey && e.key.toLowerCase() === 'p') { e.preventDefault(); setSetting('punctuation', !settings.punctuation); }
   else if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); setSetting('numbers', !settings.numbers); }
   else if (e.key === '?' && tag !== 'input' && tag !== 'textarea') { M.shortcutsModal(); }
-  else if (e.key === 'Escape' && settings.quickRestart !== 'esc' && location.hash.length <= 2) { openPalette(); }
+  else if (e.key === 'Escape' && settings.quickRestart !== 'esc' && (location.pathname === '/' || location.hash.length <= 2)) { openPalette(); }
 });
 
 // cloud wiring
@@ -287,7 +287,7 @@ cloud.onChange(async () => {
       refreshUnread();
     } else if (cloud.profileLoaded && cloud.profileError) {
       toast('Your profile could not be loaded. Please retry from the login page.', 'err');
-    } else if (cloud.profileLoaded && !location.hash.startsWith('#/login')) {
+    } else if (cloud.profileLoaded && location.pathname !== '/login' && !location.hash.startsWith('#/login')) {
       navigate('/login?mode=complete');
     }
   } else if (!cloud.user) {

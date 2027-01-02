@@ -20,7 +20,7 @@ const card = (t, ...c) => h('div', { class: 'card' }, h('h3', {}, t), ...c);
 export async function render(root) {
   root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap' },
     h('span', { class: 'pill' }, 'Welcome to Typing Panda'),
-    h('h1', { style: 'margin-top:.8rem' }, 'Practice. Improve. Type Faster.'),
+    h('h1', { style: 'margin-top:.8rem' }, 'Practice. Improve. Type Faster.', h('span', { class: 'sr-only' }, ' — Typing Panda free typing practice and online typing speed test')),
     h('p', {}, 'Your free space to learn touch typing, practise your speed, track your progress and compete with typists. Start as a guest — no sign-up needed.'),
     h('a', { href: '#/', class: 'btn primary' }, 'Start typing'))));
 

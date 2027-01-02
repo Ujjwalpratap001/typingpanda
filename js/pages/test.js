@@ -18,7 +18,7 @@ export function render(root) {
   const cfg = h('div', { class: 'config-bar', role: 'toolbar', 'aria-label': 'Test configuration' });
   const stage = h('div');
   root.append(wrap);
-  wrap.append(cfg, stage);
+  wrap.append(h('h1', { class: 'sr-only' }, 'Free Typing Speed Test Online — check your WPM and accuracy'), cfg, stage);
   let typing = null, test = null, snapshot = null, showingResult = false, capsEl = null, soundBtn = null;
   let focusIdleTimer = 0;
 

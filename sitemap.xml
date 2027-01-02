@@ -3,6 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://typing-panda.web.app/</loc>
+    <lastmod>2027-01-02</lastmod>
     <image:image>
       <image:loc>https://typing-panda.web.app/assets/typingpanda-real-eyes.jpg</image:loc>
       <image:title>Typing Panda logo</image:title>
@@ -10,23 +11,30 @@
   </url>
   <url>
     <loc>https://typing-panda.web.app/practice</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://typing-panda.web.app/learn</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://typing-panda.web.app/leaderboards</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://typing-panda.web.app/about</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://typing-panda.web.app/privacy-policy</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://typing-panda.web.app/terms-of-service</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://typing-panda.web.app/security-policy</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
 </urlset>

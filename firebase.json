@@ -18,7 +18,8 @@
       "firestore.rules",
       "firestore.indexes.json",
       "tests/**",
-      "functions/**"
+      "functions/**",
+      "project typing panda/**"
     ],
     "headers": [
       {

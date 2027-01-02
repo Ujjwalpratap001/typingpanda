@@ -31,7 +31,7 @@ function avatar(user) {
 export async function render(root, params, query) {
   root.append(h('section', { class: 'band band-hero', style: 'padding:2.4rem 0' },
     h('div', { class: 'wrap' },
-      h('h1', {}, 'Leaderboards'),
+      h('h1', {}, 'Typing Leaderboard'),
       h('p', {}, 'Compete on verified typing speed.'),
       h('p', { class: 'muted' }, 'Free Spark mode: activity community rankings are paused because they need Cloud Functions.'))));
   const wrap = h('div', { class: 'wrap pad' });
@@ -44,14 +44,15 @@ export async function render(root, params, query) {
 
   const f = {
     category: 'speed',
-    period: query.period || 'alltime',
-    mode: query.mode || 'time',
+    period: ['alltime', 'daily', 'weekly'].includes(query.period) ? query.period : 'alltime',
+    mode: ['time', 'words', 'quote'].includes(query.mode) ? query.mode : 'time',
     value: query.value || '60',
     language: query.language || 'english',
-    difficulty: query.difficulty || 'any',
+    difficulty: ['any', 'normal', 'expert', 'master'].includes(query.difficulty) ? query.difficulty : 'any',
     friends: query.friends === '1',
     page: Math.max(1, +query.page || 1)
   };
+  if (!VALUES[f.mode].map(String).includes(String(f.value))) f.value = String(VALUES[f.mode].includes(60) ? 60 : VALUES[f.mode][0]);
   let rows = [], jump = '';
   const bar = h('div', { class: 'card', style: 'margin-bottom:1rem' });
   const out = h('div');

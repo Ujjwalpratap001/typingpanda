@@ -248,9 +248,9 @@ export async function render(root, p, query = {}) {
         terms = h('input', { id: 'auth-terms', type: 'checkbox', required: true });
         form.append(h('label', { class: 'auth-terms', for: 'auth-terms' },
           terms, h('span', {}, 'I accept the ',
-            h('a', { href: 'terms-of-service.html', target: '_blank', rel: 'noopener' }, 'Terms'),
+            h('a', { href: '/terms-of-service', target: '_blank', rel: 'noopener' }, 'Terms'),
             ' and ',
-            h('a', { href: 'privacy-policy.html', target: '_blank', rel: 'noopener' }, 'Privacy Policy'))));
+            h('a', { href: '/privacy-policy', target: '_blank', rel: 'noopener' }, 'Privacy Policy'))));
       } else {
         form.append(h('div', { class: 'auth-forgot-row' },
           h('a', { href: '#', onClick: e => { e.preventDefault(); forgotPassword(email.value); } }, 'Forgot password?')));

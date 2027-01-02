@@ -24,7 +24,7 @@ const routes = [
 
 const PAGE_SEO = {
   home: {
-    title: 'Typing Panda – Free Typing Practice & Online Typing Test',
+    title: 'Typing Panda – Free Typing Practice & Online Typing Speed Test',
     description: 'Typing Panda is a free typing practice website for students and beginners. Take an online typing speed test, check WPM and accuracy, learn touch typing, and compare results. No signup needed.'
   },
   practice: {
@@ -62,6 +62,10 @@ const PAGE_SEO = {
   friends: {
     title: 'Friends | Typing Panda',
     description: 'Manage your Typing Panda friends and community connections.'
+  },
+  'admin-analytics': {
+    title: 'Analytics | Typing Panda',
+    description: 'Private Typing Panda analytics dashboard.'
   }
 };
 
@@ -189,14 +193,20 @@ function applyPageSEO(id, path) {
   const robots = document.querySelector('meta[name="robots"]');
   if (robots) robots.setAttribute('content', indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow');
   const canonicalPath = normalizePath(path || '/');
-  const canonical = document.querySelector('link[rel="canonical"]');
+  let canonical = document.querySelector('link[rel="canonical"]');
   const canonicalUrl = CANONICAL_ORIGIN + (canonicalPath === '/' ? '/' : canonicalPath);
-  if (indexable && canonical) canonical.setAttribute('href', canonicalUrl);
-  else if (canonical) canonical.remove();
+  if (indexable) {
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.append(canonical);
+    }
+    canonical.setAttribute('href', canonicalUrl);
+  } else if (canonical) canonical.remove();
   set('meta[property="og:url"]', indexable ? canonicalUrl : CANONICAL_ORIGIN + '/');
 }
 
-let cleanup = null, token = 0;
+let cleanup = null, token = 0, firstResolve = true;
 
 export async function resolve() {
   const my = ++token;
@@ -212,7 +222,7 @@ export async function resolve() {
   let hit = null;
   for (const [pattern, load, id] of routes) {
     const match = path.match(pattern);
-    if (match) { hit = { load, id, params: match.slice(1).map(decodeURIComponent) }; break; }
+    if (match) { hit = { load, id, params: match.slice(1).map(v => { try { return decodeURIComponent(v); } catch { return v; } }) }; break; }
   }
   applyPageSEO(hit ? hit.id : '', hit ? path : '/');
   if (hit) { try { const { track } = await import('./analytics.js'); track('page_view', { page_path: path, page_title: document.title }); } catch { /* analytics is optional */ } }
@@ -223,9 +233,13 @@ export async function resolve() {
     if (my !== token) return;
     app.innerHTML = '';
     app.classList.remove('page'); void app.offsetWidth; app.classList.add('page');
-    cleanup = (await module.render(app, hit.params, query, path)) || null;
+    const renderedCleanup = (await module.render(app, hit.params, query, path)) || null;
+    if (my !== token) { if (renderedCleanup) { try { renderedCleanup(); } catch { /* stale page */ } } return; }
+    cleanup = renderedCleanup;
     normalizeRouteLinks(app);
     window.scrollTo(0, 0);
+    if (!firstResolve) app.focus({ preventScroll: true });
+    firstResolve = false;
   } catch (error) {
     console.error(error);
     app.innerHTML = '<div class="wrap pad"><div class="card empty"><h3>Something went wrong</h3><p>' +

@@ -16,7 +16,7 @@ export async function pullAndMerge() {
     if (blob) {
       const clean = {};
       for (const k of Object.keys(DEFAULTS)) if (blob.settings && k in blob.settings && typeof blob.settings[k] === typeof DEFAULTS[k]) clean[k] = blob.settings[k];
-      if (clean.visualStyle === 'classic') clean.visualStyle = 'editorial';
+      if (clean.visualStyle === 'classic' || clean.visualStyle === 'editorial') clean.visualStyle = 'graphite';
       setMany(clean);
       store.set('presets', blob.presets || []); store.set('savedTexts', blob.savedTexts || []);
       const learn = store.get('learn', {});
@@ -24,7 +24,7 @@ export async function pullAndMerge() {
       store.set('learn', learn);
       store.set('favQuotes', [...new Set([...(blob.favQuotes || []), ...store.get('favQuotes', [])])]);
     }
-  } catch (e) { console.warn('could not load synced settings', e); }
+  } catch (e) { console.warn('could not load synced settings', e); return; }
   ready = true; push();
 }
 export const stopSync = () => { ready = false; };

@@ -9,7 +9,7 @@ const card = (title, description, href, action) => h('article', { class: 'card' 
 export function render(root) {
   root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap' },
     h('span', { class: 'pill' }, 'About Typing Panda'),
-    h('h1', { style: 'margin-top:.8rem' }, 'A simple place to become a better typist'),
+    h('h1', { style: 'margin-top:.8rem' }, 'About Typing Panda — a simple place to become a better typist'),
     h('p', {}, 'Typing Panda is a free online typing practice platform designed to help students, beginners and everyday computer users improve typing speed, accuracy and consistency.'),
     h('a', { href: '/practice', class: 'btn primary' }, 'Try a free typing test'))));
 

@@ -58,7 +58,7 @@ export function render(root, params, query) {
   if (query.lesson) { const l = ALL.find(x => x.id === query.lesson); if (l) return lessonView(root, l); }
   const p = progress(), total = ALL.length, done = doneCount(), pct = Math.round((done / total) * 100);
   root.append(h('section', { class: 'band band-hero' }, h('div', { class: 'wrap' },
-    h('span', { class: 'pill' }, 'Learn mode'), h('h1', { style: 'margin-top:.8rem' }, 'Learn touch typing'),
+    h('span', { class: 'pill' }, 'Learn mode'), h('h1', { style: 'margin-top:.8rem' }, 'Learn touch typing — free lessons for beginners'),
     h('p', {}, 'Twelve short courses take you from the home row to full paragraphs. Pass a lesson with enough accuracy to unlock the confidence for the next.'),
     h('div', { style: 'max-width:420px' }, h('div', { class: 'row spread', style: 'margin-bottom:.4rem' }, h('b', {}, `${done} of ${total} lessons complete`), h('span', {}, pct + '%')), h('div', { class: 'progress' }, h('i', { style: `width:${pct}%` }))),
     ALL.find(l => !(p[l.id] && p[l.id].done)) && h('a', { class: 'btn primary', style: 'margin-top:1.4rem', href: '#/learn?lesson=' + ALL.find(l => !(p[l.id] && p[l.id].done)).id }, done ? 'Continue learning' : 'Start the first lesson'))));
