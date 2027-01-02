@@ -1,12 +1,12 @@
 // App shell: header, footer, global shortcuts, cloud wiring.
-import { $, h, store, toast, debounce, modalState } from './util.js';
+import { $, h, store, toast, debounce } from './util.js';
 import { settings, setSetting, applySettings, onSettings } from './settings.js';
 import { resolve, navigate } from './router.js?v=result-dashboard-1.0.74';
 import { cloud } from './backend.js';
 import { levelInfo, flushPending, migrateLocalResultsToCloud } from './results.js';
 import { getLocalNotifs, notifBus, seedWelcome } from './notify.js';
 import { pullAndMerge, stopSync } from './sync.js';
-import { openPalette } from './commands.js';
+
 import * as M from './modals.js';
 import { site } from './site-config.js?v=result-dashboard-1.0.74';
 import { initAnalytics } from './analytics.js';
@@ -58,7 +58,7 @@ function renderHeader() {
   const controls = h('div', { class: 'nav-end' });
 
   if (cloud.user && cloud.profile) {
-    controls.append(h('span', { class: 'nav-level', title: `${lv.xp} XP — ${lv.pct}% to next level` }, 'Lv ' + lv.level));
+    controls.append(h('a', { href: '#/account', class: 'nav-level', title: `Level ${lv.level} · ${lv.xp.toLocaleString()} XP · ${lv.pct}% to next level`, 'aria-label': `Level ${lv.level}, ${lv.xp.toLocaleString()} XP. Open account progress and statistics.` }, 'Lv ' + lv.level));
   }
 
   // The account menu stays the single source of truth for profile and account actions.
@@ -84,7 +84,7 @@ function renderHeader() {
         h('a', { href: '#/profile' + (cloud.profile ? '/' + cloud.profile.username : '') }, 'Public profile'),
         h('a', { href: '#/friends' }, 'Friends'),
         h('a', { href: '#/account-settings' }, 'Account settings'),
-        !settings.hideNotif && h('button', { type: 'button', onClick: () => { closeProfileMenu && closeProfileMenu(); M.notificationsModal(refreshUnread); } }, 'Notifications'),
+
         h('button', { type: 'button', onClick: () => { closeProfileMenu && closeProfileMenu(); cloud.signOut().then(() => { stopSync(); toast('Signed out'); navigate('/'); }); } }, 'Sign out'));
       profilePopover = pop;
       document.body.append(pop);
@@ -170,14 +170,6 @@ function renderHeader() {
   }, icon('settings'));
   controls.append(themeToggle, settingsLink);
 
-  const commandButton = h('button', {
-    class: 'nav-utility-btn command-button',
-    type: 'button',
-    'data-tooltip': 'Command palette (Ctrl+K)',
-    'aria-label': 'Command palette (Ctrl+K)',
-    title: 'Command palette (Ctrl+K)',
-    onClick: openPalette
-  }, icon('command'));
   const notificationButton = !settings.hideNotif && h('button', {
     class: 'nav-utility-btn notification-button',
     type: 'button',
@@ -186,7 +178,7 @@ function renderHeader() {
     title: unread ? `Notifications, ${unread} unread` : 'Notifications',
     onClick: () => M.notificationsModal(refreshUnread)
   }, icon('bell'), unread > 0 && h('span', { class: 'badge' }, unread > 9 ? '9+' : unread));
-  controls.append(commandButton, notificationButton, profile);
+  controls.append(notificationButton, profile);
 
   if (!cloud.user) {
     controls.append(h('a', {
@@ -262,13 +254,11 @@ document.addEventListener('route', e => {
 // Global shortcuts. They never run while a test is actively being typed.
 document.addEventListener('keydown', e => {
   const typing = document.body.classList.contains('typing-active');
-  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'k' || (e.shiftKey && e.key.toLowerCase() === 'p'))) { e.preventDefault(); if (!typing && !modalState.open) openPalette(); return; }
-  if (typing || modalState.open) return;
+  if (typing) return;
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.altKey && e.key.toLowerCase() === 'p') { e.preventDefault(); setSetting('punctuation', !settings.punctuation); }
   else if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); setSetting('numbers', !settings.numbers); }
   else if (e.key === '?' && tag !== 'input' && tag !== 'textarea') { M.shortcutsModal(); }
-  else if (e.key === 'Escape' && settings.quickRestart !== 'esc' && (location.pathname === '/' || location.hash.length <= 2)) { openPalette(); }
 });
 
 // cloud wiring
