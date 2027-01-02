@@ -8,7 +8,7 @@ export { validUsername } from './username.js';
 
 const V = '10.14.1';
 const CDN = `https://www.gstatic.com/firebasejs/${V}/`;
-let A, F, FN, auth, db, appInstance;
+let A, F, auth, db, appInstance;
 const listeners = new Set();
 
 export const cloud = {
@@ -43,8 +43,8 @@ async function loadProfile(uid = cloud.user?.uid) {
 
 async function init() {
   if (!cloud.enabled) return;
-  const [appM, authM, fsM, fnM] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js'), import(CDN + 'firebase-functions.js')]);
-  A = authM; F = fsM; FN = fnM;
+  const [appM, authM, fsM] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
+  A = authM; F = fsM;
   appInstance = appM.initializeApp(firebaseConfig);
   auth = A.getAuth(appInstance); db = F.getFirestore(appInstance);
   // Consume OAuth redirect results on mobile browsers and popup-fallback sessions.
@@ -797,4 +797,45 @@ cloud.getAdminAnalytics = async () => {
   const callable = FN.httpsCallable(FN.getFunctions(appInstance), 'getAdminAnalytics');
   const response = await callable({});
   return response.data;
+};
+
+
+// ---------------- Spark-plan analytics (client SDK only; no Cloud Functions) ----------------
+cloud.getSparkAnalytics = async () => {
+  needUser();
+  const resultsRef = F.collection(db, 'results');
+  const start30Date = new Date(Date.now() - 30 * 86400000);
+  const start7Date = new Date(Date.now() - 7 * 86400000);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const publicValid = [
+    F.where('public', '==', true),
+    F.where('publicProfile', '==', true),
+    F.where('validationStatus', '==', 'valid')
+  ];
+  const [profileCountSnap, allTestsSnap, tests30Snap, tests7Snap, todaySnap, recentSnap] = await Promise.all([
+    F.getCountFromServer(F.collection(db, 'users')),
+    F.getCountFromServer(F.query(resultsRef, ...publicValid)),
+    F.getCountFromServer(F.query(resultsRef, ...publicValid, F.where('createdAt', '>=', F.Timestamp.fromDate(start30Date)))),
+    F.getCountFromServer(F.query(resultsRef, ...publicValid, F.where('createdAt', '>=', F.Timestamp.fromDate(start7Date)))),
+    F.getCountFromServer(F.query(resultsRef, ...publicValid, F.where('createdAt', '>=', F.Timestamp.fromDate(today)))),
+    F.getDocs(F.query(resultsRef, ...publicValid, F.where('createdAt', '>=', F.Timestamp.fromDate(start30Date)), F.orderBy('createdAt', 'desc'), F.limit(1000)))
+  ]);
+  const recent = recentSnap.docs.map(doc => {
+    const row = doc.data();
+    return { ...row, createdAtMs: ms(row.createdAt) };
+  }).filter(row => Number.isFinite(Number(row.wpm)) && Number.isFinite(Number(row.accuracy)));
+  const average = key => recent.length ? Math.round(recent.reduce((sum, row) => sum + Number(row[key] || 0), 0) / recent.length * 10) / 10 : 0;
+  const daily = Array.from({ length: 30 }, (_, i) => {
+    const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - (29 - i));
+    const next = new Date(day.getTime() + 86400000);
+    return { date: day.toISOString().slice(0, 10), tests: recent.filter(row => row.createdAtMs >= day.getTime() && row.createdAtMs < next.getTime()).length };
+  });
+  return {
+    generatedAt: new Date().toISOString(), profileCount: profileCountSnap.data().count || 0,
+    totalPublicTests: allTestsSnap.data().count || 0,
+    tests30d: tests30Snap.data().count || 0, tests7d: tests7Snap.data().count || 0,
+    todayTests: todaySnap.data().count || 0, averageWpm30d: average('wpm'),
+    averageAccuracy30d: average('accuracy'), averageSampleSize: recent.length,
+    dailyTests: daily, sampleCapped: recentSnap.size === 1000
+  };
 };
