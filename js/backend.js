@@ -790,15 +790,6 @@ cloud.resetRecords = async () => {
 };
 
 
-// ---------------- owner-only analytics ----------------
-cloud.getAdminAnalytics = async () => {
-  needUser();
-  if (!FN || !appInstance) throw new Error('Analytics service is still loading. Please retry.');
-  const callable = FN.httpsCallable(FN.getFunctions(appInstance), 'getAdminAnalytics');
-  const response = await callable({});
-  return response.data;
-};
-
 
 // ---------------- Spark-plan analytics (client SDK only; no Cloud Functions) ----------------
 cloud.getSparkAnalytics = async () => {
