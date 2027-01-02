@@ -10,7 +10,7 @@ import { getLocalNotifs, markLocalRead } from './notify.js';
 import { navigate } from './router.js';
 
 export const SHORTCUTS = [
-  ['Restart test', 'Tab (or Esc — see Settings)'], ['Command palette', 'Ctrl + K'], ['Command palette (alt)', 'Ctrl + Shift + P'],
+  ['Restart test', 'Tab (or Esc — see Settings)'],
   ['Toggle punctuation', 'Alt + P'], ['Toggle numbers', 'Alt + N'], ['Finish Zen test', 'Shift + Enter'],
   ['Delete current word', 'Ctrl + Backspace'], ['Close any dialog', 'Esc'], ['Open this list', 'Shift + ?']
 ];
@@ -19,7 +19,7 @@ export function shortcutsModal() {
 }
 
 export function versionModal() {
-  openModal({ title: 'Version history', content: h('div', {}, h('h3', {}, 'v' + site.version), h('p', { class: 'muted' }, 'Electric Blue / Neon Lime / Deep Navy redesign. Typing engine with replay, results dashboard, Learn mode, settings, command palette, presets, funbox, accounts, leaderboards, friends and notifications.')) });
+  openModal({ title: 'Version history', content: h('div', {}, h('h3', {}, 'v' + site.version), h('p', { class: 'muted' }, 'Electric Blue / Neon Lime / Deep Navy redesign. Typing engine with replay, results dashboard, Learn mode, settings, presets, funbox, accounts, leaderboards, friends and notifications.')) });
 }
 
 export function contactModal() {
