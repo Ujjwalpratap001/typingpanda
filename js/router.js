@@ -64,7 +64,7 @@ const PAGE_SEO = {
   }
 };
 
-const PRIVATE_PAGES = new Set(['settings', 'login', 'account', 'profile', 'friends']);
+const PRIVATE_PAGES = new Set(['settings', 'login', 'account', 'profile', 'friends', 'admin-analytics']);
 
 function normalizePath(path) {
   let value = path || '/';
@@ -214,6 +214,7 @@ export async function resolve() {
     if (match) { hit = { load, id, params: match.slice(1).map(decodeURIComponent) }; break; }
   }
   applyPageSEO(hit ? hit.id : '', hit ? path : '/');
+  if (hit) { try { const { track } = await import('./analytics.js'); track('page_view', { page_path: path, page_title: document.title }); } catch { /* analytics is optional */ } }
   document.dispatchEvent(new CustomEvent('route', { detail: { path, id: hit ? hit.id : '' } }));
   try {
     if (!hit) { app.innerHTML = ''; app.append(notFound(path)); return; }
